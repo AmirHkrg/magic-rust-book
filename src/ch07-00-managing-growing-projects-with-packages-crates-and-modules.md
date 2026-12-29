@@ -2,51 +2,23 @@
 
 <a id="managing-growing-projects-with-packages-crates-and-modules"></a>
 
-# Packages, Crates, and Modules
+# بسته‌ها، کریت‌ها و ماژول‌ها
 
-As you write large programs, organizing your code will become increasingly
-important. By grouping related functionality and separating code with distinct
-features, you’ll clarify where to find code that implements a particular
-feature and where to go to change how a feature works.
+با بزرگ شدن برنامه‌ها، سازمان‌دهی کد اهمیت روزافزونی پیدا می‌کند. با گروه‌بندی عملکردهای مرتبط و جداسازی کد با ویژگی‌های متمایز، محل پیدا کردن کدی که یک ویژگی خاص را پیاده‌سازی می‌کند و محل تغییر چگونگی کارکرد یک ویژگی را روشن می‌سازید.
 
-The programs we’ve written so far have been in one module in one file. As a
-project grows, you should organize code by splitting it into multiple modules
-and then multiple files. A package can contain multiple binary crates and
-optionally one library crate. As a package grows, you can extract parts into
-separate crates that become external dependencies. This chapter covers all
-these techniques. For very large projects comprising a set of interrelated
-packages that evolve together, Cargo provides workspaces, which we’ll cover in
-[“Cargo Workspaces”][workspaces]<!-- ignore --> in Chapter 14.
+برنامه‌هایی که تاکنون نوشته‌ایم در یک ماژول و در یک فایل بوده‌اند. با رشد پروژه، باید کد را با تقسیم آن به چند ماژول و سپس چند فایل سازمان‌دهی کنید. یک بسته می‌تواند چند binary crate و به‌طور اختیاری یک library crate داشته باشد. با رشد بسته، می‌توانید بخش‌هایی را به crateهای جداگانه استخراج کنید که به وابستگی‌های خارجی تبدیل می‌شوند. این فصل تمام این تکنیک‌ها را پوشش می‌دهد. برای پروژه‌های بسیار بزرگ که شامل مجموعه‌ای از بسته‌های مرتبط هستند که با هم تکامل می‌یابند، Cargo فضاهای کاری (workspaces) را فراهم می‌کند که در [«فضاهای کاری Cargo»][workspaces]<!-- ignore --> در فصل ۱۴ پوشش می‌دهیم.
 
-We’ll also discuss encapsulating implementation details, which lets you reuse
-code at a higher level: Once you’ve implemented an operation, other code can
-call your code via its public interface without having to know how the
-implementation works. The way you write code defines which parts are public for
-other code to use and which parts are private implementation details that you
-reserve the right to change. This is another way to limit the amount of detail
-you have to keep in your head.
+ما همچنین دربارهٔ کپسوله‌سازی جزئیات پیاده‌سازی صحبت می‌کنیم که به شما امکان می‌دهد کد را در سطح بالاتری دوباره استفاده کنید: پس از پیاده‌سازی یک عملیات، کد دیگر می‌تواند کد شما را از طریق رابط عمومی آن فراخوانی کند بدون اینکه بداند پیاده‌سازی چگونه کار می‌کند. نحوهٔ نوشتن کد شما تعیین می‌کند کدام بخش‌ها عمومی برای استفادهٔ کد دیگر هستند و کدام بخش‌ها جزئیات پیاده‌سازی خصوصی‌ای هستند که حق تغییر آن‌ها را برای خود محفوظ می‌دارید. این راه دیگری برای محدود کردن مقدار جزئیاتی است که باید در ذهن داشته باشید.
 
-A related concept is scope: The nested context in which code is written has a
-set of names that are defined as “in scope.” When reading, writing, and
-compiling code, programmers and compilers need to know whether a particular
-name at a particular spot refers to a variable, function, struct, enum, module,
-constant, or other item and what that item means. You can create scopes and
-change which names are in or out of scope. You can’t have two items with the
-same name in the same scope; tools are available to resolve name conflicts.
+یک مفهوم مرتبط scope است: context تودرتو که کد در آن نوشته می‌شود مجموعه‌ای از نام‌ها دارد که «در scope» تعریف شده‌اند. هنگام خواندن، نوشتن و کامپایل کد، برنامه‌نویسان و کامپایلرها باید بدانند آیا یک نام خاص در یک مکان خاص به متغیر، تابع، struct، enum، ماژول، ثابت یا آیتم دیگری اشاره می‌کند و آن آیتم چه معنایی دارد. می‌توانید scopeها ایجاد کنید و تغییر دهید کدام نام‌ها در scope یا خارج از آن هستند. نمی‌توانید دو آیتم با نام یکسان در یک scope داشته باشید؛ ابزارهایی برای حل تعارض نام‌ها در دسترس هستند.
 
-Rust has a number of features that allow you to manage your code’s
-organization, including which details are exposed, which details are private,
-and what names are in each scope in your programs. These features, sometimes
-collectively referred to as the _module system_, include:
+راست تعدادی ویژگی دارد که به شما امکان می‌دهد سازمان‌دهی کد خود را مدیریت کنید، از جمله اینکه کدام جزئیات exposed می‌شوند، کدام جزئیات خصوصی‌اند و کدام نام‌ها در هر scope برنامه‌های شما هستند. این ویژگی‌ها که گاهی به‌طور جمعی _سیستم ماژول_ نامیده می‌شوند شامل موارد زیراند:
 
-* **Packages**: A Cargo feature that lets you build, test, and share crates
-* **Crates**: A tree of modules that produces a library or executable
-* **Modules and use**: Let you control the organization, scope, and privacy of
-paths
-* **Paths**: A way of naming an item, such as a struct, function, or module
+* **بسته‌ها (Packages)**: ویژگی Cargo که به شما امکان build، تست و اشتراک crateها را می‌دهد
+* **کریت‌ها (Crates)**: درختی از ماژول‌ها که کتابخانه یا اجرایی تولید می‌کند
+* **ماژول‌ها و `use`**: به شما امکان کنترل سازمان‌دهی، scope و حریم خصوصی pathها را می‌دهند
+* **pathها**: راهی برای نام‌گذاری یک آیتم، مانند struct، تابع یا ماژول
 
-In this chapter, we’ll cover all these features, discuss how they interact, and
-explain how to use them to manage scope. By the end, you should have a solid
-understanding of the module system and be able to work with scopes like a pro!
+در این فصل تمام این ویژگی‌ها را پوشش می‌دهیم، بحث می‌کنیم که چگونه با هم تعامل دارند و توضیح می‌دهیم چگونه از آن‌ها برای مدیریت scope استفاده کنید. در پایان، باید درک جامدی از سیستم ماژول داشته باشید و بتوانید با scopeها مثل یک حرفه‌ای کار کنید!
 
 [workspaces]: ch14-03-cargo-workspaces.html

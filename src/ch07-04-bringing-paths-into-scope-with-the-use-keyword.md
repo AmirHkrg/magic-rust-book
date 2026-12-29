@@ -1,18 +1,10 @@
-## Bringing Paths into Scope with the `use` Keyword
+## آوردن pathها به scope با کلیدواژهٔ `use`
 
-Having to write out the paths to call functions can feel inconvenient and
-repetitive. In Listing 7-7, whether we chose the absolute or relative path to
-the `add_to_waitlist` function, every time we wanted to call `add_to_waitlist`
-we had to specify `front_of_house` and `hosting` too. Fortunately, there’s a
-way to simplify this process: We can create a shortcut to a path with the `use`
-keyword once and then use the shorter name everywhere else in the scope.
+نوشتن pathهای کامل برای فراخوانی توابع می‌تواند ناخوشایند و تکراری به نظر برسد. در list 7-7، چه path مطلق را انتخاب کرده باشیم چه نسبی برای تابع `add_to_waitlist`، هر بار که می‌خواستیم `add_to_waitlist` را فراخوانی کنیم باید `front_of_house` و `hosting` را نیز مشخص می‌کردیم. خوشبختانه راهی برای ساده‌سازی این فرآیند وجود دارد: می‌توانیم یک بار با کلیدواژهٔ `use` میانبری به path ایجاد کنیم و سپس در همهٔ جاهای دیگر در scope از نام کوتاه‌تر استفاده کنیم.
 
-In Listing 7-11, we bring the `crate::front_of_house::hosting` module into the
-scope of the `eat_at_restaurant` function so that we only have to specify
-`hosting::add_to_waitlist` to call the `add_to_waitlist` function in
-`eat_at_restaurant`.
+در list 7-11، ماژول `crate::front_of_house::hosting` را به scope تابع `eat_at_restaurant` می‌آوریم تا فقط `hosting::add_to_waitlist` را مشخص کنیم برای فراخوانی تابع `add_to_waitlist` در `eat_at_restaurant`.
 
-<Listing number="7-11" file-name="src/lib.rs" caption="Bringing a module into scope with `use`">
+<Listing number="7-11" file-name="src/lib.rs" caption="آوردن یک ماژول به scope با `use`">
 
 ```rust,noplayground,test_harness
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/listing-07-11/src/lib.rs}}
@@ -20,18 +12,11 @@ scope of the `eat_at_restaurant` function so that we only have to specify
 
 </Listing>
 
-Adding `use` and a path in a scope is similar to creating a symbolic link in
-the filesystem. By adding `use crate::front_of_house::hosting` in the crate
-root, `hosting` is now a valid name in that scope, just as though the `hosting`
-module had been defined in the crate root. Paths brought into scope with `use`
-also check privacy, like any other paths.
+افزودن `use` و path در scope شبیه ایجاد symbolic link در سیستم فایل است. با افزودن `use crate::front_of_house::hosting` در ریشهٔ کریت، `hosting` اکنون نامی معتبر در آن scope است، درست مثل اینکه ماژول `hosting` در ریشهٔ کریت تعریف شده باشد. pathهای آورده‌شده به scope با `use` نیز مانند هر path دیگر حریم خصوصی را بررسی می‌کنند.
 
-Note that `use` only creates the shortcut for the particular scope in which the
-`use` occurs. Listing 7-12 moves the `eat_at_restaurant` function into a new
-child module named `customer`, which is then a different scope than the `use`
-statement, so the function body won’t compile.
+توجه کنید `use` تنها میانبر را برای scope خاصی که `use` در آن رخ می‌دهد ایجاد می‌کند. list 7-12 تابع `eat_at_restaurant` را به ماژول فرزند جدیدی به نام `customer` منتقل می‌کند که سپس scope متفاوتی از دستور `use` است، بنابراین بدنهٔ تابع کامپایل نمی‌شود.
 
-<Listing number="7-12" file-name="src/lib.rs" caption="A `use` statement only applies in the scope it’s in.">
+<Listing number="7-12" file-name="src/lib.rs" caption="دستور `use` تنها در scopeای که در آن است اعمال می‌شود.">
 
 ```rust,noplayground,test_harness,does_not_compile,ignore
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/listing-07-12/src/lib.rs}}
@@ -39,26 +24,19 @@ statement, so the function body won’t compile.
 
 </Listing>
 
-The compiler error shows that the shortcut no longer applies within the
-`customer` module:
+خطای کامپایلر نشان می‌دهد که میانبر دیگر درون ماژول `customer` اعمال نمی‌شود:
 
 ```console
 {{#include ../listings/ch07-managing-growing-projects/listing-07-12/output.txt}}
 ```
 
-Notice there’s also a warning that the `use` is no longer used in its scope! To
-fix this problem, move the `use` within the `customer` module too, or reference
-the shortcut in the parent module with `super::hosting` within the child
-`customer` module.
+توجه کنید همچنین هشداری وجود دارد که `use` دیگر در scope خود استفاده نمی‌شود! برای رفع این مشکل، `use` را نیز به ماژول `customer` منتقل کنید، یا میانبر را در ماژول والد با `super::hosting` درون ماژول فرزند `customer` اشاره کنید.
 
-### Creating Idiomatic `use` Paths
+### ایجاد pathهای `use` اصطلاحی
 
-In Listing 7-11, you might have wondered why we specified `use
-crate::front_of_house::hosting` and then called `hosting::add_to_waitlist` in
-`eat_at_restaurant`, rather than specifying the `use` path all the way out to
-the `add_to_waitlist` function to achieve the same result, as in Listing 7-13.
+در list 7-11، ممکن است تعجب کرده باشید چرا `use crate::front_of_house::hosting` را مشخص کردیم و سپس در `eat_at_restaurant` `hosting::add_to_waitlist` را فراخوانی کردیم، به جای اینکه path `use` را تا تابع `add_to_waitlist` کامل مشخص کنیم تا همان نتیجه حاصل شود، همان‌طور که در list 7-13.
 
-<Listing number="7-13" file-name="src/lib.rs" caption="Bringing the `add_to_waitlist` function into scope with `use`, which is unidiomatic">
+<Listing number="7-13" file-name="src/lib.rs" caption="آوردن تابع `add_to_waitlist` به scope با `use`، که غیراصطلاحی است">
 
 ```rust,noplayground,test_harness
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/listing-07-13/src/lib.rs}}
@@ -66,20 +44,11 @@ the `add_to_waitlist` function to achieve the same result, as in Listing 7-13.
 
 </Listing>
 
-Although both Listing 7-11 and Listing 7-13 accomplish the same task, Listing
-7-11 is the idiomatic way to bring a function into scope with `use`. Bringing
-the function’s parent module into scope with `use` means we have to specify the
-parent module when calling the function. Specifying the parent module when
-calling the function makes it clear that the function isn’t locally defined
-while still minimizing repetition of the full path. The code in Listing 7-13 is
-unclear as to where `add_to_waitlist` is defined.
+اگرچه هم list 7-11 و هم list 7-13 همان کار را انجام می‌دهند، list 7-11 راه اصطلاحی برای آوردن تابع به scope با `use` است. آوردن ماژول والد تابع به scope با `use` به این معنی است که باید ماژول والد را هنگام فراخوانی تابع مشخص کنیم. مشخص کردن ماژول والد هنگام فراخوانی تابع روشن می‌سازد که تابع به‌صورت محلی تعریف نشده است در حالی که تکرار path کامل را به حداقل می‌رساند. کد list 7-13 دربارهٔ اینکه `add_to_waitlist` کجا تعریف شده مبهم است.
 
-On the other hand, when bringing in structs, enums, and other items with `use`,
-it’s idiomatic to specify the full path. Listing 7-14 shows the idiomatic way
-to bring the standard library’s `HashMap` struct into the scope of a binary
-crate.
+از سوی دیگر، هنگام آوردن structs، enums و آیتم‌های دیگر با `use`، اصطلاحی است که path کامل مشخص شود. list 7-14 راه اصطلاحی برای آوردن struct `HashMap` کتابخانهٔ استاندارد به scope یک binary crate را نشان می‌دهد.
 
-<Listing number="7-14" file-name="src/main.rs" caption="Bringing `HashMap` into scope in an idiomatic way">
+<Listing number="7-14" file-name="src/main.rs" caption="آوردن `HashMap` به scope به شیوهٔ اصطلاحی">
 
 ```rust
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/listing-07-14/src/main.rs}}
@@ -87,15 +56,11 @@ crate.
 
 </Listing>
 
-There’s no strong reason behind this idiom: It’s just the convention that has
-emerged, and folks have gotten used to reading and writing Rust code this way.
+دلیل قوی پشت این idiom وجود ندارد: صرفاً قراردادی است که شکل گرفته و مردم به خواندن و نوشتن کد راست به این شکل عادت کرده‌اند.
 
-The exception to this idiom is if we’re bringing two items with the same name
-into scope with `use` statements, because Rust doesn’t allow that. Listing 7-15
-shows how to bring two `Result` types into scope that have the same name but
-different parent modules, and how to refer to them.
+استثنا از این idiom وقتی است که دو آیتم با نام یکسان را با دستورات `use` به scope می‌آوریم، زیرا راست این را اجازه نمی‌دهد. list 7-15 نشان می‌دهد چگونه دو نوع `Result` را که نام یکسان اما ماژول‌های والد متفاوت دارند به scope بیاوریم و چگونه به آن‌ها اشاره کنیم.
 
-<Listing number="7-15" file-name="src/lib.rs" caption="Bringing two types with the same name into the same scope requires using their parent modules.">
+<Listing number="7-15" file-name="src/lib.rs" caption="آوردن دو نوع با نام یکسان به یک scope مستلزم استفاده از ماژول‌های والد آن‌هاست.">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/listing-07-15/src/lib.rs:here}}
@@ -103,19 +68,13 @@ different parent modules, and how to refer to them.
 
 </Listing>
 
-As you can see, using the parent modules distinguishes the two `Result` types.
-If instead we specified `use std::fmt::Result` and `use std::io::Result`, we’d
-have two `Result` types in the same scope, and Rust wouldn’t know which one we
-meant when we used `Result`.
+همان‌طور که می‌بینید، استفاده از ماژول‌های والد دو نوع `Result` را از هم متمایز می‌کند. اگر به جای آن `use std::fmt::Result` و `use std::io::Result` را مشخص می‌کردیم، دو نوع `Result` در یک scope داشتیم و راست نمی‌دانست هنگام استفاده از `Result` کدام را منظور داریم.
 
-### Providing New Names with the `as` Keyword
+### فراهم کردن نام‌های جدید با کلیدواژهٔ `as`
 
-There’s another solution to the problem of bringing two types of the same name
-into the same scope with `use`: After the path, we can specify `as` and a new
-local name, or _alias_, for the type. Listing 7-16 shows another way to write
-the code in Listing 7-15 by renaming one of the two `Result` types using `as`.
+راه‌حل دیگر برای مشکل آوردن دو نوع با نام یکسان به یک scope با `use`: پس از path، می‌توانیم `as` و یک نام محلی جدید، یا _alias_، برای نوع مشخص کنیم. list 7-16 راه دیگری برای نوشتن کد list 7-15 با تغییر نام یکی از دو نوع `Result` با استفاده از `as` نشان می‌دهد.
 
-<Listing number="7-16" file-name="src/lib.rs" caption="Renaming a type when it’s brought into scope with the `as` keyword">
+<Listing number="7-16" file-name="src/lib.rs" caption="تغییر نام یک نوع هنگام آوردن آن به scope با کلیدواژهٔ `as`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/listing-07-16/src/lib.rs:here}}
@@ -123,24 +82,15 @@ the code in Listing 7-15 by renaming one of the two `Result` types using `as`.
 
 </Listing>
 
-In the second `use` statement, we chose the new name `IoResult` for the
-`std::io::Result` type, which won’t conflict with the `Result` from `std::fmt`
-that we’ve also brought into scope. Listing 7-15 and Listing 7-16 are
-considered idiomatic, so the choice is up to you!
+در دومین دستور `use`، نام جدید `IoResult` را برای نوع `std::io::Result` انتخاب کردیم که با `Result` از `std::fmt` که نیز به scope آورده‌ایم تعارض نخواهد داشت. list 7-15 و list 7-16 هر دو اصطلاحی در نظر گرفته می‌شوند، بنابراین انتخاب با شماست!
 
-### Re-exporting Names with `pub use`
+### Re-export کردن نام‌ها با `pub use`
 
-When we bring a name into scope with the `use` keyword, the name is private to
-the scope into which we imported it. To enable code outside that scope to refer
-to that name as if it had been defined in that scope, we can combine `pub` and
-`use`. This technique is called _re-exporting_ because we’re bringing an item
-into scope but also making that item available for others to bring into their
-scope.
+هنگامی که نامی را با کلیدواژهٔ `use` به scope می‌آوریم، نام در scopeای که به آن import کرده‌ایم خصوصی است. برای فعال کردن کد خارج از آن scope برای اشاره به آن نام گویی در آن scope تعریف شده، می‌توانیم `pub` و `use` را ترکیب کنیم. این تکنیک _re-exporting_ نامیده می‌شود زیرا ما آیتمی را به scope می‌آوریم اما آن آیتم را نیز برای دیگران در دسترس قرار می‌دهیم تا به scope خود بیاورند.
 
-Listing 7-17 shows the code in Listing 7-11 with `use` in the root module
-changed to `pub use`.
+list 7-17 کد list 7-11 را نشان می‌دهد که `use` در ماژول ریشه به `pub use` تغییر یافته.
 
-<Listing number="7-17" file-name="src/lib.rs" caption="Making a name available for any code to use from a new scope with `pub use`">
+<Listing number="7-17" file-name="src/lib.rs" caption="در دسترس قرار دادن نام برای هر کدی برای استفاده از scope جدید با `pub use`">
 
 ```rust,noplayground,test_harness
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/listing-07-17/src/lib.rs}}
@@ -148,32 +98,15 @@ changed to `pub use`.
 
 </Listing>
 
-Before this change, external code would have to call the `add_to_waitlist`
-function by using the path
-`restaurant::front_of_house::hosting::add_to_waitlist()`, which also would have
-required the `front_of_house` module to be marked as `pub`. Now that this `pub
-use` has re-exported the `hosting` module from the root module, external code
-can use the path `restaurant::hosting::add_to_waitlist()` instead.
+پیش از این تغییر، کد خارجی باید تابع `add_to_waitlist` را با استفاده از path `restaurant::front_of_house::hosting::add_to_waitlist()` فراخوانی می‌کرد، که همچنین مستلزم عمومی بودن ماژول `front_of_house` بود. اکنون که این `pub use` ماژول `hosting` را از ماژول ریشه re-export کرده، کد خارجی می‌تواند به جای آن از path `restaurant::hosting::add_to_waitlist()` استفاده کند.
 
-Re-exporting is useful when the internal structure of your code is different
-from how programmers calling your code would think about the domain. For
-example, in this restaurant metaphor, the people running the restaurant think
-about “front of house” and “back of house.” But customers visiting a restaurant
-probably won’t think about the parts of the restaurant in those terms. With `pub
-use`, we can write our code with one structure but expose a different structure.
-Doing so makes our library well organized for programmers working on the library
-and programmers calling the library. We’ll look at another example of `pub use`
-and how it affects your crate’s documentation in [“Exporting a Convenient Public
-API”][ch14-pub-use]<!-- ignore --> in Chapter 14.
+Re-exporting وقتی مفید است که ساختار داخلی کد شما با نحوهٔ فکر کردن برنامه‌نویسانی که کد شما را فراخوانی می‌کنند دربارهٔ domain متفاوت باشد. برای مثال، در این استعارهٔ رستوران، افرادی که رستوران را اداره می‌کنند دربارهٔ «جلوی خانه» و «پشت خانه» فکر می‌کنند. اما مشتریانی که از رستوران بازدید می‌کنند احتمالاً بخش‌های رستوران را به این اصطلاحات فکر نمی‌کنند. با `pub use`، می‌توانیم کد خود را با یک ساختار بنویسیم اما ساختار متفاوتی expose کنیم. این کار library ما را برای برنامه‌نویسانی که روی library کار می‌کنند و برنامه‌نویسانی که library را فراخوانی می‌کنند خوب سازمان‌دهی شده می‌کند. مثال دیگری از `pub use` و تأثیر آن بر مستندات crate شما را در [«Export کردن public API راحت»][ch14-pub-use]<!-- ignore --> در فصل ۱۴ بررسی خواهیم کرد.
 
-### Using External Packages
+### استفاده از بسته‌های خارجی
 
-In Chapter 2, we programmed a guessing game project that used an external
-package called `rand` to get random numbers. To use `rand` in our project, we
-added this line to _Cargo.toml_:
+در فصل ۲، پروژهٔ بازی حدس عدد را برنامه‌نویسی کردیم که از بستهٔ خارجی به نام `rand` برای دریافت اعداد تصادفی استفاده می‌کرد. برای استفاده از `rand` در پروژهٔ خود، این خط را به _Cargo.toml_ اضافه کردیم:
 
-<!-- When updating the version of `rand` used, also update the version of
-`rand` used in these files so they all match:
+<!-- When updating the version of `rand` used, also update the version of `rand` used in these files so they all match:
 
 * ch01-01-installation.md
 * ch02-00-guessing-game-tutorial.md
@@ -188,48 +121,31 @@ added this line to _Cargo.toml_:
 
 </Listing>
 
-Adding `rand` as a dependency in _Cargo.toml_ tells Cargo to download the
-`rand` package and any dependencies from [crates.io](https://crates.io/) and
-make `rand` available to our project.
+افزودن `rand` به‌عنوان وابستگی در _Cargo.toml_ به Cargo می‌گوید بستهٔ `rand` و هر وابستگی را از [crates.io](https://crates.io/) دانلود کند و `rand` را در پروژهٔ ما در دسترس قرار دهد.
 
-Then, to bring `rand` definitions into the scope of our package, we added a
-`use` line starting with the name of the crate, `rand`, and listed the items we
-wanted to bring into scope. Recall that in [“Generating a Random
-Number”][rand]<!-- ignore --> in Chapter 2, we brought items in the
-`rand::prelude` module into scope and called the `rand::rng` function:
+سپس، برای آوردن تعاریف `rand` به scope بستهٔ خود، خط `use`ای افزودیم که با نام crate، `rand`، شروع می‌شد و آیتم‌هایی را که می‌خواستیم به scope بیاوریم فهرست می‌کرد. یادآوری کنیم که در [«تولید یک عدد تصادفی»][rand]<!-- ignore --> در فصل ۲، آیتم‌ها را در ماژول `rand::prelude` به scope آوردیم و تابع `rand::rng` را فراخوانی کردیم:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-03/src/main.rs:ch07-04}}
 ```
 
-Members of the Rust community have made many packages available at
-[crates.io](https://crates.io/), and pulling any of them into your package
-involves these same steps: listing them in your package’s _Cargo.toml_ file and
-using `use` to bring items from their crates into scope.
+اعضای جامعهٔ راست بسته‌های بسیاری را در [crates.io](https://crates.io/) در دسترس قرار داده‌اند و pull کردن هر یک از آن‌ها به بستهٔ شما شامل همین گام‌هاست: فهرست کردن آن‌ها در فایل _Cargo.toml_ بستهٔ خود و استفاده از `use` برای آوردن آیتم‌ها از crateهای آن‌ها به scope.
 
-Note that the standard `std` library is also a crate that’s external to our
-package. Because the standard library is shipped with the Rust language, we
-don’t need to change _Cargo.toml_ to include `std`. But we do need to refer to
-it with `use` to bring items from there into our package’s scope. For example,
-with `HashMap` we would use this line:
+توجه کنید کتابخانهٔ استاندارد `std` نیز crateای است که خارج از بستهٔ ما است. از آنجا که کتابخانهٔ استاندارد همراه زبان راست منتشر می‌شود، نیازی نیست _Cargo.toml_ را برای شامل کردن `std` تغییر دهیم. اما باید با `use` به آن اشاره کنیم تا آیتم‌ها را از آنجا به scope بستهٔ خود بیاوریم. برای مثال، با `HashMap` از این خط استفاده می‌کنیم:
 
 ```rust
 use std::collections::HashMap;
 ```
 
-This is an absolute path starting with `std`, the name of the standard library
-crate.
+این path مطلقی است که با `std`، نام crate کتابخانهٔ استاندارد، شروع می‌شود.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="using-nested-paths-to-clean-up-large-use-lists"></a>
 
-### Using Nested Paths to Clean Up `use` Lists
+### استفاده از pathهای تو در تو برای پاک‌سازی لیست‌های `use` بزرگ
 
-If we’re using multiple items defined in the same crate or same module, listing
-each item on its own line can take up a lot of vertical space in our files. For
-example, these two `use` statements we had in the guessing game in Listing 2-4
-bring items from `std` into scope:
+اگر چند آیتم تعریف‌شده در یک crate یا یک ماژول را استفاده می‌کنیم، فهرست کردن هر آیتم در خط خود می‌تواند فضای عمودی زیادی در فایل‌های ما بگیرد. برای مثال، این دو دستور `use` که در بازی حدس عدد در list 2-4 داشتیم آیتم‌ها را از `std` به scope می‌آورند:
 
 <Listing file-name="src/main.rs">
 
@@ -239,12 +155,9 @@ bring items from `std` into scope:
 
 </Listing>
 
-Instead, we can use nested paths to bring the same items into scope in one
-line. We do this by specifying the common part of the path, followed by two
-colons, and then curly brackets around a list of the parts of the paths that
-differ, as shown in Listing 7-18.
+در عوض، می‌توانیم از pathهای تو در تو استفاده کنیم تا همان آیتم‌ها را در یک خط به scope بیاوریم. این کار را با مشخص کردن بخش مشترک path، پس از آن دو دو‌نقطه و سپس آکولادهایی حول لیست بخش‌های path که متفاوت‌اند انجام می‌دهیم، همان‌طور که در list 7-18 نشان داده شده.
 
-<Listing number="7-18" file-name="src/main.rs" caption="Specifying a nested path to bring multiple items with the same prefix into scope">
+<Listing number="7-18" file-name="src/main.rs" caption="مشخص کردن path تو در تو برای آوردن چند آیتم با prefix یکسان به scope">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/listing-07-18/src/main.rs:here}}
@@ -252,16 +165,11 @@ differ, as shown in Listing 7-18.
 
 </Listing>
 
-In bigger programs, bringing many items into scope from the same crate or
-module using nested paths can reduce the number of separate `use` statements
-needed by a lot!
+در برنامه‌های بزرگتر، آوردن بسیاری از آیتم‌ها به scope از یک crate یا ماژول با استفاده از pathهای تو در تو می‌تواند تعداد دستورات `use` جداگانهٔ مورد نیاز را به‌شدت کاهش دهد!
 
-We can use a nested path at any level in a path, which is useful when combining
-two `use` statements that share a subpath. For example, Listing 7-19 shows two
-`use` statements: one that brings `std::io` into scope and one that brings
-`std::io::Write` into scope.
+می‌توانیم از path تو در تو در هر سطحی در path استفاده کنیم، که وقتی دو دستور `use` را ترکیب می‌کنیم که subpath مشترک دارند مفید است. برای مثال، list 7-19 دو دستور `use` نشان می‌دهد: یکی که `std::io` را به scope می‌آورد و یکی که `std::io::Write` را به scope می‌آورد.
 
-<Listing number="7-19" file-name="src/lib.rs" caption="Two `use` statements where one is a subpath of the other">
+<Listing number="7-19" file-name="src/lib.rs" caption="دو دستور `use` که یکی subpath دیگری است">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/listing-07-19/src/lib.rs}}
@@ -269,11 +177,9 @@ two `use` statements that share a subpath. For example, Listing 7-19 shows two
 
 </Listing>
 
-The common part of these two paths is `std::io`, and that’s the complete first
-path. To merge these two paths into one `use` statement, we can use `self` in
-the nested path, as shown in Listing 7-20.
+بخش مشترک این دو path `std::io` است و آن کامل‌ترین path اول است. برای merge کردن این دو path به یک دستور `use`، می‌توانیم از `self` در path تو در تو استفاده کنیم، همان‌طور که در list 7-20 نشان داده شده.
 
-<Listing number="7-20" file-name="src/lib.rs" caption="Combining the paths in Listing 7-19 into one `use` statement">
+<Listing number="7-20" file-name="src/lib.rs" caption="ترکیب pathهای list 7-19 به یک دستور `use`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/listing-07-20/src/lib.rs}}
@@ -281,35 +187,23 @@ the nested path, as shown in Listing 7-20.
 
 </Listing>
 
-This line brings `std::io` and `std::io::Write` into scope.
+این خط `std::io` و `std::io::Write` را به scope می‌آورد.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="the-glob-operator"></a>
 
-### Importing Items with the Glob Operator
+### Import کردن آیتم‌ها با عملگر glob
 
-If we want to bring _all_ public items defined in a path into scope, we can
-specify that path followed by the `*` glob operator:
+اگر بخواهیم _تمام_ آیتم‌های عمومی تعریف‌شده در یک path را به scope بیاوریم، می‌توانیم آن path را پس از آن عملگر glob `*` مشخص کنیم:
 
 ```rust
 use std::collections::*;
 ```
 
-This `use` statement brings all public items defined in `std::collections` into
-the current scope. Be careful when using the glob operator! Glob can make it
-harder to tell what names are in scope and where a name used in your program
-was defined. Additionally, if the dependency changes its definitions, what
-you’ve imported changes as well, which may lead to compiler errors when you
-upgrade the dependency if the dependency adds a definition with the same name
-as a definition of yours in the same scope, for example.
+این دستور `use` تمام آیتم‌های عمومی تعریف‌شده در `std::collections` را به scope فعلی می‌آورد. هنگام استفاده از عملگر glob مراقب باشید! Glob می‌تواند تشخیص اینکه چه نام‌هایی در scope هستند و نام استفاده‌شده در برنامهٔ شما کجا تعریف شده را دشوار کند. علاوه بر این، اگر وابستگی تعاریف خود را تغییر دهد، آنچه import کرده‌اید نیز تغییر می‌کند، که هنگام upgrade وابستگی ممکن است منجر به خطاهای کامپایلر شود اگر وابستگی تعریفی با همان نام تعریف شما در همان scope اضافه کند.
 
-The glob operator is often used when testing to bring everything under test into
-the `tests` module; we’ll talk about that in [“How to Write
-Tests”][writing-tests]<!-- ignore --> in Chapter 11. The glob operator is also
-sometimes used as part of the prelude pattern: See [the standard library
-documentation](../std/prelude/index.html#other-preludes)<!-- ignore --> for more
-information on that pattern.
+عملگر glob اغلب هنگام تست استفاده می‌شود تا همه چیز تحت تست به ماژول `tests` آورده شود؛ در [«چگونه تست بنویسیم»][writing-tests]<!-- ignore --> در فصل ۱۱ دربارهٔ آن صحبت خواهیم کرد. عملگر glob گاهی نیز به‌عنوان بخشی از pattern prelude استفاده می‌شود: [مستندات کتابخانهٔ استاندارد](../std/prelude/index.html#other-preludes)<!-- ignore --> را برای اطلاعات بیشتر دربارهٔ آن pattern ببینید.
 
 [ch14-pub-use]: ch14-02-publishing-to-crates-io.html#exporting-a-convenient-public-api
 [rand]: ch02-00-guessing-game-tutorial.html#generating-a-random-number

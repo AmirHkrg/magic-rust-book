@@ -2,57 +2,28 @@
 
 <a id="defining-modules-to-control-scope-and-privacy"></a>
 
-## Control Scope and Privacy with Modules
+## کنترل scope و حریم خصوصی با ماژول‌ها
 
-In this section, we’ll talk about modules and other parts of the module system,
-namely _paths_, which allow you to name items; the `use` keyword that brings a
-path into scope; and the `pub` keyword to make items public. We’ll also discuss
-the `as` keyword, external packages, and the glob operator.
+در این بخش، دربارهٔ ماژول‌ها و دیگر بخش‌های سیستم ماژول صحبت می‌کنیم، یعنی _pathها_ که به شما امکان نام‌گذاری آیتم‌ها را می‌دهند؛ کلیدواژهٔ `use` که path را به scope می‌آورد؛ و کلیدواژهٔ `pub` برای عمومی کردن آیتم‌ها. همچنین کلیدواژهٔ `as`، بسته‌های خارجی و عملگر glob را پوشش می‌دهیم.
 
-### Modules Cheat Sheet
+### جدول مرجع سریع ماژول‌ها
 
-Before we get to the details of modules and paths, here we provide a quick
-reference on how modules, paths, the `use` keyword, and the `pub` keyword work
-in the compiler, and how most developers organize their code. We’ll be going
-through examples of each of these rules throughout this chapter, but this is a
-great place to refer to as a reminder of how modules work.
+پیش از پرداختن به جزئیات ماژول‌ها و pathها، اینجا مرجع سریعی از نحوهٔ کار ماژول‌ها، pathها، کلیدواژهٔ `use` و کلیدواژهٔ `pub` در کامپایلر و نحوهٔ سازمان‌دهی کد توسط بیشتر توسعه‌دهندگان ارائه می‌کنیم. در طول این فصل مثال‌هایی از هر یک از این قواعد را بررسی می‌کنیم، اما اینجا مکان مناسبی برای مراجعه به‌عنوان یادآوری چگونگی کار ماژول‌هاست.
 
-- **Start from the crate root**: When compiling a crate, the compiler first
-  looks in the crate root file (usually _src/lib.rs_ for a library crate and
-  _src/main.rs_ for a binary crate) for code to compile.
-- **Declaring modules**: In the crate root file, you can declare new modules;
-  say you declare a “garden” module with `mod garden;`. The compiler will look
-  for the module’s code in these places:
-  - Inline, within curly brackets that replace the semicolon following `mod
-    garden`
-  - In the file _src/garden.rs_
-  - In the file _src/garden/mod.rs_
-- **Declaring submodules**: In any file other than the crate root, you can
-  declare submodules. For example, you might declare `mod vegetables;` in
-  _src/garden.rs_. The compiler will look for the submodule’s code within the
-  directory named for the parent module in these places:
-  - Inline, directly following `mod vegetables`, within curly brackets instead
-    of the semicolon
-  - In the file _src/garden/vegetables.rs_
-  - In the file _src/garden/vegetables/mod.rs_
-- **Paths to code in modules**: Once a module is part of your crate, you can
-  refer to code in that module from anywhere else in that same crate, as long
-  as the privacy rules allow, using the path to the code. For example, an
-  `Asparagus` type in the garden vegetables module would be found at
-  `crate::garden::vegetables::Asparagus`.
-- **Private vs. public**: Code within a module is private from its parent
-  modules by default. To make a module public, declare it with `pub mod`
-  instead of `mod`. To make items within a public module public as well, use
-  `pub` before their declarations.
-- **The `use` keyword**: Within a scope, the `use` keyword creates shortcuts to
-  items to reduce repetition of long paths. In any scope that can refer to
-  `crate::garden::vegetables::Asparagus`, you can create a shortcut with `use
-  crate::garden::vegetables::Asparagus;`, and from then on you only need to
-  write `Asparagus` to make use of that type in the scope.
+- **شروع از ریشهٔ کریت**: هنگام کامپایل کریت، کامپایلر ابتدا در فایل ریشهٔ کریت (معمولاً _src/lib.rs_ برای library crate و _src/main.rs_ برای binary crate) به دنبال کد برای کامپایل می‌گردد.
+- **اعلان ماژول‌ها**: در فایل ریشهٔ کریت، می‌توانید ماژول‌های جدید اعلان کنید؛ مثلاً ماژول «garden» را با `mod garden;` اعلان می‌کنید. کامپایلر کد ماژول را در این مکان‌ها جستجو می‌کند:
+  - inline، درون آکولادهایی که جایگزین سمیکالن پس از `mod garden` می‌شوند
+  - در فایل _src/garden.rs_
+  - در فایل _src/garden/mod.rs_
+- **اعلان زیرماژول‌ها**: در هر فایل غیر از ریشهٔ کریت، می‌توانید زیرماژول‌ها اعلان کنید. برای مثال، ممکن است `mod vegetables;` را در _src/garden.rs_ اعلان کنید. کامپایلر کد زیرماژول را در پوشه‌ای که به نام ماژول والد نام‌گذاری شده، در این مکان‌ها جستجو می‌کند:
+  - inline، بلافاصله پس از `mod vegetables`، درون آکولادها به جای سمیکالن
+  - در فایل _src/garden/vegetables.rs_
+  - در فایل _src/garden/vegetables/mod.rs_
+- **pathها به کد در ماژول‌ها**: پس از اینکه ماژولی بخشی از کریت شما شد، می‌توانید از هر جای دیگر در همان کریت به کد در آن ماژول اشاره کنید، تا جایی که قواعد حریم خصوصی اجازه دهند، با استفاده از path به کد. برای مثال، نوع `Asparagus` در ماژول garden vegetables در `crate::garden::vegetables::Asparagus` یافت می‌شود.
+- **خصوصی در برابر عمومی**: کد درون یک ماژول به‌طور پیش‌فرض از ماژول‌های والد آن خصوصی است. برای عمومی کردن یک ماژول، آن را با `pub mod` به جای `mod` اعلان کنید. برای عمومی کردن آیتم‌های درون ماژول عمومی نیز، از `pub` پیش از تعریف آن‌ها استفاده کنید.
+- **کلیدواژهٔ `use`**: در یک scope، کلیدواژهٔ `use` میانبرهایی به آیتم‌ها ایجاد می‌کند تا از تکرار pathهای طولانی کاسته شود. در هر scope که بتواند به `crate::garden::vegetables::Asparagus` اشاره کند، می‌توانید با `use crate::garden::vegetables::Asparagus;` میانبر ایجاد کنید و از آن پس فقط `Asparagus` بنویسید تا از آن نوع در scope استفاده کنید.
 
-Here, we create a binary crate named `backyard` that illustrates these rules.
-The crate’s directory, also named _backyard_, contains these files and
-directories:
+اینجا binary crateای به نام `backyard` ایجاد می‌کنیم که این قواعد را نشان می‌دهد. پوشهٔ کریت، که _backyard_ نام دارد، حاوی این فایل‌ها و پوشه‌هاست:
 
 ```text
 backyard
@@ -65,7 +36,7 @@ backyard
     └── main.rs
 ```
 
-The crate root file in this case is _src/main.rs_, and it contains:
+فایل ریشهٔ کریت در این مورد _src/main.rs_ است و حاوی این است:
 
 <Listing file-name="src/main.rs">
 
@@ -75,8 +46,7 @@ The crate root file in this case is _src/main.rs_, and it contains:
 
 </Listing>
 
-The `pub mod garden;` line tells the compiler to include the code it finds in
-_src/garden.rs_, which is:
+خط `pub mod garden;` به کامپایلر می‌گوید کدی را که در _src/garden.rs_ می‌یابد include کند، که این است:
 
 <Listing file-name="src/garden.rs">
 
@@ -86,43 +56,25 @@ _src/garden.rs_, which is:
 
 </Listing>
 
-Here, `pub mod vegetables;` means the code in _src/garden/vegetables.rs_ is
-included too. That code is:
+در اینجا `pub mod vegetables;` به این معنی است که کد در _src/garden/vegetables.rs_ نیز شامل می‌شود. آن کد این است:
 
 ```rust,noplayground,ignore
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/quick-reference-example/src/garden/vegetables.rs}}
 ```
 
-Now let’s get into the details of these rules and demonstrate them in action!
+حال بیایید وارد جزئیات این قواعد شویم و آن‌ها را در عمل نشان دهیم!
 
-### Grouping Related Code in Modules
+### گروه‌بندی کد مرتبط در ماژول‌ها
 
-_Modules_ let us organize code within a crate for readability and easy reuse.
-Modules also allow us to control the _privacy_ of items because code within a
-module is private by default. Private items are internal implementation details
-not available for outside use. We can choose to make modules and the items
-within them public, which exposes them to allow external code to use and depend
-on them.
+_ماژول‌ها_ به ما امکان می‌دهند کد را در یک کریت برای خوانایی و استفادهٔ مجدد آسان سازمان‌دهی کنیم. ماژول‌ها همچنین امکان کنترل _حریم خصوصی_ آیتم‌ها را فراهم می‌کنند زیرا کد درون یک ماژول به‌طور پیش‌فرض خصوصی است. آیتم‌های خصوصی جزئیات پیاده‌سازی داخلی‌ای هستند که برای استفادهٔ خارجی در دسترس نیستند. می‌توانیم ماژول‌ها و آیتم‌های درون آن‌ها را عمومی کنیم، که آن‌ها را exposed می‌کند تا کد خارجی بتواند از آن‌ها استفاده کند و به آن‌ها وابسته شود.
 
-As an example, let’s write a library crate that provides the functionality of a
-restaurant. We’ll define the signatures of functions but leave their bodies
-empty to concentrate on the organization of the code rather than the
-implementation of a restaurant.
+برای مثال، بیایید library crateای بنویسیم که عملکرد یک رستوران را فراهم می‌کند. ما امضاهای توابع را تعریف می‌کنیم اما بدنهٔ آن‌ها را خالی می‌گذاریم تا روی سازمان‌دهی کد تمرکز کنیم نه پیاده‌سازی رستوران.
 
-In the restaurant industry, some parts of a restaurant are referred to as front
-of house and others as back of house. _Front of house_ is where customers are;
-this encompasses where the hosts seat customers, servers take orders and
-payment, and bartenders make drinks. _Back of house_ is where the chefs and
-cooks work in the kitchen, dishwashers clean up, and managers do administrative
-work.
+در صنعت رستوران، برخی بخش‌های رستوران _جلوی خانه_ (front of house) و برخی _پشت خانه_ (back of house) نامیده می‌شوند. _جلوی خانه_ جایی است که مشتریان حضور دارند؛ این شامل جایی است که hosts مشتریان را می‌نشانند، servers سفارش و پرداخت می‌گیرند و bartenders نوشیدنی می‌سازند. _پشت خانه_ جایی است که chefs و cooks در آشپزخانه کار می‌کنند، dishwashers تمیز می‌کنند و managers کارهای اداری انجام می‌دهند.
 
-To structure our crate in this way, we can organize its functions into nested
-modules. Create a new library named `restaurant` by running `cargo new
-restaurant --lib`. Then, enter the code in Listing 7-1 into _src/lib.rs_ to
-define some modules and function signatures; this code is the front of house
-section.
+برای ساختاردهی کریت خود به این شکل، می‌توانیم توابع را در ماژول‌های تو در تو سازمان‌دهی کنیم. با اجرای `cargo new restaurant --lib` library جدیدی به نام `restaurant` ایجاد کنید. سپس کد list 7-1 را در _src/lib.rs_ وارد کنید تا چند ماژول و امضای تابع تعریف کنید؛ این کد بخش جلوی خانه است.
 
-<Listing number="7-1" file-name="src/lib.rs" caption="A `front_of_house` module containing other modules that then contain functions">
+<Listing number="7-1" file-name="src/lib.rs" caption="ماژول `front_of_house` حاوی ماژول‌های دیگر که سپس حاوی توابع هستند">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/listing-07-01/src/lib.rs}}
@@ -130,27 +82,15 @@ section.
 
 </Listing>
 
-We define a module with the `mod` keyword followed by the name of the module
-(in this case, `front_of_house`). The body of the module then goes inside curly
-brackets. Inside modules, we can place other modules, as in this case with the
-modules `hosting` and `serving`. Modules can also hold definitions for other
-items, such as structs, enums, constants, traits, and as in Listing 7-1,
-functions.
+ما ماژولی را با کلیدواژهٔ `mod` و سپس نام ماژول (در این مورد `front_of_house`) تعریف می‌کنیم. بدنهٔ ماژول سپس درون آکولادها می‌رود. درون ماژول‌ها، می‌توانیم ماژول‌های دیگر قرار دهیم، مانند این مورد با ماژول‌های `hosting` و `serving`. ماژول‌ها همچنین می‌توانند تعاریفی برای آیتم‌های دیگر داشته باشند، مانند structs، enums، ثابت‌ها، traits و همان‌طور که در list 7-1، توابع.
 
-By using modules, we can group related definitions together and name why
-they’re related. Programmers using this code can navigate the code based on the
-groups rather than having to read through all the definitions, making it easier
-to find the definitions relevant to them. Programmers adding new functionality
-to this code would know where to place the code to keep the program organized.
+با استفاده از ماژول‌ها، می‌توانیم تعاریف مرتبط را گروه‌بندی کنیم و نام بدهیم چرا مرتبط‌اند. برنامه‌نویسانی که از این کد استفاده می‌کنند می‌توانند بر اساس گروه‌ها در کد حرکت کنند به جای اینکه همهٔ تعاریف را بخوانند، که یافتن تعاریف مرتبط را آسان‌تر می‌کند. برنامه‌نویسانی که عملکرد جدیدی اضافه می‌کنند می‌دانند کد را کجا قرار دهند تا برنامه سازمان‌یافته بماند.
 
-Earlier, we mentioned that _src/main.rs_ and _src/lib.rs_ are called _crate
-roots_. The reason for their name is that the contents of either of these two
-files form a module named `crate` at the root of the crate’s module structure,
-known as the _module tree_.
+پیش‌تر ذکر کردیم که _src/main.rs_ و _src/lib.rs_ _ریشه‌های کریت_ نامیده می‌شوند. دلیل نامشان این است که محتوای هر یک از این دو فایل ماژولی به نام `crate` در ریشهٔ ساختار ماژول کریت تشکیل می‌دهد، که _درخت ماژول_ نامیده می‌شود.
 
-Listing 7-2 shows the module tree for the structure in Listing 7-1.
+list 7-2 درخت ماژول را برای ساختار list 7-1 نشان می‌دهد.
 
-<Listing number="7-2" caption="The module tree for the code in Listing 7-1">
+<Listing number="7-2" caption="درخت ماژول برای کد list 7-1">
 
 ```text
 crate
@@ -166,15 +106,10 @@ crate
 
 </Listing>
 
-This tree shows how some of the modules nest inside other modules; for example,
-`hosting` nests inside `front_of_house`. The tree also shows that some modules
-are _siblings_, meaning they’re defined in the same module; `hosting` and
-`serving` are siblings defined within `front_of_house`. If module A is
-contained inside module B, we say that module A is the _child_ of module B and
-that module B is the _parent_ of module A. Notice that the entire module tree
-is rooted under the implicit module named `crate`.
+این درخت نشان می‌دهد برخی ماژول‌ها چگونه درون ماژول‌های دیگر nest می‌شوند؛ برای مثال، `hosting` درون `front_of_house` nest می‌شود. درخت همچنین نشان می‌دهد برخی ماژول‌ها _هم‌سطح_ (siblings) هستند، به این معنی که در یک ماژول تعریف شده‌اند؛ `hosting` و `serving` هم‌سطح‌اند که درون `front_of_house` تعریف شده‌اند. اگر ماژول A درون ماژول B قرار دارد، می‌گوییم ماژول A _فرزند_ ماژول B است و ماژول B _والد_ ماژول A است. توجه کنید کل درخت ماژول زیر ماژول implicit به نام `crate` ریشه دارد.
 
-The module tree might remind you of the filesystem’s directory tree on your
-computer; this is a very apt comparison! Just like directories in a filesystem,
-you use modules to organize your code. And just like files in a directory, we
-need a way to find our modules.
+درخت ماژول ممکن است شما را به یاد درخت پوشه‌های سیستم فایل کامپیوتر بیندازد؛ این مقایسه بسیار مناسب است! دقیقاً مانند پوشه‌ها در سیستم فایل، از ماژول‌ها برای سازمان‌دهی کد استفاده می‌کنید. و دقیقاً مانند فایل‌ها در پوشه، به راهی برای یافتن ماژول‌های خود نیاز داریم.
+
+[pub]: ch07-03-paths-for-referring-to-an-item-in-the-module-tree.html#exposing-paths-with-the-pub-keyword
+[api-guidelines]: https://rust-lang.github.io/api-guidelines/
+[ch12]: ch12-00-an-io-project.html
