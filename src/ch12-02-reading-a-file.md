@@ -1,13 +1,8 @@
-## Reading a File
+## خواندن یک فایل
 
-Now we’ll add functionality to read the file specified in the `file_path`
-argument. First, we need a sample file to test it with: We’ll use a file with a
-small amount of text over multiple lines with some repeated words. Listing 12-3
-has an Emily Dickinson poem that will work well! Create a file called
-_poem.txt_ at the root level of your project, and enter the poem “I’m Nobody!
-Who are you?”
+حال functionality برای خواندن فایل مشخص‌شده در آرگومان `file_path` اضافه می‌کنیم. اول، به فایل sample برای تست آن نیاز داریم: فایلی با مقدار کمی متن روی چند خط با برخی واژه‌های تکراری استفاده می‌کنیم. list 12-3 شعر Emily Dickinson را دارد که test case خوبی خواهد بود! فایلی به نام _poem.txt_ در root level پروژهٔ خود ایجاد کنید و شعر “I’m Nobody! Who are you?” را وارد کنید.
 
-<Listing number="12-3" file-name="poem.txt" caption="A poem by Emily Dickinson makes a good test case.">
+<Listing number="12-3" file-name="poem.txt" caption="شعری از Emily Dickinson test case خوبی می‌سازد.">
 
 ```text
 {{#include ../listings/ch12-an-io-project/listing-12-03/poem.txt}}
@@ -15,10 +10,9 @@ Who are you?”
 
 </Listing>
 
-With the text in place, edit _src/main.rs_ and add code to read the file, as
-shown in Listing 12-4.
+با قرار گرفتن متن، _src/main.rs_ را ویرایش کنید و کد برای خواندن فایل را اضافه کنید، همان‌طور که در list 12-4 نشان داده شده.
 
-<Listing number="12-4" file-name="src/main.rs" caption="Reading the contents of the file specified by the second argument">
+<Listing number="12-4" file-name="src/main.rs" caption="خواندن محتوای فایل مشخص‌شده توسط دومین آرگومان">
 
 ```rust,should_panic,noplayground
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-04/src/main.rs:here}}
@@ -26,31 +20,16 @@ shown in Listing 12-4.
 
 </Listing>
 
-First, we bring in a relevant part of the standard library with a `use`
-statement: We need `std::fs` to handle files.
+اول، بخش relevant کتابخانهٔ استاندارد را با statement `use` به scope می‌آوریم: برای مدیریت فایل‌ها به `std::fs` نیاز داریم.
 
-In `main`, the new statement `fs::read_to_string` takes the `file_path`, opens
-that file, and returns a value of type `std::io::Result<String>` that contains
-the file’s contents.
+در `main`، statement جدید `fs::read_to_string` `file_path` را می‌گیرد، آن فایل را باز می‌کند و مقداری از نوع `std::io::Result<String>` که حاوی محتوای فایل است برمی‌گرداند.
 
-After that, we again add a temporary `println!` statement that prints the value
-of `contents` after the file is read so that we can check that the program is
-working so far.
+پس از آن، again statement `println!` موقتی اضافه می‌کنیم که مقدار `contents` را after خواندن فایل چاپ می‌کند تا بررسی کنیم برنامه so far کار می‌کند.
 
-Let’s run this code with any string as the first command line argument (because
-we haven’t implemented the searching part yet) and the _poem.txt_ file as the
-second argument:
+بیایید این کد را با هر string به‌عنوان اولین آرگومان خط فرمان (چون searching part را هنوز implement نکرده‌ایم) و فایل _poem.txt_ به‌عنوان دومین آرگومان اجرا کنیم:
 
 ```console
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-04/output.txt}}
 ```
 
-Great! The code read and then printed the contents of the file. But the code
-has a few flaws. At the moment, the `main` function has multiple
-responsibilities: Generally, functions are clearer and easier to maintain if
-each function is responsible for only one idea. The other problem is that we’re
-not handling errors as well as we could. The program is still small, so these
-flaws aren’t a big problem, but as the program grows, it will be harder to fix
-them cleanly. It’s a good practice to begin refactoring early on when
-developing a program because it’s much easier to refactor smaller amounts of
-code. We’ll do that next.
+عالی! کد فایل را خواند و سپس محتوای آن را چاپ کرد. اما کد چند flaw دارد. در حال حاضر، تابع `main` چند responsibility دارد: generally، توابع clearتر و maintain کردن آن‌ها آسان‌تر است اگر هر تابع تنها برای یک idea responsible باشد. مشکل دیگر این است که ما به اندازهٔ کافی errorها را مدیریت نمی‌کنیم. برنامه هنوز کوچک است، بنابراین این flawها problem بزرگی نیستند، اما وقتی برنامه رشد می‌کند، fix کردن آن‌ها cleanly سخت‌تر خواهد شد. good practice است که early on هنگام developing برنامه refactoring را شروع کنید زیرا refactor کردن مقدار کمتر کد بسیار آسان‌تر است. ما آن را next انجام می‌دهیم.

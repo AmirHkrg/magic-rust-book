@@ -1,25 +1,15 @@
-## Working with Environment Variables
+## کار با environment variableها
 
-We’ll improve the `minigrep` binary by adding an extra feature: an option for
-case-insensitive searching that the user can turn on via an environment
-variable. We could make this feature a command line option and require that
-users enter it each time they want it to apply, but by instead making it an
-environment variable, we allow our users to set the environment variable once
-and have all their searches be case insensitive in that terminal session.
+binary `minigrep` را با افزودن feature اضافی بهبود می‌دهیم: option برای case-insensitive searching که کاربر می‌تواند از طریق environment variable روشن کند. می‌توانستیم این feature را command line option بسازیم و require کنیم userها آن را هر بار که می‌خواهند apply شود وارد کنند، اما با ساختن آن به‌عنوان environment variable، به userهای خود امکان می‌دهیم environment variable را یک بار set کنند و تمام جستجوهایشان در آن terminal session case insensitive باشد.
 
 <!-- Old headings. Do not remove or links may break. -->
 <a id="writing-a-failing-test-for-the-case-insensitive-search-function"></a>
 
-### Writing a Failing Test for Case-Insensitive Search
+### نوشتن تست failing برای function جستجوی case-insensitive
 
-We first add a new `search_case_insensitive` function to the `minigrep` library
-that will be called when the environment variable has a value. We’ll continue
-to follow the TDD process, so the first step is again to write a failing test.
-We’ll add a new test for the new `search_case_insensitive` function and rename
-our old test from `one_result` to `case_sensitive` to clarify the differences
-between the two tests, as shown in Listing 12-20.
+ابتدا function جدید `search_case_insensitive` را به library `minigrep` اضافه می‌کنیم که وقتی environment variable مقداری دارد فراخوانی می‌شود. ما continue به دنبال کردن TDD process می‌کنیم، بنابراین اولین گام again نوشتن تست failing است. تست جدیدی برای function جدید `search_case_insensitive` اضافه می‌کنیم و تست قدیمی خود را از `one_result` به `case_sensitive` rename می‌کنیم تا difference بین دو تست clarify شود، همان‌طور که در list 12-20 نشان داده شده.
 
-<Listing number="12-20" file-name="src/lib.rs" caption="Adding a new failing test for the case-insensitive function we’re about to add">
+<Listing number="12-20" file-name="src/lib.rs" caption="افزودن تست failing جدید برای function case-insensitive که در حال اضافه کردن آن هستیم">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-20/src/lib.rs:here}}
@@ -27,30 +17,15 @@ between the two tests, as shown in Listing 12-20.
 
 </Listing>
 
-Note that we’ve edited the old test’s `contents` too. We’ve added a new line
-with the text `"Duct tape."` using a capital _D_ that shouldn’t match the query
-`"duct"` when we’re searching in a case-sensitive manner. Changing the old test
-in this way helps ensure that we don’t accidentally break the case-sensitive
-search functionality that we’ve already implemented. This test should pass now
-and should continue to pass as we work on the case-insensitive search.
+توجه کنید ما also محتوای تست قدیمی را ویرایش کرده‌ایم. خط جدیدی با متن `"Duct tape."` با capital _D_ اضافه کرده‌ایم که نباید با query `"duct"` match شود وقتی در case-sensitive manner جستجو می‌کنیم. تغییر تست قدیمی به این شکل به تضمین اینکه accidentally functionality جستجوی case-sensitive که already implement کرده‌ایم را break نمی‌کنیم کمک می‌کند. این تست حالا باید pass شود و باید continue به pass کردن کند وقتی روی جستجوی case-insensitive کار می‌کنیم.
 
-The new test for the case-_insensitive_ search uses `"rUsT"` as its query. In
-the `search_case_insensitive` function we’re about to add, the query `"rUsT"`
-should match the line containing `"Rust:"` with a capital _R_ and match the
-line `"Trust me."` even though both have different casing from the query. This
-is our failing test, and it will fail to compile because we haven’t yet defined
-the `search_case_insensitive` function. Feel free to add a skeleton
-implementation that always returns an empty vector, similar to the way we did
-for the `search` function in Listing 12-16 to see the test compile and fail.
+تست جدید برای جستجوی case-_insensitive_ از `"rUsT"` به‌عنوان query خود استفاده می‌کند. در function `search_case_insensitive` که در حال اضافه کردن آن هستیم، query `"rUsT"` باید خط حاوی `"Rust:"` با capital _R_ را match کند و خط `"Trust me."` را هم match کند حتی اگر هر دو casing متفاوتی از query داشته باشند. این تست failing ما است و fail می‌کند to compile زیرا هنوز function `search_case_insensitive` را تعریف نکرده‌ایم. Feel free به اضافه کردن skeleton implementation که همیشه empty vector برمی‌گرداند، شبیه آنچه برای function `search` در list 12-16 انجام دادیم، برای دیدن compile و fail شدن تست.
 
-### Implementing the `search_case_insensitive` Function
+### Implement کردن function `search_case_insensitive`
 
-The `search_case_insensitive` function, shown in Listing 12-21, will be almost
-the same as the `search` function. The only difference is that we’ll lowercase
-the `query` and each `line` so that whatever the case of the input arguments,
-they’ll be the same case when we check whether the line contains the query.
+function `search_case_insensitive`، نشان داده‌شده در list 12-21، almost همان function `search` خواهد بود. تنها difference این است که `query` و هر `line` را lowercase می‌کنیم تا هر چه case input argumentها باشد، هنگام بررسی اینکه آیا خط حاوی query است همان case باشند.
 
-<Listing number="12-21" file-name="src/lib.rs" caption="Defining the `search_case_insensitive` function to lowercase the query and the line before comparing them">
+<Listing number="12-21" file-name="src/lib.rs" caption="تعریف function `search_case_insensitive` برای lowercase کردن query و خط before مقایسهٔ آن‌ها">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-21/src/lib.rs:here}}
@@ -58,38 +33,19 @@ they’ll be the same case when we check whether the line contains the query.
 
 </Listing>
 
-First, we lowercase the `query` string and store it in a new variable with the
-same name, shadowing the original `query`. Calling `to_lowercase` on the query
-is necessary so that no matter whether the user’s query is `"rust"`, `"RUST"`,
-`"Rust"`, or `"rUsT"`, we’ll treat the query as if it were `"rust"` and be
-insensitive to the case. While `to_lowercase` will handle basic Unicode, it
-won’t be 100 percent accurate. If we were writing a real application, we’d want
-to do a bit more work here, but this section is about environment variables,
-not Unicode, so we’ll leave it at that here.
+ابتدا string `query` را lowercase می‌کنیم و آن را در متغیر جدیدی با همان نام، shadowing کردن original `query`، ذخیره می‌کنیم. فراخوانی `to_lowercase` روی query necessary است تا بدون توجه به اینکه query user `"rust"`، `"RUST"`، `"Rust"` یا `"rUsT"` باشد، query را به‌عنوان `"rust"` treat کنیم و insensitive به case باشیم. در حالی که `to_lowercase` basic Unicode را handle می‌کند، ۱۰۰ درصد accurate نخواهد بود. اگر در حال نوشتن real application بودیم، می‌خواستیم کمی کار بیشتر here انجام دهیم، اما این بخش دربارهٔ environment variableهاست نه Unicode، بنابراین here آن را به همین جا می‌گذاریم.
 
-Note that `query` is now a `String` rather than a string slice because calling
-`to_lowercase` creates new data rather than referencing existing data. Say the
-query is `"rUsT"`, as an example: That string slice doesn’t contain a lowercase
-`u` or `t` for us to use, so we have to allocate a new `String` containing
-`"rust"`. When we pass `query` as an argument to the `contains` method now, we
-need to add an ampersand because the signature of `contains` is defined to take
-a string slice.
+توجه کنید `query` اکنون `String` است rather than string slice زیرا فراخوانی `to_lowercase` دادهٔ جدید ایجاد می‌کند rather than referencing دادهٔ موجود. فرض کنید query `"rUsT"` است، به‌عنوان مثال: آن string slice حاوی lowercase `u` یا `t` برای استفادهٔ ما نیست، بنابراین باید `String` جدیدی حاوی `"rust"` allocate کنیم. وقتی `query` را به‌عنوان آرگومان به method `contains` پاس می‌دهیم now، باید ampersand اضافه کنیم زیرا signature method `contains` تعریف شده تا string slice بگیرد.
 
-Next, we add a call to `to_lowercase` on each `line` to lowercase all
-characters. Now that we’ve converted `line` and `query` to lowercase, we’ll
-find matches no matter what the case of the query is.
+next، فراخوانی `to_lowercase` را روی هر `line` اضافه می‌کنیم تا تمام characterها را lowercase کنیم. حال که `line` و `query` را به lowercase تبدیل کرده‌ایم، matchها را بدون توجه به case query پیدا می‌کنیم.
 
-Let’s see if this implementation passes the tests:
+بیایید ببینیم آیا این implementation تست‌ها را pass می‌کند:
 
 ```console
 {{#include ../listings/ch12-an-io-project/listing-12-21/output.txt}}
 ```
 
-Great! They passed. Now let’s call the new `search_case_insensitive` function
-from the `run` function. First, we’ll add a configuration option to the `Config`
-struct to switch between case-sensitive and case-insensitive search. Adding
-this field will cause compiler errors because we aren’t initializing this field
-anywhere yet:
+عالی! آن‌ها pass شدند. حال بیایید function جدید `search_case_insensitive` را از function `run` فراخوانی کنیم. اول، option configuration را به struct `Config` اضافه می‌کنیم تا بین جستجوی case-sensitive و case-insensitive switch کنیم. افزودن این field باعث compiler error می‌شود زیرا هنوز این field را anywhere initialize نمی‌کنیم:
 
 <span class="filename">Filename: src/main.rs</span>
 
@@ -97,12 +53,9 @@ anywhere yet:
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-22/src/main.rs:here}}
 ```
 
-We added the `ignore_case` field that holds a Boolean. Next, we need the `run`
-function to check the `ignore_case` field’s value and use that to decide
-whether to call the `search` function or the `search_case_insensitive`
-function, as shown in Listing 12-22. This still won’t compile yet.
+ما field `ignore_case` را که Boolean نگه می‌دارد اضافه کردیم. next، function `run` باید value field `ignore_case` را بررسی کند و از آن برای تصمیم‌گیری دربارهٔ اینکه `search` یا `search_case_insensitive` را فراخوانی کند استفاده کند، همان‌طور که در list 12-22 نشان داده شده. این هنوز کامپایل نمی‌شود.
 
-<Listing number="12-22" file-name="src/main.rs" caption="Calling either `search` or `search_case_insensitive` based on the value in `config.ignore_case`">
+<Listing number="12-22" file-name="src/main.rs" caption="فراخوانی یا `search` یا `search_case_insensitive` بر اساس value در `config.ignore_case`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-22/src/main.rs:there}}
@@ -110,13 +63,9 @@ function, as shown in Listing 12-22. This still won’t compile yet.
 
 </Listing>
 
-Finally, we need to check for the environment variable. The functions for
-working with environment variables are in the `env` module in the standard
-library, which is already in scope at the top of _src/main.rs_. We’ll use the
-`var` function from the `env` module to check to see if any value has been set
-for an environment variable named `IGNORE_CASE`, as shown in Listing 12-23.
+در نهایت، باید environment variable را بررسی کنیم. functionهای کار با environment variableها در ماژول `env` کتابخانهٔ استاندارد هستند که already در بالای _src/main.rs_ in scope است. ما از function `var` از ماژول `env` برای بررسی اینکه آیا مقداری برای environment variable به نام `IGNORE_CASE` set شده استفاده می‌کنیم، همان‌طور که در list 12-23 نشان داده شده.
 
-<Listing number="12-23" file-name="src/main.rs" caption="Checking for any value in an environment variable named `IGNORE_CASE`">
+<Listing number="12-23" file-name="src/main.rs" caption="بررسی هر مقداری در environment variable به نام `IGNORE_CASE`">
 
 ```rust,ignore,noplayground
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-23/src/main.rs:here}}
@@ -124,55 +73,37 @@ for an environment variable named `IGNORE_CASE`, as shown in Listing 12-23.
 
 </Listing>
 
-Here, we create a new variable, `ignore_case`. To set its value, we call the
-`env::var` function and pass it the name of the `IGNORE_CASE` environment
-variable. The `env::var` function returns a `Result` that will be the
-successful `Ok` variant that contains the value of the environment variable if
-the environment variable is set to any value. It will return the `Err` variant
-if the environment variable is not set.
+در اینجا، متغیر جدید `ignore_case` ایجاد می‌کنیم. برای set کردن value آن، function `env::var` را فراخوانی می‌کنیم و نام environment variable `IGNORE_CASE` را به آن پاس می‌دهیم. function `env::var` `Result` برمی‌گرداند که در success case variant `Ok` حاوی value environment variable خواهد بود اگر environment variable به هر valueای set شده باشد. در error case variant `Err` را برمی‌گرداند اگر environment variable set نشده باشد.
 
-We’re using the `is_ok` method on the `Result` to check whether the environment
-variable is set, which means the program should do a case-insensitive search.
-If the `IGNORE_CASE` environment variable isn’t set to anything, `is_ok` will
-return `false` and the program will perform a case-sensitive search. We don’t
-care about the _value_ of the environment variable, just whether it’s set or
-unset, so we’re checking `is_ok` rather than using `unwrap`, `expect`, or any
-of the other methods we’ve seen on `Result`.
+ما از method `is_ok` روی `Result` برای بررسی اینکه آیا environment variable set شده استفاده می‌کنیم که به این معنی است برنامه باید جستجوی case-insensitive انجام دهد. اگر environment variable `IGNORE_CASE` به چیزی set نشده باشد، `is_ok` `false` برمی‌گرداند و برنامه جستجوی case-sensitive انجام می‌دهد. ما به _value_ environment variable اهمیت نمی‌دهیم، فقط به اینکه set یا unset است، بنابراین `is_ok` را به جای `unwrap`، `expect` یا هر method دیگری که روی `Result` دیده‌ایم بررسی می‌کنیم.
 
-We pass the value in the `ignore_case` variable to the `Config` instance so
-that the `run` function can read that value and decide whether to call
-`search_case_insensitive` or `search`, as we implemented in Listing 12-22.
+value در متغیر `ignore_case` را به نمونهٔ `Config` پاس می‌دهیم تا function `run` بتواند آن value را بخواند و تصمیم بگیرد `search_case_insensitive` یا `search` را فراخوانی کند، همان‌طور که در list 12-22 implement کردیم.
 
-Let’s give it a try! First, we’ll run our program without the environment
-variable set and with the query `to`, which should match any line that contains
-the word _to_ in all lowercase:
+بیایید امتحان کنیم! اول، برنامهٔ خود را بدون set کردن environment variable و با query `to` اجرا می‌کنیم که باید هر خطی که حاوی واژهٔ _to_ در all lowercase است را match کند:
 
 ```console
 {{#include ../listings/ch12-an-io-project/listing-12-23/output.txt}}
 ```
 
-Looks like that still works! Now let’s run the program with `IGNORE_CASE` set
-to `1` but with the same query `to`:
+Looks like that still works! حال بیایید برنامه را با `IGNORE_CASE` set شده به `1` اما با همان query `to` اجرا کنیم:
 
 ```console
 $ IGNORE_CASE=1 cargo run -- to poem.txt
 ```
 
-If you’re using PowerShell, you will need to set the environment variable and
-run the program as separate commands:
+اگر از PowerShell استفاده می‌کنید، باید environment variable را set کنید و برنامه را به‌عنوان commandهای جداگانه اجرا کنید:
 
 ```console
 PS> $Env:IGNORE_CASE=1; cargo run -- to poem.txt
 ```
 
-This will make `IGNORE_CASE` persist for the remainder of your shell session.
-It can be unset with the `Remove-Item` cmdlet:
+این باعث می‌شود `IGNORE_CASE` برای remainder session shell شما persist شود. می‌تواند با cmdlet `Remove-Item` unset شود:
 
 ```console
 PS> Remove-Item Env:IGNORE_CASE
 ```
 
-We should get lines that contain _to_ that might have uppercase letters:
+باید خطوطی که حاوی _to_ هستند و ممکن است uppercase letter داشته باشند را بگیریم:
 
 <!-- manual-regeneration
 cd listings/ch12-an-io-project/listing-12-23
@@ -187,18 +118,8 @@ To tell your name the livelong day
 To an admiring bog!
 ```
 
-Excellent, we also got lines containing _To_! Our `minigrep` program can now do
-case-insensitive searching controlled by an environment variable. Now you know
-how to manage options set using either command line arguments or environment
-variables.
+Excellent، خطوط حاوی _To_ را also گرفتیم! برنامهٔ `minigrep` ما حالا می‌تواند case-insensitive searching را controlled by environment variable انجام دهد. حال می‌دانید چگونه optionهایی را که با استفاده از هم command line argumentها و هم environment variableها set می‌شوند مدیریت کنید.
 
-Some programs allow arguments _and_ environment variables for the same
-configuration. In those cases, the programs decide that one or the other takes
-precedence. For another exercise on your own, try controlling case sensitivity
-through either a command line argument or an environment variable. Decide
-whether the command line argument or the environment variable should take
-precedence if the program is run with one set to case sensitive and one set to
-ignore case.
+برخی برنامه‌ها allow می‌کنند argumentها _و_ environment variableها برای همان configuration. در آن caseها، برنامه‌ها decide می‌کنند که یکی یا دیگری precedence دارد. برای another exercise on your own، try کنید controlling case sensitivity را through either command line argument یا environment variable. decide کنید آیا command line argument یا environment variable باید precedence داشته باشد اگر برنامه با یکی set to case sensitive و یکی set to ignore case اجرا شود.
 
-The `std::env` module contains many more useful features for dealing with
-environment variables: Check out its documentation to see what is available.
+ماژول `std::env` حاوی بسیاری featureهای مفید بیشتر برای کار با environment variableها است: برای دیدن آنچه available است مستندات آن را بررسی کنید.
