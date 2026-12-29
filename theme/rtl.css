@@ -1,0 +1,17 @@
+html, body {
+  direction: rtl;
+  text-align: right;
+}
+
+pre, code, .hljs {
+  direction: ltr;
+  text-align: left;
+}
+
+table {
+  direction: rtl;
+}
+
+img {
+  direction: ltr;
+}

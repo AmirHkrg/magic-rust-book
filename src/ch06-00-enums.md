@@ -1,11 +1,3 @@
-# Enums and Pattern Matching
+# Enumها و تطبیق پترن
 
-In this chapter, we’ll look at enumerations, also referred to as _enums_.
-Enums allow you to define a type by enumerating its possible variants. First
-we’ll define and use an enum to show how an enum can encode meaning along with
-data. Next, we’ll explore a particularly useful enum, called `Option`, which
-expresses that a value can be either something or nothing. Then, we’ll look at
-how pattern matching in the `match` expression makes it easy to run different
-code for different values of an enum. Finally, we’ll cover how the `if let`
-construct is another convenient and concise idiom available to handle enums in
-your code.
+در این فصل، به _enum_ها، که enumerations نیز نامیده می‌شوند، نگاه می‌کنیم. enumها به شما امکان می‌دهند نوعی را با شمارش variantهای ممکن آن تعریف کنید. اول enumی تعریف و به‌کارگیری می‌کنیم تا نشان دهیم enum چگونه می‌تواند معنا را همراه با داده کدگذاری کند. سپس enum بسیار مفیدی به نام `Option` را کاوش می‌کنیم که بیان می‌کند مقدار می‌تواند یا چیزی باشد یا هیچ. سپس بررسی می‌کنیم که چگونه تطبیق پترن در عبارت `match` اجرای کد متفاوت برای مقادیر متفاوت enum را آسان می‌کند. در نهایت، پوشش می‌دهیم که construct `if let` چگونه idiom راحت و مختصر دیگری است که برای مدیریت enumها در کد شما در دسترس است.

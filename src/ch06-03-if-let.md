@@ -1,12 +1,8 @@
-## Concise Control Flow with `if let` and `let...else`
+## کنترل جریان مختصر با `if let` و `let...else`
 
-The `if let` syntax lets you combine `if` and `let` into a less verbose way to
-handle values that match one pattern while ignoring the rest. Consider the
-program in Listing 6-6 that matches on an `Option<u8>` value in the
-`config_max` variable but only wants to execute code if the value is the `Some`
-variant.
+Syntax `if let` به شما امکان می‌دهد `if` و `let` را ترکیب کنید تا راهی کم‌کلمه‌تر برای مدیریت مقادیری که با یک pattern تطبیق دارند در حالی که بقیه را نادیده می‌گیرید داشته باشید. برنامهٔ list 6-6 را در نظر بگیرید که روی مقدار `Option<u8>` در متغیر `config_max` match می‌کند اما فقط می‌خواهد وقتی مقدار variant `Some` است کد اجرا کند.
 
-<Listing number="6-6" caption="A `match` that only cares about executing code when the value is `Some`">
+<Listing number="6-6" caption="`match` که فقط به اجرای کد وقتی مقدار `Some` است اهمیت می‌دهد">
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-06/src/main.rs:here}}
@@ -14,70 +10,43 @@ variant.
 
 </Listing>
 
-If the value is `Some`, we print out the value in the `Some` variant by binding
-the value to the variable `max` in the pattern. We don’t want to do anything
-with the `None` value. To satisfy the `match` expression, we have to add `_ =>
-()` after processing just one variant, which is annoying boilerplate code to
-add.
+اگر مقدار `Some` باشد، مقدار درون variant `Some` را با bind کردن مقدار به متغیر `max` در pattern چاپ می‌کنیم. نمی‌خواهیم با مقدار `None` کاری کنیم. برای برآورده کردن عبارت `match`، باید `_ => ()` را پس از پردازش فقط یک variant اضافه کنیم که کد boilerplate آزاردهنده‌ای است.
 
-Instead, we could write this in a shorter way using `if let`. The following
-code behaves the same as the `match` in Listing 6-6:
+در عوض، می‌توانستیم این را به شیوهٔ کوتاه‌تری با `if let` بنویسیم. کد زیر همان رفتار `match` در list 6-6 را دارد:
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/no-listing-12-if-let/src/main.rs:here}}
 ```
 
-The syntax `if let` takes a pattern and an expression separated by an equal
-sign. It works the same way as a `match`, where the expression is given to the
-`match` and the pattern is its first arm. In this case, the pattern is
-`Some(max)`, and the `max` binds to the value inside the `Some`. We can then
-use `max` in the body of the `if let` block in the same way we used `max` in
-the corresponding `match` arm. The code in the `if let` block only runs if the
-value matches the pattern.
+Syntax `if let` pattern و عبارتی را که با علامت مساوی از هم جدا شده‌اند می‌گیرد. به همان شیوهٔ `match` کار می‌کند که عبارت به `match` داده می‌شود و pattern اولین arm آن است. در این مورد، pattern `Some(max)` است و `max` به مقدار درون `Some` bind می‌شود. سپس می‌توانیم `max` را در بدنهٔ بلوک `if let` همان‌طور که `max` را در arm `match` مربوطه به‌کارگیری کردیم به‌کارگیری کنیم. کد در بلوک `if let` فقط وقتی مقدار با pattern تطبیق دارد اجرا می‌شود.
 
-Using `if let` means less typing, less indentation, and less boilerplate code.
-However, you lose the exhaustive checking `match` enforces that ensures that
-you aren’t forgetting to handle any cases. Choosing between `match` and `if
-let` depends on what you’re doing in your particular situation and whether
-gaining conciseness is an appropriate trade-off for losing exhaustive checking.
+به‌کارگیری `if let` به معنی تایپ کمتر، indent کمتر و کد boilerplate کمتر است. با این حال، بررسی جامعی که `match` اعمال می‌کند را از دست می‌دهید که تضمین می‌کند هیچ caseای را برای مدیریت فراموش نکرده‌اید. انتخاب بین `match` و `if let` بستگی به آنچه در وضعیت خاص خود انجام می‌دهید و اینکه آیا به دست آوردن conciseness trade-off مناسبی برای از دست دادن بررسی جامع است.
 
-In other words, you can think of `if let` as syntax sugar for a `match` that
-runs code when the value matches one pattern and then ignores all other values.
+به عبارت دیگر، می‌توانید `if let` را به‌عنوان syntax sugar برای `match` که کد را وقتی مقدار با یک pattern تطبیق دارد اجرا می‌کند و سپس تمام مقادیر دیگر را نادیده می‌گیرد در نظر بگیرید.
 
-We can include an `else` with an `if let`. The block of code that goes with the
-`else` is the same as the block of code that would go with the `_` case in the
-`match` expression that is equivalent to the `if let` and `else`. Recall the
-`Coin` enum definition in Listing 6-4, where the `Quarter` variant also held a
-`UsState` value. If we wanted to count all non-quarter coins we see while also
-announcing the state of the quarters, we could do that with a `match`
-expression, like this:
+می‌توانیم `else` را با `if let` شامل کنیم. بلوک کدی که با `else` می‌آید همان بلوک کدی است که با case `_` در عبارت `match` معادل `if let` و `else` می‌آید. تعریف enum `Coin` را در list 6-4 به یاد دارید که variant `Quarter` نیز مقدار `UsState` نگه می‌داشت. اگر می‌خواستیم تمام سکه‌های غیر-quarter را که می‌بینیم بشماریم در حالی که ایالت quarterها را نیز اعلام می‌کنیم، می‌توانستیم این کار را با عبارت `match` مانند این انجام دهیم:
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/no-listing-13-count-and-announce-match/src/main.rs:here}}
 ```
 
-Or we could use an `if let` and `else` expression, like this:
+یا می‌توانستیم از عبارت `if let` و `else` مانند این به‌کارگیری کنیم:
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/no-listing-14-count-and-announce-if-let-else/src/main.rs:here}}
 ```
 
-## Staying on the “Happy Path” with `let...else`
+## ماندن روی «Happy Path» با `let...else`
 
-The common pattern is to perform some computation when a value is present and
-return a default value otherwise. Continuing with our example of coins with a
-`UsState` value, if we wanted to say something funny depending on how old the
-state on the quarter was, we might introduce a method on `UsState` to check the
-age of a state, like so:
+الگوی رایج انجام برخی محاسبات وقتی مقدار حاضر است و برگرداندن مقدار پیش‌فرض در غیر این صورت است. ادامهٔ مثال ما از سکه‌ها با مقدار `UsState`، اگر می‌خواستیم بسته به اینکه ایالت روی quarter چقدر قدیمی است چیزی خنده‌دار بگوییم، ممکن است متدی روی `UsState` برای بررسی سن ایالت معرفی کنیم، مانند:
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-07/src/main.rs:state}}
 ```
 
-Then, we might use `if let` to match on the type of coin, introducing a `state`
-variable within the body of the condition, as in Listing 6-7.
+سپس می‌توانستیم از `if let` برای match کردن نوع سکه به‌کارگیری کنیم و متغیر `state` را درون بدنهٔ شرط معرفی کنیم، همان‌طور که در list 6-7.
 
-<Listing number="6-7" caption="Checking whether a state existed in 1900 by using conditionals nested inside an `if let`">
+<Listing number="6-7" caption="بررسی اینکه آیا ایالتی در ۱۹۰۰ وجود داشته با به‌کارگیری conditionalهای nested درون `if let`">
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-07/src/main.rs:describe}}
@@ -85,14 +54,9 @@ variable within the body of the condition, as in Listing 6-7.
 
 </Listing>
 
-That gets the job done, but it has pushed the work into the body of the `if
-let` statement, and if the work to be done is more complicated, it might be
-hard to follow exactly how the top-level branches relate. We could also take
-advantage of the fact that expressions produce a value either to produce the
-`state` from the `if let` or to return early, as in Listing 6-8. (You could do
-something similar with a `match`, too.)
+این کار را انجام می‌دهد، اما کار را به درون بدنهٔ دستور `if let` هل داده است و اگر کاری که باید انجام شود پیچیده‌تر باشد، دنبال کردن دقیقاً اینکه چگونه branchهای سطح بالا مرتبط‌اند ممکن است سخت باشد. می‌توانستیم همچنین از این واقعیت بهره ببریم که عبارت‌ها مقداری تولید می‌کنند یا برای تولید `state` از `if let` یا برای return زودهنگام، همان‌طور که در list 6-8. (می‌توانستید چیزی مشابه با `match` نیز انجام دهید.)
 
-<Listing number="6-8" caption="Using `if let` to produce a value or return early">
+<Listing number="6-8" caption="به‌کارگیری `if let` برای تولید مقدار یا return زودهنگام">
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-08/src/main.rs:describe}}
@@ -100,20 +64,13 @@ something similar with a `match`, too.)
 
 </Listing>
 
-This is a bit annoying to follow in its own way, though! One branch of the `if
-let` produces a value, and the other one returns from the function entirely.
+این به شیوهٔ خود کمی آزاردهنده برای دنبال کردن است، با این حال! یک branch `if let` مقداری تولید می‌کند و دیگری کاملاً از تابع return می‌کند.
 
-To make this common pattern nicer to express, Rust has `let...else`. The
-`let...else` syntax takes a pattern on the left side and an expression on the
-right, very similar to `if let`, but it does not have an `if` branch, only an
-`else` branch. If the pattern matches, it will bind the value from the pattern
-in the outer scope. If the pattern does _not_ match, the program will flow into
-the `else` arm, which must return from the function.
+برای بیان این الگوی رایج به شیوهٔ بهتر، راست `let...else` دارد. Syntax `let...else` pattern را در سمت چپ و عبارت را در سمت راست می‌گیرد، بسیار شبیه `if let`، اما branch `if` ندارد، فقط branch `else`. اگر pattern تطبیق داشته باشد، مقدار را از pattern در scope بیرونی bind می‌کند. اگر pattern تطبیق _نداشته باشد_، برنامه به arm `else` جریان می‌یابد که باید از تابع return کند.
 
-In Listing 6-9, you can see how Listing 6-8 looks when using `let...else` in
-place of `if let`.
+در list 6-9، می‌توانید ببینید list 6-8 چگونه با به‌کارگیری `let...else` به جای `if let` به نظر می‌رسد.
 
-<Listing number="6-9" caption="Using `let...else` to clarify the flow through the function">
+<Listing number="6-9" caption="به‌کارگیری `let...else` برای روشن کردن جریان در تابع">
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-09/src/main.rs:describe}}
@@ -121,27 +78,14 @@ place of `if let`.
 
 </Listing>
 
-Notice that it stays on the “happy path” in the main body of the function this
-way, without having significantly different control flow for two branches the
-way the `if let` did.
+توجه کنید که به این شیوه روی «happy path» در بدنهٔ اصلی تابع می‌ماند بدون اینکه control flow بسیار متفاوتی برای دو branch داشته باشد مانند `if let`.
 
-If you have a situation in which your program has logic that is too verbose to
-express using a `match`, remember that `if let` and `let...else` are in your
-Rust toolbox as well.
+اگر وضعیتی دارید که برنامهٔ شما منطقی بسیار verbose دارد که با `match` بیان کردن آن سخت است، به یاد داشته باشید که `if let` و `let...else` نیز در جعبهٔ ابزار راست شما هستند.
 
-## Summary
+## خلاصه
 
-We’ve now covered how to use enums to create custom types that can be one of a
-set of enumerated values. We’ve shown how the standard library’s `Option<T>`
-type helps you use the type system to prevent errors. When enum values have
-data inside them, you can use `match` or `if let` to extract and use those
-values, depending on how many cases you need to handle.
+ما اکنون پوشش داده‌ایم چگونه enumها را برای ایجاد انواع سفارشی که می‌توانند یکی از مجموعهٔ مقادیر شمارش‌شده باشند به‌کارگیری کنید. ما نشان دادیم که چگونه نوع `Option<T>` کتابخانهٔ استاندارد به شما کمک می‌کند از سیستم نوع برای جلوگیری از خطاها به‌کارگیری کنید. وقتی مقادیر enum داده‌ای درون خود دارند، می‌توانید از `match` یا `if let` برای بیرون کشیدن و به‌کارگیری آن مقادیر، بسته به اینکه چند case باید مدیریت کنید، به‌کارگیری کنید.
 
-Your Rust programs can now express concepts in your domain using structs and
-enums. Creating custom types to use in your API ensures type safety: The
-compiler will make certain your functions only get values of the type each
-function expects.
+برنامه‌های راست شما اکنون می‌توانند مفاهیم در حوزهٔ کاربرد شما را با به‌کارگیری structها و enumها بیان کنند. ایجاد انواع سفارشی برای به‌کارگیری در API شما type safety را تضمین می‌کند: کامپایلر تضمین می‌کند که توابع شما تنها مقادیری از نوعی که هر تابع انتظار دارد را دریافت می‌کنند.
 
-In order to provide a well-organized API to your users that is straightforward
-to use and only exposes exactly what your users will need, let’s now turn to
-Rust’s modules.
+برای فراهم کردن API خوب سازمان‌یافته برای کاربران خود که straightforward برای به‌کارگیری است و دقیقاً آنچه کاربران شما نیاز خواهند داشت را expose می‌کند، بیایید اکنون به ماژول‌های راست روی بیاوریم.

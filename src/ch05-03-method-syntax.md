@@ -1,25 +1,16 @@
-## Methods
+## متدها
 
-Methods are similar to functions: We declare them with the `fn` keyword and a
-name, they can have parameters and a return value, and they contain some code
-that’s run when the method is called from somewhere else. Unlike functions,
-methods are defined within the context of a struct (or an enum or a trait
-object, which we cover in [Chapter 6][enums]<!-- ignore --> and [Chapter
-18][trait-objects]<!-- ignore -->, respectively), and their first parameter is
-always `self`, which represents the instance of the struct the method is being
-called on.
+متدها شبیه توابع هستند: آن‌ها را با کلیدواژهٔ `fn` و نام اعلان می‌کنیم، می‌توانند پارامتر و مقدار بازگشتی داشته باشند و شامل کدی هستند که هنگام فراخوانی متد از جای دیگر اجرا می‌شود. برخلاف توابع، متدها در زمینهٔ struct (یا enum یا trait object که در [فصل ۶][enums]<!-- ignore --> و [فصل ۱۸][trait-objects]<!-- ignore -->، به ترتیب، پوشش می‌دهیم) تعریف می‌شوند و اولین پارامتر آن‌ها همیشه `self` است که نمونهٔ struct که متد روی آن فراخوانی می‌شود را نمایندگی می‌کند.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="defining-methods"></a>
 
-### Method Syntax
+### Syntax متد
 
-Let’s change the `area` function that has a `Rectangle` instance as a parameter
-and instead make an `area` method defined on the `Rectangle` struct, as shown
-in Listing 5-13.
+بیایید تابع `area` که نمونهٔ `Rectangle` را به‌عنوان پارامتر دارد تغییر دهیم و به جای آن متد `area` تعریف‌شده روی struct `Rectangle` بسازیم، همان‌طور که در list 5-13 نشان داده شده.
 
-<Listing number="5-13" file-name="src/main.rs" caption="Defining an `area` method on the `Rectangle` struct">
+<Listing number="5-13" file-name="src/main.rs" caption="تعریف متد `area` روی struct `Rectangle`">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-13/src/main.rs}}
@@ -27,46 +18,15 @@ in Listing 5-13.
 
 </Listing>
 
-To define the function within the context of `Rectangle`, we start an `impl`
-(implementation) block for `Rectangle`. Everything within this `impl` block
-will be associated with the `Rectangle` type. Then, we move the `area` function
-within the `impl` curly brackets and change the first (and in this case, only)
-parameter to be `self` in the signature and everywhere within the body. In
-`main`, where we called the `area` function and passed `rect1` as an argument,
-we can instead use _method syntax_ to call the `area` method on our `Rectangle`
-instance. The method syntax goes after an instance: We add a dot followed by
-the method name, parentheses, and any arguments.
+برای تعریف تابع در زمینهٔ `Rectangle`، بلوک `impl` (implementation) را برای `Rectangle` شروع می‌کنیم. همه چیز درون این بلوک `impl` با نوع `Rectangle` مرتبط خواهد بود. سپس تابع `area` را به درون آکولادهای `impl` منتقل می‌کنیم و اولین (و در این مورد، تنها) پارامتر را در signature و همه‌جا در بدنه به `self` تغییر می‌دهیم. در `main`، جایی که تابع `area` را فراخوانی کردیم و `rect1` را به‌عنوان آرگومان پاس دادیم، می‌توانیم به جای آن از _method syntax_ برای فراخوانی متد `area` روی نمونهٔ `Rectangle` خود به‌کارگیری کنیم. method syntax پس از نمونه می‌آید: نقطه‌ای به دنبال نام متد، پرانتزها و هر آرگومانی.
 
-In the signature for `area`, we use `&self` instead of `rectangle: &Rectangle`.
-The `&self` is actually short for `self: &Self`. Within an `impl` block, the
-type `Self` is an alias for the type that the `impl` block is for. Methods must
-have a parameter named `self` of type `Self` for their first parameter, so Rust
-lets you abbreviate this with only the name `self` in the first parameter spot.
-Note that we still need to use the `&` in front of the `self` shorthand to
-indicate that this method borrows the `Self` instance, just as we did in
-`rectangle: &Rectangle`. Methods can take ownership of `self`, borrow `self`
-immutably, as we’ve done here, or borrow `self` mutably, just as they can any
-other parameter.
+در signature برای `area`، از `&self` به جای `rectangle: &Rectangle` به‌کارگیری می‌کنیم. `&self` در واقع مختصر `self: &Self` است. درون بلوک `impl`، نوع `Self` alias برای نوعی است که بلوک `impl` برای آن است. متدها باید پارامتری به نام `self` از نوع `Self` به‌عنوان اولین پارامتر خود داشته باشند، بنابراین راست به شما اجازه می‌دهد این را فقط با نام `self` در جایگاه اولین پارامتر مختصر کنید. توجه کنید که همچنان باید از `&` پیش از shorthand `self` به‌کارگیری کنیم تا نشان دهیم این متد نمونهٔ `Self` را قرض می‌گیرد، همان‌طور که در `rectangle: &Rectangle` انجام دادیم. متدها می‌توانند مالکیت `self` را بگیرند، `self` را به‌طور تغییرناپذیر قرض بگیرند، همان‌طور که اینجا کردیم، یا `self` را به‌طور تغییرپذیر قرض بگیرند، دقیقاً مانند هر پارامتر دیگری.
 
-We chose `&self` here for the same reason we used `&Rectangle` in the function
-version: We don’t want to take ownership, and we just want to read the data in
-the struct, not write to it. If we wanted to change the instance that we’ve
-called the method on as part of what the method does, we’d use `&mut self` as
-the first parameter. Having a method that takes ownership of the instance by
-using just `self` as the first parameter is rare; this technique is usually
-used when the method transforms `self` into something else and you want to
-prevent the caller from using the original instance after the transformation.
+ما `&self` را به همان دلیلی که در نسخهٔ تابع از `&Rectangle` به‌کارگیری کردیم انتخاب کردیم: نمی‌خواهیم مالکیت بگیریم و فقط می‌خواهیم دادهٔ struct را بخوانیم، نه اینکه در آن بنویسیم. اگر می‌خواستیم نمونه‌ای را که متد روی آن فراخوانی شده به‌عنوان بخشی از کاری که متد انجام می‌دهد تغییر دهیم، از `&mut self` به‌عنوان اولین پارامتر به‌کارگیری می‌کردیم. داشتن متدی که مالکیت نمونه را با به‌کارگیری فقط `self` به‌عنوان اولین پارامتر می‌گیرد نادر است؛ این تکنیک معمولاً وقتی به‌کارگیری می‌شود که متد `self` را به چیزی دیگر تبدیل می‌کند و می‌خواهید از به‌کارگیری نمونهٔ اصلی توسط caller پس از تبدیل جلوگیری کنید.
 
-The main reason for using methods instead of functions, in addition to
-providing method syntax and not having to repeat the type of `self` in every
-method’s signature, is for organization. We’ve put all the things we can do
-with an instance of a type in one `impl` block rather than making future users
-of our code search for capabilities of `Rectangle` in various places in the
-library we provide.
+دلیل اصلی به‌کارگیری متدها به جای توابع، علاوه بر فراهم کردن method syntax و نیاز نداشتن به تکرار نوع `self` در signature هر متد، برای سازمان‌دهی است. ما تمام چیزهایی که می‌توانیم با نمونهٔ نوعی انجام دهیم را در یک بلوک `impl` قرار داده‌ایم به جای اینکه کاربران آیندهٔ کد ما قابلیت‌های `Rectangle` را در جاهای مختلف کتابخانهٔ ما جستجو کنند.
 
-Note that we can choose to give a method the same name as one of the struct’s
-fields. For example, we can define a method on `Rectangle` that is also named
-`width`:
+توجه کنید که می‌توانیم متدی با همان نام یکی از fieldهای struct انتخاب کنیم. برای مثال، می‌توانیم متدی روی `Rectangle` تعریف کنیم که نیز `width` نامیده می‌شود:
 
 <Listing file-name="src/main.rs">
 
@@ -76,37 +36,17 @@ fields. For example, we can define a method on `Rectangle` that is also named
 
 </Listing>
 
-Here, we’re choosing to make the `width` method return `true` if the value in
-the instance’s `width` field is greater than `0` and `false` if the value is
-`0`: We can use a field within a method of the same name for any purpose. In
-`main`, when we follow `rect1.width` with parentheses, Rust knows we mean the
-method `width`. When we don’t use parentheses, Rust knows we mean the field
-`width`.
+در اینجا، ما انتخاب می‌کنیم متد `width` مقدار `true` را برگرداند اگر مقدار در field `width` نمونه بزرگ‌تر از `0` باشد و `false` اگر مقدار `0` باشد: می‌توانیم field را درون متدی با همان نام برای هر هدفی به‌کارگیری کنیم. در `main`، وقتی `rect1.width` را با پرانتز دنبال می‌کنیم، راست می‌داند منظور ما متد `width` است. وقتی پرانتز به‌کارگیری نمی‌کنیم، راست می‌داند منظور ما field `width` است.
 
-Often, but not always, when we give a method the same name as a field we want
-it to only return the value in the field and do nothing else. Methods like this
-are called _getters_, and Rust does not implement them automatically for struct
-fields as some other languages do. Getters are useful because you can make the
-field private but the method public and thus enable read-only access to that
-field as part of the type’s public API. We will discuss what public and private
-are and how to designate a field or method as public or private in [Chapter
-7][public]<!-- ignore -->.
+اغلب، اما نه همیشه، وقتی متدی با همان نام field می‌دهیم می‌خواهیم فقط مقدار در field را برگرداند و کار دیگری انجام ندهد. متدهایی مانند این _getter_ نامیده می‌شوند و راست آن‌ها را به‌طور خودکار برای fieldهای struct پیاده‌سازی نمی‌کند مانند برخی زبان‌های دیگر. getterها مفید هستند زیرا می‌توانید field را private اما متد را public کنید و بنابراین دسترسی فقط-خواندنی به آن field را به‌عنوان بخشی از API عمومی نوع فراهم کنید. ما در [فصل ۷][public]<!-- ignore --> بحث خواهیم کرد که public و private چه هستند و چگونه field یا متد را public یا private علامت‌گذاری کنید.
 
-> ### Where’s the `->` Operator?
+> ### عملگر `->` کجاست؟
 >
-> In C and C++, two different operators are used for calling methods: You use
-> `.` if you’re calling a method on the object directly and `->` if you’re
-> calling the method on a pointer to the object and need to dereference the
-> pointer first. In other words, if `object` is a pointer,
-> `object->something()` is similar to `(*object).something()`.
+> در C و C++، دو عملگر مختلف برای فراخوانی متدها به‌کارگیری می‌شوند: `.` را به‌کارگیری می‌کنید اگر مستقیماً روی شیء متد را فراخوانی می‌کنید و `->` اگر روی pointer به شیء فراخوانی می‌کنید و ابتدا باید pointer را dereference کنید. به عبارت دیگر، اگر `object` pointer باشد، `object->something()` شبیه `(*object).something()` است.
 >
-> Rust doesn’t have an equivalent to the `->` operator; instead, Rust has a
-> feature called _automatic referencing and dereferencing_. Calling methods is
-> one of the few places in Rust with this behavior.
+> راست معادلی برای عملگر `->` ندارد؛ در عوض، راست ویژگی‌ای به نام _automatic referencing and dereferencing_ دارد. فراخوانی متدها یکی از معدود جاهایی در راست است که این رفتار را دارد.
 >
-> Here’s how it works: When you call a method with `object.something()`, Rust
-> automatically adds in `&`, `&mut`, or `*` so that `object` matches the
-> signature of the method. In other words, the following are the same:
+> اینگونه کار می‌کند: وقتی متدی را با `object.something()` فراخوانی می‌کنید، راست به‌طور خودکار `&`، `&mut` یا `*` اضافه می‌کند تا `object` با signature متد مطابقت داشته باشد. به عبارت دیگر، این‌ها یکسان هستند:
 >
 > <!-- CAN'T EXTRACT SEE BUG https://github.com/rust-lang/mdBook/issues/1127 -->
 >
@@ -131,23 +71,13 @@ are and how to designate a field or method as public or private in [Chapter
 > (&p1).distance(&p2);
 > ```
 >
-> The first one looks much cleaner. This automatic referencing behavior works
-> because methods have a clear receiver—the type of `self`. Given the receiver
-> and name of a method, Rust can figure out definitively whether the method is
-> reading (`&self`), mutating (`&mut self`), or consuming (`self`). The fact
-> that Rust makes borrowing implicit for method receivers is a big part of
-> making ownership ergonomic in practice.
+> اولی بسیار تمیزتر به نظر می‌رسد. این رفتار automatic referencing کار می‌کند زیرا متدها receiver واضحی دارند—نوع `self`. با داشتن receiver و نام متد، راست می‌تواند به‌طور قطعی بفهمد آیا متد در حال خواندن (`&self`)، تغییر دادن (`&mut self`) یا مصرف کردن (`self`) است. اینکه راست borrowing را برای method receiverها ضمنی می‌کند بخش بزرگی از ergonomic بودن مالکیت در عمل است.
 
-### Methods with More Parameters
+### متدها با پارامترهای بیشتر
 
-Let’s practice using methods by implementing a second method on the `Rectangle`
-struct. This time we want an instance of `Rectangle` to take another instance
-of `Rectangle` and return `true` if the second `Rectangle` can fit completely
-within `self` (the first `Rectangle`); otherwise, it should return `false`.
-That is, once we’ve defined the `can_hold` method, we want to be able to write
-the program shown in Listing 5-14.
+بیایید تمرین به‌کارگیری متدها را با پیاده‌سازی متد دوم روی struct `Rectangle` انجام دهیم. این بار می‌خواهیم نمونهٔ `Rectangle` نمونهٔ دیگری از `Rectangle` را بگیرد و `true` برگرداند اگر مستطیل دوم کاملاً در `self` (مستطیل اول) جا شود؛ در غیر این صورت `false` برگرداند. یعنی پس از تعریف متد `can_hold`، می‌خواهیم بتوانیم برنامهٔ نشان‌داده‌شده در list 5-14 را بنویسیم.
 
-<Listing number="5-14" file-name="src/main.rs" caption="Using the as-yet-unwritten `can_hold` method">
+<Listing number="5-14" file-name="src/main.rs" caption="به‌کارگیری متد هنوز-نوشته‌نشدهٔ `can_hold`">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-14/src/main.rs}}
@@ -155,30 +85,16 @@ the program shown in Listing 5-14.
 
 </Listing>
 
-The expected output would look like the following because both dimensions of
-`rect2` are smaller than the dimensions of `rect1`, but `rect3` is wider than
-`rect1`:
+خروجی مورد انتظار شبیه زیر خواهد بود زیرا هر دو بُعد `rect2` کوچک‌تر از بُعدهای `rect1` هستند، اما `rect3` عریض‌تر از `rect1` است:
 
 ```text
 Can rect1 hold rect2? true
 Can rect1 hold rect3? false
 ```
 
-We know we want to define a method, so it will be within the `impl Rectangle`
-block. The method name will be `can_hold`, and it will take an immutable borrow
-of another `Rectangle` as a parameter. We can tell what the type of the
-parameter will be by looking at the code that calls the method:
-`rect1.can_hold(&rect2)` passes in `&rect2`, which is an immutable borrow to
-`rect2`, an instance of `Rectangle`. This makes sense because we only need to
-read `rect2` (rather than write, which would mean we’d need a mutable borrow),
-and we want `main` to retain ownership of `rect2` so that we can use it again
-after calling the `can_hold` method. The return value of `can_hold` will be a
-Boolean, and the implementation will check whether the width and height of
-`self` are greater than the width and height of the other `Rectangle`,
-respectively. Let’s add the new `can_hold` method to the `impl` block from
-Listing 5-13, shown in Listing 5-15.
+می‌دانیم می‌خواهیم متدی تعریف کنیم، بنابراین در بلوک `impl Rectangle` خواهد بود. نام متد `can_hold` خواهد بود و borrow تغییرناپذیر دیگری از `Rectangle` را به‌عنوان پارامتر می‌گیرد. می‌توانیم نوع پارامتر را با نگاه کردن به کدی که متد را فراخوانی می‌کند بفهمیم: `rect1.can_hold(&rect2)` مقدار `&rect2` را پاس می‌دهد که borrow تغییرناپذیر `rect2`، نمونهٔ `Rectangle` است. این منطقی است زیرا ما فقط باید `rect2` را بخوانیم (نه بنویسیم که به borrow تغییرپذیر نیاز داشت) و می‌خواهیم `main` مالکیت `rect2` را حفظ کند تا بتواند پس از فراخوانی متد `can_hold` دوباره از آن به‌کارگیری کند. مقدار بازگشتی `can_hold` Boolean خواهد بود و پیاده‌سازی بررسی می‌کند که آیا width و height `self` به ترتیب بزرگ‌تر از width و height مستطیل دیگر هستند یا نه. بیایید متد جدید `can_hold` را به بلوک `impl` از list 5-13 اضافه کنیم، همان‌طور که در list 5-15 نشان داده شده.
 
-<Listing number="5-15" file-name="src/main.rs" caption="Implementing the `can_hold` method on `Rectangle` that takes another `Rectangle` instance as a parameter">
+<Listing number="5-15" file-name="src/main.rs" caption="پیاده‌سازی متد `can_hold` روی `Rectangle` که نمونهٔ دیگری از `Rectangle` را به‌عنوان پارامتر می‌گیرد">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-15/src/main.rs:here}}
@@ -186,27 +102,13 @@ Listing 5-13, shown in Listing 5-15.
 
 </Listing>
 
-When we run this code with the `main` function in Listing 5-14, we’ll get our
-desired output. Methods can take multiple parameters that we add to the
-signature after the `self` parameter, and those parameters work just like
-parameters in functions.
+وقتی این کد را با تابع `main` در list 5-14 اجرا می‌کنیم، خروجی مورد نظر را خواهیم گرفت. متدها می‌توانند پارامترهای متعددی بگیرند که پس از پارامتر `self` به signature اضافه می‌کنیم و آن پارامترها دقیقاً مانند پارامترها در توابع کار می‌کنند.
 
-### Associated Functions
+### توابع Associated
 
-All functions defined within an `impl` block are called _associated functions_
-because they’re associated with the type named after the `impl`. We can define
-associated functions that don’t have `self` as their first parameter (and thus
-are not methods) because they don’t need an instance of the type to work with.
-We’ve already used one function like this: the `String::from` function that’s
-defined on the `String` type.
+تمام توابع تعریف‌شده درون بلوک `impl` _توابع associated_ نامیده می‌شوند زیرا با نوع نام‌گذاری‌شده پس از `impl` مرتبط‌اند. می‌توانیم توابع associated تعریف کنیم که `self` را به‌عنوان اولین پارامتر خود ندارند (و بنابراین متدها نیستند) زیرا برای کار کردن به نمونهٔ نوع نیاز ندارند. ما از پیش یک تابع مانند این به‌کارگیری کرده‌ایم: تابع `String::from` که روی نوع `String` تعریف شده.
 
-Associated functions that aren’t methods are often used for constructors that
-will return a new instance of the struct. These are often called `new`, but
-`new` isn’t a special name and isn’t built into the language. For example, we
-could choose to provide an associated function named `square` that would have
-one dimension parameter and use that as both width and height, thus making it
-easier to create a square `Rectangle` rather than having to specify the same
-value twice:
+توابع associated که متدها نیستند اغلب برای constructorها به‌کارگیری می‌شوند که نمونهٔ جدیدی از struct را برمی‌گردانند. این‌ها اغلب `new` نامیده می‌شوند، اما `new` نام خاصی نیست و در زبان built-in نیست. برای مثال، می‌توانستیم تابع associated به نام `square` فراهم کنیم که یک پارامتر dimension داشته باشد و آن را هم به‌عنوان width و هم height به‌کارگیری کند و بدین ترتیب ایجاد `Rectangle` مربع را آسان‌تر کند به جای مشخص کردن مقدار یکسان دو بار:
 
 <span class="filename">Filename: src/main.rs</span>
 
@@ -214,23 +116,15 @@ value twice:
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/no-listing-03-associated-functions/src/main.rs:here}}
 ```
 
-The `Self` keywords in the return type and in the body of the function are
-aliases for the type that appears after the `impl` keyword, which in this case
-is `Rectangle`.
+کلیدواژه‌های `Self` در نوع بازگشتی و در بدنهٔ تابع alias برای نوعی هستند که پس از کلیدواژهٔ `impl` ظاهر می‌شوند که در این مورد `Rectangle` است.
 
-To call this associated function, we use the `::` syntax with the struct name;
-`let sq = Rectangle::square(3);` is an example. This function is namespaced by
-the struct: The `::` syntax is used for both associated functions and
-namespaces created by modules. We’ll discuss modules in [Chapter
-7][modules]<!-- ignore -->.
+برای فراخوانی این تابع associated، از syntax `::` با نام struct به‌کارگیری می‌کنیم؛ `let sq = Rectangle::square(3);` مثالی است. این تابع توسط struct namespaced شده است: syntax `::` هم برای توابع associated و هم برای namespaceهای ایجادشده توسط ماژول‌ها به‌کارگیری می‌شود. ما در [فصل ۷][modules]<!-- ignore --> ماژول‌ها را بررسی خواهیم کرد.
 
-### Multiple `impl` Blocks
+### بلوک‌های `impl` متعدد
 
-Each struct is allowed to have multiple `impl` blocks. For example, Listing
-5-15 is equivalent to the code shown in Listing 5-16, which has each method in
-its own `impl` block.
+هر struct مجاز است بلوک‌های `impl` متعدد داشته باشد. برای مثال، list 5-15 معادل کد نشان‌داده‌شده در list 5-16 است که هر متد را در بلوک `impl` جداگانهٔ خود دارد.
 
-<Listing number="5-16" caption="Rewriting Listing 5-15 using multiple `impl` blocks">
+<Listing number="5-16" caption="بازنویسی list 5-15 با به‌کارگیری بلوک‌های `impl` متعدد">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-16/src/main.rs:here}}
@@ -238,21 +132,13 @@ its own `impl` block.
 
 </Listing>
 
-There’s no reason to separate these methods into multiple `impl` blocks here,
-but this is valid syntax. We’ll see a case in which multiple `impl` blocks are
-useful in Chapter 10, where we discuss generic types and traits.
+هیچ دلیلی برای جدا کردن این متدها در بلوک‌های `impl` متعدد در اینجا وجود ندارد، اما این syntax معتبر است. ما موردی را خواهیم دید که بلوک‌های `impl` متعدد مفید هستند در فصل ۱۰، وقتی انواع generic و traitها را بررسی می‌کنیم.
 
-## Summary
+## خلاصه
 
-Structs let you create custom types that are meaningful for your domain. By
-using structs, you can keep associated pieces of data connected to each other
-and name each piece to make your code clear. In `impl` blocks, you can define
-functions that are associated with your type, and methods are a kind of
-associated function that let you specify the behavior that instances of your
-structs have.
+Structها به شما امکان می‌دهند انواع سفارشی بسازید که برای حوزهٔ کاربرد شما معنادار هستند. با به‌کارگیری structها، می‌توانید بخش‌های مرتبط داده را به هم متصل نگه دارید و هر بخش را نام‌گذاری کنید تا کد شما روشن باشد. در بلوک‌های `impl`، می‌توانید توابعی تعریف کنید که با نوع شما مرتبط‌اند و متدها نوعی از تابع associated هستند که به شما امکان می‌دهند رفتاری که نمونه‌های struct شما دارند را مشخص کنید.
 
-But structs aren’t the only way you can create custom types: Let’s turn to
-Rust’s enum feature to add another tool to your toolbox.
+اما structها تنها راه برای ایجاد انواع سفارشی نیستند: بیایید به ویژگی enum راست روی بیاوریم تا ابزار دیگری به جعبهٔ ابزار شما اضافه کنیم.
 
 [enums]: ch06-00-enums.html
 [trait-objects]: ch18-02-trait-objects.md

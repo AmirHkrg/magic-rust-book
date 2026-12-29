@@ -1,124 +1,79 @@
-## Functions
+## توابع
 
-Functions are prevalent in Rust code. You’ve already seen one of the most
-important functions in the language: the `main` function, which is the entry
-point of many programs. You’ve also seen the `fn` keyword, which allows you to
-declare new functions.
+توابع در کد راست فراوان‌اند. شما از پیش یکی از مهم‌ترین توابع زبان را دیده‌اید: تابع `main` که نقطهٔ ورود بسیاری از برنامه‌هاست. شما همچنین کلیدواژهٔ `fn` را دیده‌اید که به شما اجازه می‌دهد توابع جدید اعلان کنید.
 
-Rust code uses _snake case_ as the conventional style for function and variable
-names, in which all letters are lowercase and underscores separate words.
-Here’s a program that contains an example function definition:
+کد راست از _snake case_ به‌عنوان سبک قراردادی برای نام‌های تابع و متغیر استفاده می‌کند که در آن تمام حروف کوچک هستند و underscoreها واژه‌ها را از هم جدا می‌کنند. در اینجا برنامه‌ای که شامل یک تعریف تابع نمونه است:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Filename: src/main.rs
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-16-functions/src/main.rs}}
 ```
 
-We define a function in Rust by entering `fn` followed by a function name and a
-set of parentheses. The curly brackets tell the compiler where the function
-body begins and ends.
+ما تابعی را در راست با وارد کردن `fn` به دنبال آن نام تابع و مجموعه‌ای از پرانتزها تعریف می‌کنیم. آکولادها به کامپایلر می‌گویند بدنهٔ تابع کجا شروع و کجا پایان می‌یابد.
 
-We can call any function we’ve defined by entering its name followed by a set
-of parentheses. Because `another_function` is defined in the program, it can be
-called from inside the `main` function. Note that we defined `another_function`
-_after_ the `main` function in the source code; we could have defined it before
-as well. Rust doesn’t care where you define your functions, only that they’re
-defined somewhere in a scope that can be seen by the caller.
+می‌توانیم هر تابعی را که تعریف کرده‌ایم با وارد کردن نام آن به دنبال مجموعه‌ای از پرانتزها فراخوانی کنیم. از آنجا که `another_function` در برنامه تعریف شده، می‌تواند از داخل تابع `main` فراخوانی شود. توجه کنید که `another_function` را _پس از_ تابع `main` در کد منبع تعریف کردیم؛ می‌توانستیم آن را پیش از آن نیز تعریف کنیم. راست به اینکه کجا توابع خود را تعریف می‌کنید اهمیت نمی‌دهد، تنها به اینکه در جایی در scope که caller بتواند آن را ببیند تعریف شده باشند.
 
-Let’s start a new binary project named _functions_ to explore functions
-further. Place the `another_function` example in _src/main.rs_ and run it. You
-should see the following output:
+بیایید پروژهٔ باینری جدیدی به نام _functions_ برای بررسی بیشتر توابع آغاز کنیم. مثال `another_function` را در _src/main.rs_ قرار دهید و آن را اجرا کنید. باید خروجی زیر را ببینید:
 
 ```console
 {{#include ../listings/ch03-common-programming-concepts/no-listing-16-functions/output.txt}}
 ```
 
-The lines execute in the order in which they appear in the `main` function.
-First the “Hello, world!” message prints, and then `another_function` is called
-and its message is printed.
+خطوط به ترتیبی که در تابع `main` ظاهر می‌شوند اجرا می‌شوند. اول پیام «Hello, world!» چاپ می‌شود و سپس `another_function` فراخوانی می‌شود و پیام آن چاپ می‌شود.
 
-### Parameters
+### پارامترها
 
-We can define functions to have _parameters_, which are special variables that
-are part of a function’s signature. When a function has parameters, you can
-provide it with concrete values for those parameters. Technically, the concrete
-values are called _arguments_, but in casual conversation, people tend to use
-the words _parameter_ and _argument_ interchangeably for either the variables
-in a function’s definition or the concrete values passed in when you call a
-function.
+می‌توانیم توابع را طوری تعریف کنیم که _پارامتر_ داشته باشند که متغیرهای خاصی هستند که بخشی از signature تابع‌اند. وقتی تابعی پارامتر دارد، می‌توانید مقادیر مشخصی برای آن پارامترها به آن بدهید. از نظر فنی، مقادیر مشخص _آرگومان_ نامیده می‌شوند، اما در مکالمهٔ غیررسمی، مردم تمایل دارند واژه‌های _پارامتر_ و _آرگومان_ را برای هر دو متغیرهای در تعریف تابع یا مقادیر مشخص پاس‌داده‌شده هنگام فراخوانی تابع به‌طور جایگزین استفاده کنند.
 
-In this version of `another_function` we add a parameter:
+در این نسخهٔ `another_function` یک پارامتر اضافه می‌کنیم:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Filename: src/main.rs
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-17-functions-with-parameters/src/main.rs}}
 ```
 
-Try running this program; you should get the following output:
+اجرای این برنامه را امتحان کنید؛ باید خروجی زیر را بگیرید:
 
 ```console
 {{#include ../listings/ch03-common-programming-concepts/no-listing-17-functions-with-parameters/output.txt}}
 ```
 
-The declaration of `another_function` has one parameter named `x`. The type of
-`x` is specified as `i32`. When we pass `5` in to `another_function`, the
-`println!` macro puts `5` where the pair of curly brackets containing `x` was
-in the format string.
+اعلان `another_function` یک پارامتر به نام `x` دارد. نوع `x` به‌عنوان `i32` مشخص شده است. وقتی `5` را به `another_function` پاس می‌دهیم، ماکروی `println!` `5` را جایی که جفت آکولادهای حاوی `x` در رشتهٔ فرمت بودند قرار می‌دهد.
 
-In function signatures, you _must_ declare the type of each parameter. This is
-a deliberate decision in Rust’s design: Requiring type annotations in function
-definitions means the compiler almost never needs you to use them elsewhere in
-the code to figure out what type you mean. The compiler is also able to give
-more-helpful error messages if it knows what types the function expects.
+در signatureهای تابع، _باید_ نوع هر پارامتر را اعلان کنید. این یک تصمیم عمدی در طراحی راست است: الزام annotateهای نوع در تعاریف تابع به این معنی است که کامپایلر تقریباً هرگز نیازی ندارد شما آن‌ها را در جای دیگری در کد استفاده کنید تا بفهمد چه نوعی منظور دارید. کامپایلر همچنین قادر است پیام‌های خطای مفیدتری بدهد اگر بداند تابع چه انواعی را انتظار دارد.
 
-When defining multiple parameters, separate the parameter declarations with
-commas, like this:
+وقتی چند پارامتر تعریف می‌کنید، اعلان‌های پارامتر را با کاما از هم جدا کنید، مانند:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Filename: src/main.rs
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-18-functions-with-multiple-parameters/src/main.rs}}
 ```
 
-This example creates a function named `print_labeled_measurement` with two
-parameters. The first parameter is named `value` and is an `i32`. The second is
-named `unit_label` and is type `char`. The function then prints text containing
-both the `value` and the `unit_label`.
+این مثال تابعی به نام `print_labeled_measurement` با دو پارامتر ایجاد می‌کند. اولین پارامتر `value` نام دارد و `i32` است. دومی `unit_label` نام دارد و نوع `char` است. سپس تابع متنی را که هر دو `value` و `unit_label` را در بر دارد چاپ می‌کند.
 
-Let’s try running this code. Replace the program currently in your _functions_
-project’s _src/main.rs_ file with the preceding example and run it using `cargo
-run`:
+بیایید اجرای این کد را امتحان کنیم. برنامهٔ فعلی در فایل _src/main.rs_ پروژهٔ _functions_ خود را با مثال پیشین جایگزین کنید و آن را با `cargo run` اجرا کنید:
 
 ```console
 {{#include ../listings/ch03-common-programming-concepts/no-listing-18-functions-with-multiple-parameters/output.txt}}
 ```
 
-Because we called the function with `5` as the value for `value` and `'h'` as
-the value for `unit_label`, the program output contains those values.
+از آنجا که تابع را با `5` به‌عنوان مقدار برای `value` و `'h'` به‌عنوان مقدار برای `unit_label` فراخوانی کردیم، خروجی برنامه حاوی آن مقادیر است.
 
-### Statements and Expressions
+### دستورات و عبارت‌ها
 
-Function bodies are made up of a series of statements optionally ending in an
-expression. So far, the functions we’ve covered haven’t included an ending
-expression, but you have seen an expression as part of a statement. Because
-Rust is an expression-based language, this is an important distinction to
-understand. Other languages don’t have the same distinctions, so let’s look at
-what statements and expressions are and how their differences affect the bodies
-of functions.
+بدنه‌های تابع از سری دستوراتی تشکیل شده‌اند که اختیاراً به یک عبارت پایان می‌یابند. تا کنون توابعی که پوشش داده‌ایم عبارت پایانی نداشتند، اما شما عبارتی را به‌عنوان بخشی از دستور دیده‌اید. از آنجا که راست یک زبان مبتنی بر عبارت است، درک این تمایز مهم است. زبان‌های دیگر چنین تمایزهایی ندارند، بنابراین بیایید ببینیم دستورات و عبارت‌ها چه هستند و چگونه تفاوت‌هایشان بر بدنه‌های توابع تأثیر می‌گذارد.
 
-- _Statements_ are instructions that perform some action and do not return
-  a value.
-- _Expressions_ evaluate to a resultant value.
+- _دستورات_ دستورالعمل‌هایی هستند که عملی انجام می‌دهند و مقداری برنمی‌گردانند.
+- _عبارت‌ها_ به مقدار نتیجه ارزیابی می‌شوند.
 
-Let’s look at some examples.
+بیایید به چند مثال نگاه کنیم.
 
-We’ve actually already used statements and expressions. Creating a variable and
-assigning a value to it with the `let` keyword is a statement. In Listing 3-1,
-`let y = 6;` is a statement.
+ما در واقع پیش از این دستورات و عبارت‌ها را استفاده کرده‌ایم. ایجاد متغیر و انتساب مقداری به آن با کلیدواژهٔ `let` یک دستور است. در list 3-1، `let y = 6;` یک دستور است.
 
-<Listing number="3-1" file-name="src/main.rs" caption="A `main` function declaration containing one statement">
+<Listing number="3-1" file-name="src/main.rs" caption="اعلان تابع `main` حاوی یک دستور">
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/listing-03-01/src/main.rs}}
@@ -126,46 +81,33 @@ assigning a value to it with the `let` keyword is a statement. In Listing 3-1,
 
 </Listing>
 
-Function definitions are also statements; the entire preceding example is a
-statement in itself. (As we’ll see shortly, calling a function is not a
-statement, though.)
+تعریف‌های تابع نیز دستورات‌اند؛ کل مثال پیشین خود یک دستور است. (همان‌طور که به‌زودی خواهیم دید، فراخوانی تابع دستور نیست، هرچند.)
 
-Statements do not return values. Therefore, you can’t assign a `let` statement
-to another variable, as the following code tries to do; you’ll get an error:
+دستورات مقداری برنمی‌گردانند. بنابراین نمی‌توانید دستور `let` را به متغیر دیگری انتساب دهید، همان‌طور که کد زیر تلاش می‌کند؛ خطایی دریافت خواهید کرد:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Filename: src/main.rs
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-19-statements-vs-expressions/src/main.rs}}
 ```
 
-When you run this program, the error you’ll get looks like this:
+وقتی این برنامه را اجرا می‌کنید، خطایی که دریافت می‌کنید شبیه این است:
 
 ```console
 {{#include ../listings/ch03-common-programming-concepts/no-listing-19-statements-vs-expressions/output.txt}}
 ```
 
-The `let y = 6` statement does not return a value, so there isn’t anything for
-`x` to bind to. This is different from what happens in other languages, such as
-C and Ruby, where the assignment returns the value of the assignment. In those
-languages, you can write `x = y = 6` and have both `x` and `y` have the value
-`6`; that is not the case in Rust.
+دستور `let y = 6` مقداری برنمی‌گرداند، بنابراین چیزی برای متصل شدن به `x` وجود ندارد. این با آنچه در زبان‌های دیگر، مانند C و Ruby، رخ می‌دهد متفاوت است که در آن انتساب مقدار انتساب را برمی‌گرداند. در آن زبان‌ها می‌توانید `x = y = 6` بنویسید و هر دو `x` و `y` مقدار `6` را داشته باشند؛ این در راست صادق نیست.
 
-Expressions evaluate to a value and make up most of the rest of the code that
-you’ll write in Rust. Consider a math operation, such as `5 + 6`, which is an
-expression that evaluates to the value `11`. Expressions can be part of
-statements: In Listing 3-1, the `6` in the statement `let y = 6;` is an
-expression that evaluates to the value `6`. Calling a function is an
-expression. Calling a macro is an expression. A new scope block created with
-curly brackets is an expression, for example:
+عبارت‌ها به مقداری ارزیابی می‌شوند و بیشتر کدی که در راست خواهید نوشت را تشکیل می‌دهند. یک عملیات ریاضی، مانند `5 + 6`، را در نظر بگیرید که عبارتی است که به مقدار `11` ارزیابی می‌شود. عبارت‌ها می‌توانند بخشی از دستورات باشند: در list 3-1، `6` در دستور `let y = 6;` عبارتی است که به مقدار `6` ارزیابی می‌شود. فراخوانی تابع یک عبارت است. فراخوانی ماکرو یک عبارت است. یک بلوک scope جدید ایجادشده با آکولادها یک عبارت است، برای مثال:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Filename: src/main.rs
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-20-blocks-are-expressions/src/main.rs}}
 ```
 
-This expression:
+این عبارت:
 
 ```rust,ignore
 {
@@ -174,80 +116,57 @@ This expression:
 }
 ```
 
-is a block that, in this case, evaluates to `4`. That value gets bound to `y`
-as part of the `let` statement. Note the `x + 1` line without a semicolon at
-the end, which is unlike most of the lines you’ve seen so far. Expressions do
-not include ending semicolons. If you add a semicolon to the end of an
-expression, you turn it into a statement, and it will then not return a value.
-Keep this in mind as you explore function return values and expressions next.
+بلوکی است که در این مورد به `4` ارزیابی می‌شود. آن مقدار به‌عنوان بخشی از دستور `let` به `y` متصل می‌شود. توجه کنید به خط `x + 1` بدون semicolon در انتها، برخلاف بیشتر خطوطی که تا کنون دیده‌اید. عبارت‌ها semicolon پایانی شامل نمی‌شوند. اگر semicolon به انتهای یک عبارت اضافه کنید، آن را به دستور تبدیل می‌کنید و دیگر مقداری برنمی‌گرداند. این را در ذهن داشته باشید هنگام کاوش مقادیر بازگشتی تابع و عبارت‌ها در ادامه.
 
-### Functions with Return Values
+### توابع با مقادیر بازگشتی
 
-Functions can return values to the code that calls them. We don’t name return
-values, but we must declare their type after an arrow (`->`). In Rust, the
-return value of the function is synonymous with the value of the final
-expression in the block of the body of a function. You can return early from a
-function by using the `return` keyword and specifying a value, but most
-functions return the last expression implicitly. Here’s an example of a
-function that returns a value:
+توابع می‌توانند مقادیری به کدی که آن‌ها را فراخوانی می‌کند برگردانند. ما نامی برای مقادیر بازگشتی نمی‌گذاریم، اما باید نوع آن‌ها را پس از یک arrow (`->`) اعلان کنیم. در راست، مقدار بازگشتی تابع هم‌ارز با مقدار آخرین عبارت در بلوک بدنهٔ تابع است. می‌توانید زودتر از تابع با استفاده کلیدواژهٔ `return` و مشخص کردن مقدار خارج شوید، اما بیشتر توابع آخرین عبارت را به‌طور ضمنی برمی‌گردانند. در اینجا مثالی از تابعی که مقداری برمی‌گرداند:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Filename: src/main.rs
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-21-function-return-values/src/main.rs}}
 ```
 
-There are no function calls, macros, or even `let` statements in the `five`
-function—just the number `5` by itself. That’s a perfectly valid function in
-Rust. Note that the function’s return type is specified too, as `-> i32`. Try
-running this code; the output should look like this:
+هیچ فراخوانی تابع، ماکرو یا حتی دستور `let` در تابع `five` وجود ندارد—فقط عدد `5` به‌تنهایی. این یک تابع کاملاً معتبر در راست است. توجه کنید که نوع بازگشتی تابع نیز مشخص شده، به‌عنوان `-> i32`. اجرای این کد را امتحان کنید؛ خروجی باید شبیه این باشد:
 
 ```console
 {{#include ../listings/ch03-common-programming-concepts/no-listing-21-function-return-values/output.txt}}
 ```
 
-The `5` in `five` is the function’s return value, which is why the return type
-is `i32`. Let’s examine this in more detail. There are two important bits:
-First, the line `let x = five();` shows that we’re using the return value of a
-function to initialize a variable. Because the function `five` returns a `5`,
-that line is the same as the following:
+`5` در `five` مقدار بازگشتی تابع است، به همین دلیل نوع بازگشتی `i32` است. بیایید این را با جزئیات بیشتر بررسی کنیم. دو بخش مهم وجود دارد: اول، خط `let x = five();` نشان می‌دهد که ما از مقدار بازگشتی تابع برای مقداردهی اولیهٔ متغیر استفاده می‌کنیم. از آنجا که تابع `five` مقدار `5` را برمی‌گرداند، آن خط همان است که:
 
 ```rust
 let x = 5;
 ```
 
-Second, the `five` function has no parameters and defines the type of the
-return value, but the body of the function is a lonely `5` with no semicolon
-because it’s an expression whose value we want to return.
+دوم، تابع `five` هیچ پارامتری ندارد و نوع مقدار بازگشتی را تعریف می‌کند، اما بدنهٔ تابع `5` تنها بدون semicolon است زیرا یک عبارت است که مقدارش را می‌خواهیم برگردانیم.
 
-Let’s look at another example:
+بیایید به مثال دیگری نگاه کنیم:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Filename: src/main.rs
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-22-function-parameter-and-return/src/main.rs}}
 ```
 
-Running this code will print `The value of x is: 6`. But what happens if we
-place a semicolon at the end of the line containing `x + 1`, changing it from
-an expression to a statement?
+اجرای این کد `The value of x is: 6` را چاپ می‌کند. اما چه اتفاقی می‌افتد اگر semicolon را در انتهای خط حاوی `x + 1` قرار دهیم و آن را از عبارت به دستور تبدیل کنیم؟
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Filename: src/main.rs
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-23-statements-dont-return-values/src/main.rs}}
 ```
 
-Compiling this code will produce an error, as follows:
+کامپایل این کد خطایی تولید می‌کند، به این شکل:
 
 ```console
 {{#include ../listings/ch03-common-programming-concepts/no-listing-23-statements-dont-return-values/output.txt}}
 ```
 
-The main error message, `mismatched types`, reveals the core issue with this
-code. The definition of the function `plus_one` says that it will return an
-`i32`, but statements don’t evaluate to a value, which is expressed by `()`,
-the unit type. Therefore, nothing is returned, which contradicts the function
-definition and results in an error. In this output, Rust provides a message to
-possibly help rectify this issue: It suggests removing the semicolon, which
-would fix the error.
+پیام خطای اصلی، `mismatched types`، مسئلهٔ اصلی این کد را آشکار می‌کند. تعریف تابع `plus_one` می‌گوید که `i32` برمی‌گرداند، اما دستورات به مقداری ارزیابی نمی‌شوند که با `()`، نوع unit، بیان می‌شود. بنابراین چیزی برنمی‌گردد که با تعریف تابع در تضاد است و خطایی تولید می‌کند. در این خروجی، راست پیامی فراهم می‌کند تا احتمالاً به رفع این مسئله کمک کند: پیشنهاد می‌کند semicolon را حذف کنید که خطا را رفع می‌کند.
+
+[comparing-the-guess-to-the-secret-number]: ch02-00-guessing-game-tutorial.html#comparing-the-guess-to-the-secret-number
+[data-types]: ch03-02-data-types.html#data-types
+[storing-values-with-variables]: ch02-00-guessing-game-tutorial.html#storing-values-with-variables
+[const-eval]: ../reference/const_eval.html

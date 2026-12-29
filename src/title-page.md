@@ -1,30 +1,20 @@
-# The Rust Programming Language
+# زبان برنامه‌نویسی راست
 
-_by Steve Klabnik, Carol Nichols, and Chris Krycho, with contributions from the
-Rust Community_
+_توسط استیو کلابنیک، کارول نیکولز و کریس کریچو، با مشارکت جامعهٔ راست_
 
-This version of the text assumes you’re using Rust 1.99.1 (released 2026-10-15)
-or later with `edition = "2024"` in the *Cargo.toml* file of all projects to
-configure them to use Rust 2024 Edition idioms. See the [“Installation” section
-of Chapter 1][install]<!-- ignore --> for instructions on installing or
-updating Rust, and see [Appendix E][appendix-e]<!-- ignore --> for information
-on editions.
+این نسخه از متن فرض می‌کند که از راست 1.99.1 (منتشرشدهٔ 2026-10-15) یا جدیدتر استفاده می‌کنید و در فایل *Cargo.toml* تمام پروژه‌ها `edition = "2024"` قرار دارد تا از اصطلاحات ویرایش ۲۰۲۴ راست استفاده شود. برای دستورالعمل نصب یا به‌روزرسانی راست به بخش [«نصب»][install]<!-- ignore --> در فصل ۱ مراجعه کنید و برای اطلاعات دربارهٔ ویرایش‌ها به [پیوست E][appendix-e]<!-- ignore -->.
 
-The HTML format is available online at
+فرمت HTML به‌صورت آنلاین در
 [https://doc.rust-lang.org/stable/book/](https://doc.rust-lang.org/stable/book/)
-and offline with installations of Rust made with `rustup`; run `rustup doc
---book` to open.
+و به‌صورت آفلاین همراه با نصب‌های راست از طریق `rustup` در دسترس است؛ برای باز کردن آن `rustup doc --book` را اجرا کنید.
 
-Several community [translations] are also available.
+چند [ترجمهٔ جامعه][translations] نیز در دسترس است.
 
-This text is available in [paperback and ebook format from No Starch
-Press][nsprust].
+این متن در [فرمت جلد کاغذی و ebook از No Starch Press][nsprust] موجود است.
 
 [install]: ch01-01-installation.html
 [appendix-e]: appendix-05-editions.html
 [nsprust]: https://nostarch.com/rust-programming-language-3rd-edition
 [translations]: appendix-06-translation.html
 
-> **🚨 Want a more interactive learning experience? Try out a different version
-> of the Rust Book, featuring: quizzes, highlighting, visualizations, and
-> more**: <https://rust-book.cs.brown.edu>
+> **🚨 آیا تجربهٔ یادگیری تعاملی‌تری می‌خواهید؟ نسخهٔ دیگری از کتاب راست را امتحان کنید که شامل آزمون، برجسته‌سازی، تصویرسازی و بیشتر است**: <https://rust-book.cs.brown.edu>

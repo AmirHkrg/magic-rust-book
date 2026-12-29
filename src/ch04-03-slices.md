@@ -1,34 +1,20 @@
-## The Slice Type
+## نوع Slice
 
-_Slices_ let you reference a contiguous sequence of elements in a
-[collection](ch08-00-common-collections.md)<!-- ignore -->. A slice is a kind
-of reference, so it does not have ownership.
+_Sliceها_ به شما امکان می‌دهند به دنبالهٔ contiguous عناصر در یک [کالکشن](ch08-00-common-collections.md)<!-- ignore --> reference بدهید. یک slice نوعی reference است، بنابراین مالکیت ندارد.
 
-Here’s a small programming problem: Write a function that takes a string of
-words separated by spaces and returns the first word it finds in that string.
-If the function doesn’t find a space in the string, the whole string must be
-one word, so the entire string should be returned.
+در اینجا یک مسئلهٔ برنامه‌نویسی کوچک: تابعی بنویسید که رشته‌ای از واژه‌های جداشده با فاصله بگیرد و اولین واژه‌ای را که در آن رشته می‌یابد برگرداند. اگر تابع فاصله‌ای در رشته نیابد، کل رشته یک واژه است، بنابراین کل رشته باید برگردانده شود.
 
-> Note: For the purposes of introducing slices, we are assuming ASCII only in
-> this section; a more thorough discussion of UTF-8 handling is in the
-> [“Storing UTF-8 Encoded Text with Strings”][strings]<!-- ignore --> section
-> of Chapter 8.
+> نکته: برای اهداف معرفی sliceها، در این بخش فرض می‌کنیم فقط ASCII. بحث کامل‌تر مدیریت UTF-8 در بخش [«ذخیرهٔ متن UTF-8 Encoded با رشته‌ها»][strings]<!-- ignore --> در فصل ۸ است.
 
-Let’s work through how we’d write the signature of this function without using
-slices, to understand the problem that slices will solve:
+بیایید بررسی کنیم چگونه signature این تابع را بدون استفاده sliceها می‌نوشتیم، تا مشکلی که sliceها حل می‌کنند را بفهمیم:
 
 ```rust,ignore
 fn first_word(s: &String) -> ?
 ```
 
-The `first_word` function has a parameter of type `&String`. We don’t need
-ownership, so this is fine. (In idiomatic Rust, functions do not take ownership
-of their arguments unless they need to, and the reasons for that will become
-clear as we keep going.) But what should we return? We don’t really have a way
-to talk about *part* of a string. However, we could return the index of the end
-of the word, indicated by a space. Let’s try that, as shown in Listing 4-7.
+تابع `first_word` پارامتری از نوع `&String` دارد. مالکیت نیاز نداریم، بنابراین این خوب است. (در راست idiomatic، توابع مالکیت آرگومان‌های خود را نمی‌گیرند مگر اینکه نیاز داشته باشند و دلایل آن هنگام ادامهٔ کار روشن خواهد شد.) اما چه چیزی باید برگردانیم؟ واقعاً راهی برای صحبت دربارهٔ *بخشی* از رشته نداریم. با این حال، می‌توانیم index پایان واژه، مشخص‌شده با فاصله، را برگردانیم. بیایید این را امتحان کنیم، همان‌طور که در list 4-7 نشان داده شده.
 
-<Listing number="4-7" file-name="src/main.rs" caption="The `first_word` function that returns a byte index value into the `String` parameter">
+<Listing number="4-7" file-name="src/main.rs" caption="تابع `first_word` که مقدار byte index را در پارامتر `String` برمی‌گرداند">
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/listing-04-07/src/main.rs:here}}
@@ -36,50 +22,31 @@ of the word, indicated by a space. Let’s try that, as shown in Listing 4-7.
 
 </Listing>
 
-Because we need to go through the `String` element by element and check whether
-a value is a space, we’ll convert our `String` to an array of bytes using the
-`as_bytes` method.
+از آنجا که باید `String` را عنصر به عنصر طی کنیم و بررسی کنیم که آیا مقداری فاصله است، `String` خود را به array بایت‌ها با استفاده متد `as_bytes` تبدیل می‌کنیم.
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch04-understanding-ownership/listing-04-07/src/main.rs:as_bytes}}
 ```
 
-Next, we create an iterator over the array of bytes using the `iter` method:
+سپس با استفاده متد `iter` iterator روی array بایت‌ها ایجاد می‌کنیم:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch04-understanding-ownership/listing-04-07/src/main.rs:iter}}
 ```
 
-We’ll discuss iterators in more detail in [Chapter 13][ch13]<!-- ignore -->.
-For now, know that `iter` is a method that returns each element in a collection
-and that `enumerate` wraps the result of `iter` and returns each element as
-part of a tuple instead. The first element of the tuple returned from
-`enumerate` is the index, and the second element is a reference to the element.
-This is a bit more convenient than calculating the index ourselves.
+ما در [فصل ۱۳][ch13]<!-- ignore --> iteratorها را با جزئیات بیشتری بررسی خواهیم کرد. فعلاً بدانید که `iter` متدی است که هر عنصر را در کالکشن برمی‌گرداند و `enumerate` نتیجهٔ `iter` را wrap می‌کند و هر عنصر را به‌عنوان بخشی از tuple برمی‌گرداند. اولین عنصر tuple برگردانده‌شده از `enumerate` index است و دومین عنصر reference به عنصر است. این کمی راحت‌تر از محاسبهٔ index خودمان است.
 
-Because the `enumerate` method returns a tuple, we can use patterns to
-destructure that tuple. We’ll be discussing patterns more in [Chapter
-6][ch6]<!-- ignore -->. In the `for` loop, we specify a pattern that has `i`
-for the index in the tuple and `&item` for the single byte in the tuple.
-Because we get a reference to the element from `.iter().enumerate()`, we use
-`&` in the pattern.
+از آنجا که متد `enumerate` tuple برمی‌گرداند، می‌توانیم از patternها برای destructure کردن آن tuple استفاده کنیم. ما در [فصل ۶][ch6]<!-- ignore --> patternها را بیشتر بررسی خواهیم کرد. در حلقهٔ `for`، patternی مشخص می‌کنیم که `i` برای index در tuple و `&item` برای بایت واحد در tuple دارد. از آنجا که `.iter().enumerate()` reference به عنصر را می‌دهد، در pattern از `&` استفاده می‌کنیم.
 
-Inside the `for` loop, we search for the byte that represents the space by
-using the byte literal syntax. If we find a space, we return the position.
-Otherwise, we return the length of the string by using `s.len()`.
+درون حلقهٔ `for`، بایتی که space را نمایندگی می‌کند را با استفاده syntax byte literal جستجو می‌کنیم. اگر space بیابیم، position را برمی‌گردانیم. در غیر این صورت، طول رشته را با `s.len()` برمی‌گردانیم.
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch04-understanding-ownership/listing-04-07/src/main.rs:inside_for}}
 ```
 
-We now have a way to find out the index of the end of the first word in the
-string, but there’s a problem. We’re returning a `usize` on its own, but it’s
-only a meaningful number in the context of the `&String`. In other words,
-because it’s a separate value from the `String`, there’s no guarantee that it
-will still be valid in the future. Consider the program in Listing 4-8 that
-uses the `first_word` function from Listing 4-7.
+اکنون راهی برای یافتن index پایان اولین واژه در رشته داریم، اما مشکلی وجود دارد. ما `usize` را به‌تنهایی برمی‌گردانیم، اما این تنها در زمینهٔ `&String` عدد معناداری است. به عبارت دیگر، از آنجا که مقدار جداگانه‌ای از `String` است، تضمینی نیست که در آینده همچنان معتبر باشد. برنامهٔ list 4-8 را در نظر بگیرید که از تابع `first_word` در list 4-7 استفاده می‌کند.
 
-<Listing number="4-8" file-name="src/main.rs" caption="Storing the result from calling the `first_word` function and then changing the `String` contents">
+<Listing number="4-8" file-name="src/main.rs" caption="ذخیرهٔ نتیجهٔ فراخوانی تابع `first_word` و سپس تغییر محتوای `String`">
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/listing-04-08/src/main.rs:here}}
@@ -87,60 +54,35 @@ uses the `first_word` function from Listing 4-7.
 
 </Listing>
 
-This program compiles without any errors and would also do so if we used `word`
-after calling `s.clear()`. Because `word` isn’t connected to the state of `s`
-at all, `word` still contains the value `5`. We could use that value `5` with
-the variable `s` to try to extract the first word out, but this would be a bug
-because the contents of `s` have changed since we saved `5` in `word`.
+این برنامه بدون هیچ خطایی کامپایل می‌شود و اگر پس از فراخوانی `s.clear()` از `word` استفاده می‌کردیم نیز همین‌طور. از آنجا که `word` اصلاً به state `s` متصل نیست، `word` همچنان مقدار `5` را دارد. می‌توانستیم آن مقدار `5` را با متغیر `s` استفاده کنیم تا اولین واژه را بیرون بکشیم، اما این یک باگ می‌بود زیرا محتوای `s` پس از ذخیرهٔ `5` در `word` تغییر کرده است.
 
-Having to worry about the index in `word` getting out of sync with the data in
-`s` is tedious and error-prone! Managing these indices is even more brittle if
-we write a `second_word` function. Its signature would have to look like this:
+نگران بودن دربارهٔ اینکه index در `word` از داده در `s` عقب بیفتد tedious و مستعد خطا است! مدیریت این indexها حتی شکننده‌تر می‌شود اگر تابع `second_word` بنویسیم. signature آن باید به این شکل باشد:
 
 ```rust,ignore
 fn second_word(s: &String) -> (usize, usize) {
 ```
 
-Now we’re tracking a starting _and_ an ending index, and we have even more
-values that were calculated from data in a particular state but aren’t tied to
-that state at all. We have three unrelated variables floating around that need
-to be kept in sync.
+اکنون در حال پیگیری index شروع _و_ پایان هستیم و حتی مقادیر بیشتری داریم که از داده در state خاصی محاسبه شده‌اند اما اصلاً به آن state متصل نیستند. سه متغیر نامرتبط در گردش داریم که باید همگام نگه داشته شوند.
 
-Luckily, Rust has a solution to this problem: string slices.
+خوشبختانه، راست راه‌حلی برای این مشکل دارد: string sliceها.
 
-### String Slices
+### String Sliceها
 
-A _string slice_ is a reference to a contiguous sequence of the elements of a
-`String`, and it looks like this:
+یک _string slice_ reference به دنبالهٔ contiguous عناصر `String` است و به این شکل به نظر می‌رسد:
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-17-slice/src/main.rs:here}}
 ```
 
-Rather than a reference to the entire `String`, `hello` is a reference to a
-portion of the `String`, specified in the extra `[0..5]` bit. We create slices
-using a range within square brackets by specifying
-`[starting_index..ending_index]`, where _`starting_index`_ is the first
-position in the slice and _`ending_index`_ is one more than the last position
-in the slice. Internally, the slice data structure stores the starting position
-and the length of the slice, which corresponds to _`ending_index`_ minus
-_`starting_index`_. So, in the case of `let world = &s[6..11];`, `world` would
-be a slice that contains a pointer to the byte at index 6 of `s` with a length
-value of `5`.
+به جای reference به کل `String`، `hello` reference به بخشی از `String` است که در بخش اضافی `[0..5]` مشخص شده. ما sliceها را با استفاده range درون square bracketها با مشخص کردن `[starting_index..ending_index]` می‌سازیم که _`starting_index`_ اولین position در slice است و _`ending_index`_ یکی بیشتر از آخرین position در slice است. درون، فرمت دادهٔ slice position شروع و طول slice را ذخیره می‌کند که برابر _`ending_index`_ منهای _`starting_index`_ است. بنابراین، در مورد `let world = &s[6..11];`، `world` sliceای خواهد بود که pointer به بایت در index 6 `s` با مقدار طول `5` دارد.
 
-Figure 4-7 shows this in a diagram.
+شکل 4-7 این را در نمودار نشان می‌دهد.
 
-<img alt="Three tables: a table representing the stack data of s, which points
-to the byte at index 0 in a table of the string data &quot;hello world&quot; on
-the heap. The third table represents the stack data of the slice world, which
-has a length value of 5 and points to byte 6 of the heap data table."
-src="img/trpl04-07.svg" class="center" style="width: 50%;" />
+<img alt="Three tables: a table representing the stack data of s, which points to the byte at index 0 in a table of the string data &quot;hello world&quot; on the heap. The third table represents the stack data of the slice world, which has a length value of 5 and points to byte 6 of the heap data table." src="img/trpl04-07.svg" class="center" style="width: 50%;" />
 
-<span class="caption">Figure 4-7: A string slice referring to part of a
-`String`</span>
+<span class="caption">شکل 4-7: string slice که به بخشی از `String` اشاره می‌کند
 
-With Rust’s `..` range syntax, if you want to start at index 0, you can drop
-the value before the two periods. In other words, these are equal:
+با syntax range `..` راست، اگر می‌خواهید از index 0 شروع کنید، می‌توانید مقدار پیش از دو period را حذف کنید. به عبارت دیگر، این‌ها برابرند:
 
 ```rust
 let s = String::from("hello");
@@ -149,8 +91,7 @@ let slice = &s[0..2];
 let slice = &s[..2];
 ```
 
-By the same token, if your slice includes the last byte of the `String`, you
-can drop the trailing number. That means these are equal:
+به همین ترتیب، اگر slice آخرین بایت `String` را شامل می‌شود، می‌توانید عدد انتهایی را حذف کنید. یعنی این‌ها برابرند:
 
 ```rust
 let s = String::from("hello");
@@ -161,8 +102,7 @@ let slice = &s[3..len];
 let slice = &s[3..];
 ```
 
-You can also drop both values to take a slice of the entire string. So, these
-are equal:
+می‌توانید هر دو مقدار را نیز حذف کنید تا slice کل رشته را بگیرید. بنابراین این‌ها برابرند:
 
 ```rust
 let s = String::from("hello");
@@ -173,12 +113,9 @@ let slice = &s[0..len];
 let slice = &s[..];
 ```
 
-> Note: String slice range indices must occur at valid UTF-8 character
-> boundaries. If you attempt to create a string slice in the middle of a
-> multibyte character, your program will exit with an error.
+> نکته: indexهای range string slice باید در مرزهای معتبر کاراکتر UTF-8 رخ دهند. اگر تلاش کنید string slice در میانهٔ کاراکتر multibyte ایجاد کنید، برنامهٔ شما با خطا خارج می‌شود.
 
-With all this information in mind, let’s rewrite `first_word` to return a
-slice. The type that signifies “string slice” is written as `&str`:
+با تمام این اطلاعات در ذهن، بیایید `first_word` را دوباره بنویسیم تا slice برگرداند. نوعی که «string slice» را نشان می‌دهد به‌صورت `&str` نوشته می‌شود:
 
 <Listing file-name="src/main.rs">
 
@@ -188,30 +125,17 @@ slice. The type that signifies “string slice” is written as `&str`:
 
 </Listing>
 
-We get the index for the end of the word the same way we did in Listing 4-7, by
-looking for the first occurrence of a space. When we find a space, we return a
-string slice using the start of the string and the index of the space as the
-starting and ending indices.
+index پایان واژه را به همان شیوه‌ای که در list 4-7 انجام دادیم می‌گیریم، با جستجوی اولین اتفاق space. وقتی space می‌یابیم، string slice با استفاده شروع رشته و index space به‌عنوان indexهای شروع و پایان برمی‌گردانیم.
 
-Now when we call `first_word`, we get back a single value that is tied to the
-underlying data. The value is made up of a reference to the starting point of
-the slice and the number of elements in the slice.
+اکنون وقتی `first_word` را فراخوانی می‌کنیم، مقدار واحدی برمی‌گردانیم که به دادهٔ زیرین متصل است. مقدار از reference به نقطهٔ شروع slice و تعداد عناصر در slice تشکیل شده است.
 
-Returning a slice would also work for a `second_word` function:
+برگرداندن slice همچنین برای تابع `second_word` کار می‌کرد:
 
 ```rust,ignore
 fn second_word(s: &String) -> &str {
 ```
 
-We now have a straightforward API that’s much harder to mess up because the
-compiler will ensure that the references into the `String` remain valid.
-Remember the bug in the program in Listing 4-8, when we got the index to the
-end of the first word but then cleared the string so our index was invalid?
-That code was logically incorrect but didn’t show any immediate errors. The
-problems would show up later if we kept trying to use the first word index with
-an emptied string. Slices make this bug impossible and let us know much sooner
-that we have a problem with our code. Using the slice version of `first_word`
-will throw a compile-time error:
+اکنون API سرراستی داریم که به‌مراتب سخت‌تر است خراب شود زیرا کامپایلر تضمین می‌کند referenceها به `String` معتبر بمانند. باگ در برنامهٔ list 4-8 را به یاد دارید، وقتی index پایان اولین واژه را گرفتیم اما سپس رشته را پاک کردیم تا index ما نامعتبر شود؟ آن کد از نظر منطقی نادرست بود اما خطای فوری نشان نمی‌داد. مشکلات بعداً نمایان می‌شدند اگر به تلاش برای استفاده index اولین واژه با رشتهٔ خالی‌شده ادامه می‌دادیم. sliceها این باگ را غیرممکن می‌کنند و به ما بسیار زودتر اطلاع می‌دهند که مشکلی در کد ما وجود دارد. استفاده نسخهٔ slice `first_word` خطای زمان کامپایل پرتاب می‌کند:
 
 <Listing file-name="src/main.rs">
 
@@ -221,52 +145,39 @@ will throw a compile-time error:
 
 </Listing>
 
-Here’s the compiler error:
+در اینجا خطای کامپایلر:
 
 ```console
 {{#include ../listings/ch04-understanding-ownership/no-listing-19-slice-error/output.txt}}
 ```
 
-Recall from the borrowing rules that if we have an immutable reference to
-something, we cannot also take a mutable reference. Because `clear` needs to
-truncate the `String`, it needs to get a mutable reference. The `println!`
-after the call to `clear` uses the reference in `word`, so the immutable
-reference must still be active at that point. Rust disallows the mutable
-reference in `clear` and the immutable reference in `word` from existing at the
-same time, and compilation fails. Not only has Rust made our API easier to use,
-but it has also eliminated an entire class of errors at compile time!
+به یاد دارید از قوانین قرض‌گیری که اگر immutable reference به چیزی دارید، نمی‌توانید mutable reference نیز بگیرید. از آنجا که `clear` باید `String` را truncate کند، باید mutable reference بگیرد. `println!` پس از فراخوانی `clear` از reference در `word` استفاده می‌کند، بنابراین immutable reference باید همچنان در آن نقطه فعال باشد. راست mutable reference در `clear` و immutable reference در `word` را از همزمان وجود داشتن بازمی‌دارد و کامپایل شکست می‌خورد. نه تنها راست API ما را آسان‌تر برای استفاده کرده، بلکه کل کلاسی از خطاها را در زمان کامپایل حذف کرده است!
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="string-literals-are-slices"></a>
 
-#### String Literals as Slices
+#### String Literalها به‌عنوان Sliceها
 
-Recall that we talked about string literals being stored inside the binary. Now
-that we know about slices, we can properly understand string literals:
+به یاد دارید گفتیم string literalها داخل باینری ذخیره می‌شوند. اکنون که sliceها را می‌دانیم، می‌توانیم string literalها را به‌درستی بفهمیم:
 
 ```rust
 let s = "Hello, world!";
 ```
 
-The type of `s` here is `&str`: It’s a slice pointing to that specific point of
-the binary. This is also why string literals are immutable; `&str` is an
-immutable reference.
+نوع `s` در اینجا `&str` است: sliceای که به آن نقطهٔ خاص باینری اشاره می‌کند. این همچنین است که چرا string literalها تغییرناپذیرند؛ `&str` immutable reference است.
 
-#### String Slices as Parameters
+#### String Sliceها به‌عنوان پارامترها
 
-Knowing that you can take slices of literals and `String` values leads us to
-one more improvement on `first_word`, and that’s its signature:
+دانستن اینکه می‌توانید sliceهای literalها و مقادیر `String` بگیرید ما را به یک بهبود دیگر در `first_word` می‌رساند و آن signature آن است:
 
 ```rust,ignore
 fn first_word(s: &String) -> &str {
 ```
 
-A more experienced Rustacean would write the signature shown in Listing 4-9
-instead because it allows us to use the same function on both `&String` values
-and `&str` values.
+راستیٔ باتجربه‌تر به جای آن signature نشان‌داده‌شده در list 4-9 را می‌نویسد زیرا به ما امکان می‌دهد همان تابع را هم روی مقادیر `&String` و هم `&str` استفاده کنیم.
 
-<Listing number="4-9" caption="Improving the `first_word` function by using a string slice for the type of the `s` parameter">
+<Listing number="4-9" caption="بهبود تابع `first_word` با استفاده string slice برای نوع پارامتر `s`">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch04-understanding-ownership/listing-04-09/src/main.rs:here}}
@@ -274,14 +185,9 @@ and `&str` values.
 
 </Listing>
 
-If we have a string slice, we can pass that directly. If we have a `String`, we
-can pass a slice of the `String` or a reference to the `String`. This
-flexibility takes advantage of deref coercions, a feature we will cover in
-the [“Using Deref Coercions in Functions and Methods”][deref-coercions]<!--
-ignore --> section of Chapter 15.
+اگر string slice دارید، می‌توانید آن را مستقیماً پاس دهید. اگر `String` دارید، می‌توانید slice `String` یا reference به `String` پاس دهید. این انعطاف‌پذیری از deref coercions بهره می‌برد که در بخش [«استفاده Deref Coercions در توابع و متدها»][deref-coercions]<!-- ignore --> در فصل ۱۵ پوشش خواهیم داد.
 
-Defining a function to take a string slice instead of a reference to a `String`
-makes our API more general and useful without losing any functionality:
+تعریف تابع برای گرفتن string slice به جای reference به `String` API ما را کلی‌تر و مفیدتر می‌کند بدون از دست دادن هیچ عملکردی:
 
 <Listing file-name="src/main.rs">
 
@@ -291,17 +197,15 @@ makes our API more general and useful without losing any functionality:
 
 </Listing>
 
-### Other Slices
+### Sliceهای دیگر
 
-String slices, as you might imagine, are specific to strings. But there’s a
-more general slice type too. Consider this array:
+String sliceها، همان‌طور که ممکن است حدس بزنید، خاص رشته‌ها هستند. اما نوع slice کلی‌تری نیز وجود دارد. این array را در نظر بگیرید:
 
 ```rust
 let a = [1, 2, 3, 4, 5];
 ```
 
-Just as we might want to refer to part of a string, we might want to refer to
-part of an array. We’d do so like this:
+همان‌طور که ممکن است بخواهیم به بخشی از رشته اشاره کنیم، ممکن است بخواهیم به بخشی از array اشاره کنیم. ما این کار را به این شکل انجام می‌دهیم:
 
 ```rust
 let a = [1, 2, 3, 4, 5];
@@ -311,22 +215,13 @@ let slice = &a[1..3];
 assert_eq!(slice, &[2, 3]);
 ```
 
-This slice has the type `&[i32]`. It works the same way as string slices do, by
-storing a reference to the first element and a length. You’ll use this kind of
-slice for all sorts of other collections. We’ll discuss these collections in
-detail when we talk about vectors in Chapter 8.
+این slice نوع `&[i32]` دارد. همان‌طور که string sliceها کار می‌کنند کار می‌کند، با ذخیرهٔ reference به اولین عنصر و طول. این نوع slice را برای انواع کالکشن‌های دیگر استفاده خواهید کرد. ما این کالکشن‌ها را با جزئیات بررسی خواهیم کرد وقتی در فصل ۸ دربارهٔ vectorها صحبت می‌کنیم.
 
-## Summary
+## خلاصه
 
-The concepts of ownership, borrowing, and slices ensure memory safety in Rust
-programs at compile time. The Rust language gives you control over your memory
-usage in the same way as other systems programming languages. But having the
-owner of data automatically clean up that data when the owner goes out of scope
-means you don’t have to write and debug extra code to get this control.
+مفاهیم مالکیت، قرض‌گیری و sliceها امنیت حافظه را در برنامه‌های راست در زمان کامپایل تضمین می‌کنند. زبان راست به شما کنترل بر استفاده حافظهٔ خود را به همان شیوهٔ دیگر زبان‌های برنامه‌نویسی سیستمی می‌دهد. اما داشتن مالک داده که به‌طور خودکار داده را وقتی مالک از scope خارج می‌شود پاکسازی می‌کند به این معنی است که نیازی ندارید کد اضافی برای به دست آوردن این کنترل بنویسید و دیباگ کنید.
 
-Ownership affects how lots of other parts of Rust work, so we’ll talk about
-these concepts further throughout the rest of the book. Let’s move on to
-Chapter 5 and look at grouping pieces of data together in a `struct`.
+مالکیت بر نحوهٔ کار بسیاری از بخش‌های دیگر راست تأثیر می‌گذارد، بنابراین ما در سراسر بقیهٔ کتاب این مفاهیم را بیشتر بررسی خواهیم کرد. بیایید به فصل ۵ برویم و نگاه کنیم به گروه‌بندی بخش‌های داده در `struct`.
 
 [ch13]: ch13-02-iterators.html
 [ch6]: ch06-02-match.html#patterns-that-bind-to-values

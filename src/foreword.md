@@ -1,51 +1,15 @@
-# Foreword
+# پیشگفتار
 
-Taking a moment to reflect, it is truly remarkable how far the Rust Programming
-Language has come since its first stable release back in 2015. At that point it
-was nurtured by a small community of enthusiasts, incubated within Mozilla, and
-was slowly but surely turning heads. Today, a little over a decade later, it is
-one of the most loved and in-demand programming languages in the world. Was it
-inevitable that this one-time niche language would gain a serious foothold in
-systems programming? Maybe, in time, given Rust’s many excellent features. But
-the rapid scaling and embrace of Rust at a global level took many of us by
-surprise. Rust has increasingly appeared in a multitude of places no-one
-expected, and behind every use is a community of innovators working together to
-make things better with Rust.
+با کمی تأمل، واقعاً قابل توجه است که زبان برنامه‌نویسی راست چه مسیری را از زمان اولین انتشار پایدارش در سال ۲۰۱۵ طی کرده است. در آن زمان توسط جامعهٔ کوچکی از علاقه‌مندان پرورش یافته بود، درون موزیلا جوجه‌کشی می‌شد و به‌آرامی اما مطمئن سرها را برمی‌گرداند. امروز، کمی بیش از یک دهه بعد، یکی از محبوب‌ترین و پرتقاضاترین زبان‌های برنامه‌نویسی در جهان است. آیا اجتناب‌ناپذیر بود که این زبان زمانی تخصصی جایگاه جدی در برنامه‌نویسی سیستمی پیدا کند؟ شاید، با گذشت زمان، با توجه به ویژگی‌های عالی بسیار راست. اما مقیاس سریع و پذیرش جهانی راست بسیاری از ما را غافلگیر کرد. راست به‌تدریج در جاهایی ظاهر شد که هیچ‌کس انتظار نداشت و پشت هر کاربرد، جامعه‌ای از نوآوران است که با هم کار می‌کنند تا با راست چیزها را بهتر کنند.
 
-It is easy to explain this popularity simply by pointing to the good stuff. Who
-doesn’t want memory safety, *and* fast performance, *and* a friendly compiler,
-*and* great tooling, amongst a host of other wonderful features? But neither
-individuals nor corporations choose a language only on the basis of good
-features. The adoption of new languages requires the investment of time, effort
-and money before any potential pay-off in speed or security, and adopters need
-to have confidence that the Rust they are investing in is here to stay. The
-fact that Rust is seen as a safe bet, a good investment, and time well spent,
-speaks to its overall quality as a language, and the trust that exists in the
-passionate community that builds and maintains it.
+توضیح این محبوبیت صرفاً با اشاره به نکات خوب آسان است. چه کسی امنیت حافظه *و* کارایی بالا *و* کامپایلری دوستانه *و* ابزارهای عالی را، در کنار میزبانی از دیگر ویژگی‌های شگفت‌انگیز، نمی‌خواهد؟ اما نه افراد و نه شرکت‌ها تنها بر اساس ویژگی‌های خوب یک زبان را انتخاب نمی‌کنند. پذیرش زبان‌های جدید مستلزم سرمایه‌گذاری زمان، تلاش و پول پیش از هر سود احتمالی در سرعت یا امنیت است و پذیرندگان باید اعتماد داشته باشند که راستی که در آن سرمایه‌گذاری می‌کنند ماندگار است. اینکه راست یک شرط مطمئن، یک سرمایه‌گذاری خوب و زمانی صرف‌شدهٔ ارزشمند تلقی می‌شود، گواه کیفیت کلی آن به‌عنوان یک زبان و اعتمادی است که در جامعهٔ پرشور سازندگان و نگهدارندگان آن وجود دارد.
 
-What makes Rust truly special, in my opinion, is its ability to empower you,
-the user, to achieve your goals, both individually and through collaboration.
-Thoughtful design is a core principle of the Rust community, and the language
-is built to support and enable you to bring your ideas to life. A diverse and
-passionate community of Rustaceans is here to welcome you. The Rust Project
-exists to maintain and develop this wonderful language, and the Rust Foundation
-works to ensure that the Rust ecosystem is secure, sustainable and well
-supported.
+به نظر من آنچه راست را واقعاً خاص می‌کند توانایی آن در توانمندسازی شما، کاربر، برای رسیدن به اهدافتان، هم به‌صورت فردی و هم از طریق همکاری است. طراحی مدبرانه یک اصل اساسی جامعهٔ راست است و زبان برای پشتیبانی و توانمندسازی شما در تحقق ایده‌هایتان ساخته شده. جامعهٔ متنوع و پرشور راستی‌ها (Rustaceans) اینجا هستند تا از شما استقبال کنند. پروژهٔ راست برای نگهداری و توسعهٔ این زبان شگفت‌انگیز وجود دارد و بنیاد راست کار می‌کند تا اکوسیستم راست امن، پایدار و به‌خوبی پشتیبانی‌شده بماند.
 
-This edition of *The Rust Programming Language* provides comprehensive updates
-and important new information. It reflects the evolution of the language, and
-encompasses many new developments. Importantly, it represents the enormous
-amount of thought, expertise, time and collaboration, devoted to making Rust
-even better, by a deeply committed community. This book has something for
-everyone, whether you are an experienced developer exploring Rust for the first
-time, or you are an established Rustacean looking for something specific.
+این ویرایش از *زبان برنامه‌نویسی راست* به‌روزرسانی‌های جامع و اطلاعات جدید مهمی ارائه می‌دهد. تحول زبان را منعکس می‌کند و بسیاری از پیشرفت‌های جدید را در بر می‌گیرد. مهم‌تر از همه، نمایانگر مقدار عظیمی از تفکر، تخصص، زمان و همکاری است که به بهتر کردن راست اختصاص یافته، توسط جامعه‌ای عمیقاً متعهد. این کتاب برای همه چیزی دارد، چه توسعه‌دهندهٔ باتجربه‌ای که برای اولین بار راست را کاوش می‌کند، چه راستیٔ مستقری که دنبال چیزی خاص است.
 
-*The Rust Programming Language* is a beloved asset in the Rust community, and I
-am certain that this edition will prove to be a helpful tutor and comforting
-guide to you in your Rust journey. In learning Rust, you are joining thousands
-of people around the world in making software better, safer and more enjoyable
-to work with, and I hope this book inspires you to create great things.
+*زبان برنامه‌نویسی راست* یک دارایی محبوب در جامعهٔ راست است و مطمئن هستم که این ویرایش معلمی کمک‌کننده و راهنمایی دلگرم‌کننده در سفر راست شما خواهد بود. با یادگیری راست، به هزاران نفر در سراسر جهان می‌پیوندید تا نرم‌افزار را بهتر، امن‌تر و لذت‌بخش‌تر برای کار کنید و امیدوارم این کتاب شما را برای خلق چیزهای بزرگ الهام بخشد.
 
-Welcome to the Rust community!
+به جامعهٔ راست خوش آمدید!
 
-- Bec Rumbul, Executive Director of the Rust Foundation
+- بِک رامبِل، مدیر اجرایی بنیاد راست

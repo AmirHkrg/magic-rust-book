@@ -1,8 +1,7 @@
-# Getting Started
+# شروع کار
 
-Let’s start your Rust journey! There’s a lot to learn, but every journey starts
-somewhere. In this chapter, we’ll discuss:
+بیایید سفر راست شما را آغاز کنیم! چیزهای زیادی برای یادگیری وجود دارد، اما هر سفری از جایی شروع می‌شود. در این فصل بحث می‌کنیم دربارهٔ:
 
-- Installing Rust on Linux, macOS, and Windows
-- Writing a program that prints `Hello, world!`
-- Using `cargo`, Rust’s package manager and build system
+- نصب راست روی Linux، macOS و Windows
+- نوشتن برنامه‌ای که `Hello, world!` چاپ می‌کند
+- استفاده از `cargo`، مدیر بسته و سیستم ساخت راست

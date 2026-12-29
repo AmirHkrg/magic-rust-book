@@ -1,16 +1,8 @@
-## References and Borrowing
+## Referenceها و قرض‌گیری
 
-The issue with the tuple code in Listing 4-5 is that we have to return the
-`String` to the calling function so that we can still use the `String` after
-the call to `calculate_length`, because the `String` was moved into
-`calculate_length`. Instead, we can provide a reference to the `String` value.
-A reference is like a pointer in that it’s an address we can follow to access
-the data stored at that address; that data is owned by some other variable.
-Unlike a pointer, a reference is guaranteed to point to a valid value of a
-particular type for the life of that reference.
+مشکل کد tuple در list 4-5 این است که باید `String` را به تابع فراخواننده برگردانیم تا بتوانیم پس از فراخوانی `calculate_length` همچنان از `String` استفاده کنیم، زیرا `String` به `calculate_length` move شده بود. در عوض، می‌توانیم reference به مقدار `String` فراهم کنیم. یک reference مانند pointer است در اینکه آدرسی است که می‌توانیم دنبال کنیم تا به دادهٔ ذخیره‌شده در آن آدرس دسترسی پیدا کنیم؛ آن داده توسط متغیر دیگری مالک است. برخلاف pointer، reference تضمین شده به مقدار معتبری از نوع خاص برای طول عمر آن reference اشاره می‌کند.
 
-Here is how you would define and use a `calculate_length` function that has a
-reference to an object as a parameter instead of taking ownership of the value:
+در اینجا نحوهٔ تعریف و استفاده تابع `calculate_length` که به جای گرفتن مالکیت مقدار، reference به یک شیء به‌عنوان پارامتر دارد:
 
 <Listing file-name="src/main.rs">
 
@@ -20,56 +12,35 @@ reference to an object as a parameter instead of taking ownership of the value:
 
 </Listing>
 
-First, notice that all the tuple code in the variable declaration and the
-function return value is gone. Second, note that we pass `&s1` into
-`calculate_length` and, in its definition, we take `&String` rather than
-`String`. These ampersands represent references, and they allow you to refer to
-some value without taking ownership of it. Figure 4-6 depicts this concept.
+اول، توجه کنید که تمام کد tuple در اعلان متغیر و مقدار بازگشتی تابع از بین رفته است. دوم، توجه کنید که ما `&s1` را به `calculate_length` پاس می‌دهیم و در تعریف آن، `&String` به جای `String` می‌گیریم. این ampersandها referenceها را نمایندگی می‌کنند و به شما امکان می‌دهند به مقداری اشاره کنید بدون اینکه مالکیت آن را بگیرید. شکل 4-6 این مفهوم را تصویر می‌کند.
 
-<img alt="Three tables: the table for s contains only a pointer to the table
-for s1. The table for s1 contains the stack data for s1 and points to the
-string data on the heap." src="img/trpl04-06.svg" class="center" />
+<img alt="Three tables: the table for s contains only a pointer to the table for s1. The table for s1 contains the stack data for s1 and points to the string data on the heap." src="img/trpl04-06.svg" class="center" />
 
-<span class="caption">Figure 4-6: A diagram of `&String` `s` pointing at
-`String` `s1`</span>
+<span class="caption">شکل 4-6: نمودار `&String` `s` که به `String` `s1` اشاره می‌کند
 
-> Note: The opposite of referencing by using `&` is _dereferencing_, which is
-> accomplished with the dereference operator, `*`. We’ll see some uses of the
-> dereference operator in Chapter 8 and discuss details of dereferencing in
-> Chapter 15.
+> نکته: معکوس referencing با استفاده `&`، _dereferencing_ است که با عملگر dereference، `*`، انجام می‌شود. ما برخی استفاده‌های عملگر dereference را در فصل ۸ خواهیم دید و جزئیات dereferencing را در فصل ۱۵ بررسی خواهیم کرد.
 
-Let’s take a closer look at the function call here:
+بیایید به فراخوانی تابع در اینجا دقیق‌تر نگاه کنیم:
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-07-reference/src/main.rs:here}}
 ```
 
-The `&s1` syntax lets us create a reference that _refers_ to the value of `s1`
-but does not own it. Because the reference does not own it, the value it points
-to will not be dropped when the reference stops being used.
+Syntax `&s1` به ما امکان می‌دهد referenceای بسازیم که _به_ مقدار `s1` اشاره می‌کند اما آن را مالک نیست. از آنجا که reference آن را مالک نیست، مقداری که به آن اشاره می‌کند وقتی reference دیگر استفاده نشود drop نخواهد شد.
 
-Likewise, the signature of the function uses `&` to indicate that the type of
-the parameter `s` is a reference. Let’s add some explanatory annotations:
+همچنین، signature تابع از `&` استفاده می‌کند تا نشان دهد نوع پارامتر `s` یک reference است. بیایید چند annotation توضیحی اضافه کنیم:
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-08-reference-with-annotations/src/main.rs:here}}
 ```
 
-The scope in which the variable `s` is valid is the same as any function
-parameter’s scope, but the value pointed to by the reference is not dropped
-when `s` stops being used, because `s` doesn’t have ownership. When functions
-have references as parameters instead of the actual values, we won’t need to
-return the values in order to give back ownership, because we never had
-ownership.
+scope که در آن متغیر `s` معتبر است همان scope هر پارامتر تابع است، اما مقداری که reference به آن اشاره می‌کند وقتی `s` دیگر استفاده نشود drop نمی‌شود، زیرا `s` مالکیت ندارد. وقتی توابع referenceها را به‌عنوان پارامتر به جای مقادیر واقعی دارند، نیازی نداریم مقادیر را برای بازگرداندن مالکیت برگردانیم، زیرا هرگز مالکیت نداشتیم.
 
-We call the action of creating a reference _borrowing_. As in real life, if a
-person owns something, you can borrow it from them. When you’re done, you have
-to give it back. You don’t own it.
+ما عمل ایجاد reference را _قرض‌گیری_ می‌نامیم. مانند زندگی واقعی، اگر کسی چیزی را مالک باشد، می‌توانید آن را از او قرض بگیرید. وقتی کارتان تمام شد، باید آن را برگردانید. شما مالک نیستید.
 
-So, what happens if we try to modify something we’re borrowing? Try the code in
-Listing 4-6. Spoiler alert: It doesn’t work!
+پس چه اتفاقی می‌افتد اگر تلاش کنیم چیزی را که قرض گرفته‌ایم تغییر دهیم؟ کد در list 4-6 را امتحان کنید. هشدار spoiler: کار نمی‌کند!
 
-<Listing number="4-6" file-name="src/main.rs" caption="Attempting to modify a borrowed value">
+<Listing number="4-6" file-name="src/main.rs" caption="تلاش برای تغییر مقدار قرض‌گرفته‌شده">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch04-understanding-ownership/listing-04-06/src/main.rs}}
@@ -77,19 +48,17 @@ Listing 4-6. Spoiler alert: It doesn’t work!
 
 </Listing>
 
-Here’s the error:
+در اینجا خطا:
 
 ```console
 {{#include ../listings/ch04-understanding-ownership/listing-04-06/output.txt}}
 ```
 
-Just as variables are immutable by default, so are references. We’re not
-allowed to modify something we have a reference to.
+همان‌طور که متغیرها به‌طور پیش‌فرض تغییرناپذیر هستند، referenceها نیز هستند. ما مجاز نیستیم چیزی را که reference به آن داریم تغییر دهیم.
 
-### Mutable References
+### Mutable Referenceها
 
-We can fix the code from Listing 4-6 to allow us to modify a borrowed value
-with just a few small tweaks that use, instead, a _mutable reference_:
+می‌توانیم کد list 4-6 را با چند تغییر کوچک که به جای آن _mutable reference_ استفاده می‌کنند تصحیح کنیم تا اجازه دهیم مقدار قرض‌گرفته‌شده را تغییر دهیم:
 
 <Listing file-name="src/main.rs">
 
@@ -99,14 +68,9 @@ with just a few small tweaks that use, instead, a _mutable reference_:
 
 </Listing>
 
-First, we change `s` to be `mut`. Then, we create a mutable reference with
-`&mut s` where we call the `change` function and update the function signature
-to accept a mutable reference with `some_string: &mut String`. This makes it
-very clear that the `change` function will mutate the value it borrows.
+اول، `s` را `mut` می‌کنیم. سپس mutable reference با `&mut s` می‌سازیم وقتی `change` را فراخوانی می‌کنیم و signature تابع را به‌روزرسانی می‌کنیم تا mutable reference با `some_string: &mut String` بپذیرد. این کاملاً روشن می‌کند که تابع `change` مقداری را که قرض می‌گیرد تغییر خواهد داد.
 
-Mutable references have one big restriction: If you have a mutable reference to
-a value, you can have no other references to that value. This code that
-attempts to create two mutable references to `s` will fail:
+Mutable referenceها یک محدودیت بزرگ دارند: اگر mutable reference به مقداری دارید، نمی‌توانید هیچ reference دیگری به آن مقدار داشته باشید. این کد که تلاش می‌کند دو mutable reference به `s` بسازد شکست می‌خورد:
 
 <Listing file-name="src/main.rs">
 
@@ -116,93 +80,59 @@ attempts to create two mutable references to `s` will fail:
 
 </Listing>
 
-Here’s the error:
+در اینجا خطا:
 
 ```console
 {{#include ../listings/ch04-understanding-ownership/no-listing-10-multiple-mut-not-allowed/output.txt}}
 ```
 
-This error says that this code is invalid because we cannot borrow `s` as
-mutable more than once at a time. The first mutable borrow is in `r1` and must
-last until it’s used in the `println!`, but between the creation of that
-mutable reference and its usage, we tried to create another mutable reference
-in `r2` that borrows the same data as `r1`.
+این خطا می‌گوید این کد نامعتبر است زیرا نمی‌توانیم `s` را بیش از یک بار در هر زمان mutable قرض بگیریم. اولین mutable borrow در `r1` است و باید تا وقتی که در `println!` استفاده شود ادامه یابد، اما بین ایجاد آن mutable reference و استفاده آن، تلاش کردیم mutable reference دیگری در `r2` بسازیم که همان دادهٔ `r1` را قرض می‌گیرد.
 
-The restriction preventing multiple mutable references to the same data at the
-same time allows for mutation but in a very controlled fashion. It’s something
-that new Rustaceans struggle with because most languages let you mutate
-whenever you’d like. The benefit of having this restriction is that Rust can
-prevent data races at compile time. A _data race_ is similar to a race
-condition and happens when these three behaviors occur:
+محدودیت جلوگیری از چندین mutable reference به همان داده در همان زمان اجازهٔ mutation را می‌دهد اما به شیوه‌ای بسیار کنترل‌شده. چیزی است که راستی‌های جدید با آن دست و پنجه نرم می‌کنند زیرا بیشتر زبان‌ها به شما اجازه می‌دهند هر وقت می‌خواهید mutate کنید. مزیت داشتن این محدودیت این است که راست می‌تواند data raceها را در زمان کامپایل جلوگیری کند. _data race_ مشابه race condition است و وقتی این سه رفتار رخ می‌دهند اتفاق می‌افتد:
 
-- Two or more pointers access the same data at the same time.
-- At least one of the pointers is being used to write to the data.
-- There’s no mechanism being used to synchronize access to the data.
+- دو یا چند pointer به همان داده در همان زمان دسترسی دارند.
+- حداقل یکی از pointerها برای نوشتن در داده استفاده می‌شود.
+- مکانیزمی برای همگام‌سازی دسترسی به داده استفاده نمی‌شود.
 
-Data races cause undefined behavior and can be difficult to diagnose and fix
-when you’re trying to track them down at runtime; Rust prevents this problem by
-refusing to compile code with data races!
+Data raceها باعث رفتار تعریف‌نشده می‌شوند و می‌توانند تشخیص و رفع آن‌ها در زمان اجرا دشوار باشد؛ راست این مشکل را با امتناع از کامپایل کد با data raceها حل می‌کند!
 
-As always, we can use curly brackets to create a new scope, allowing for
-multiple mutable references, just not _simultaneous_ ones:
+همان‌طور که همیشه، می‌توانیم از آکولادها برای ایجاد scope جدید استفاده کنیم و اجازهٔ چندین mutable reference، اما نه _همزمان_، بدهیم:
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-11-muts-in-separate-scopes/src/main.rs:here}}
 ```
 
-Rust enforces a similar rule for combining mutable and immutable references.
-This code results in an error:
+راست قاعدهٔ مشابهی برای ترکیب mutable و immutable referenceها اعمال می‌کند. این کد به خطا منجر می‌شود:
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-12-immutable-and-mutable-not-allowed/src/main.rs:here}}
 ```
 
-Here’s the error:
+در اینجا خطا:
 
 ```console
 {{#include ../listings/ch04-understanding-ownership/no-listing-12-immutable-and-mutable-not-allowed/output.txt}}
 ```
 
-Whew! We _also_ cannot have a mutable reference while we have an immutable one
-to the same value.
+وای! ما _همچنین_ نمی‌توانیم mutable reference داشته باشیم وقتی immutable reference به همان مقدار داریم.
 
-Users of an immutable reference don’t expect the value to suddenly change out
-from under them! However, multiple immutable references are allowed because no
-one who is just reading the data has the ability to affect anyone else’s
-reading of the data.
+کاربران immutable reference انتظار ندارند مقدار به‌طور ناگهانی از زیر آن‌ها تغییر کند! با این حال، چندین immutable reference مجاز هستند زیرا هیچ‌کس که فقط داده را می‌خواند توانایی تأثیرگذاری بر خواندن دادهٔ دیگری را ندارد.
 
-Note that a reference’s scope starts from where it is introduced and continues
-through the last time that reference is used. For instance, this code will
-compile because the last usage of the immutable references is in the `println!`,
-before the mutable reference is introduced:
+توجه کنید که scope reference از جایی که معرفی می‌شود شروع می‌شود و تا آخرین بار که آن reference استفاده می‌شود ادامه می‌یابد. برای مثال، این کد کامپایل می‌شود زیرا آخرین استفاده immutable referenceها در `println!` است، پیش از معرفی mutable reference:
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-13-reference-scope-ends/src/main.rs:here}}
 ```
 
-The scopes of the immutable references `r1` and `r2` end after the `println!`
-where they are last used, which is before the mutable reference `r3` is
-created. These scopes don’t overlap, so this code is allowed: The compiler can
-tell that the reference is no longer being used at a point before the end of
-the scope.
+scopeهای immutable referenceهای `r1` و `r2` پس از `println!` که آخرین بار استفاده می‌شوند پایان می‌یابند، که پیش از ایجاد mutable reference `r3` است. این scopeها همپوشانی ندارند، بنابراین این کد مجاز است: کامپایلر می‌تواند بگوید reference دیگر در نقطه‌ای پیش از پایان scope استفاده نمی‌شود.
 
-Even though borrowing errors may be frustrating at times, remember that it’s
-the Rust compiler pointing out a potential bug early (at compile time rather
-than at runtime) and showing you exactly where the problem is. Then, you don’t
-have to track down why your data isn’t what you thought it was.
+حتی با اینکه خطاهای قرض‌گیری گاهی ناامیدکننده هستند، به یاد داشته باشید که کامپایلر راست باگ بالقوه را زود (در زمان کامپایل به جای زمان اجرا) نشان می‌دهد و دقیقاً محل مشکل را نشان می‌دهد. سپس نیازی ندارید ردیابی کنید چرا دادهٔ شما آن چیزی نیست که فکر می‌کردید.
 
-### Dangling References
+### Referenceهای Dangling
 
-In languages with pointers, it’s easy to erroneously create a _dangling
-pointer_—a pointer that references a location in memory that may have been
-given to someone else—by freeing some memory while preserving a pointer to that
-memory. In Rust, by contrast, the compiler guarantees that references will
-never be dangling references: If you have a reference to some data, the
-compiler will ensure that the data will not go out of scope before the
-reference to the data does.
+در زبان‌هایی با pointerها، به‌راحتی می‌توانید _pointer dangling_ به‌طور اشتباه بسازید—pointerی که به مکانی در حافظه اشاره می‌کند که ممکن است به کسی دیگر داده شده باشد—با آزاد کردن حافظه‌ای در حالی که pointer به آن حافظه را نگه می‌دارید. در راست، برعکس، کامپایلر تضمین می‌کند که referenceها هرگز dangling نخواهند بود: اگر reference به داده‌ای دارید، کامپایلر تضمین می‌کند که داده پیش از reference به داده از scope خارج نمی‌شود.
 
-Let’s try to create a dangling reference to see how Rust prevents them with a
-compile-time error:
+بیایید تلاش کنیم dangling reference بسازیم تا ببینیم راست چگونه با خطای زمان کامپایل جلوگیری می‌کند:
 
 <Listing file-name="src/main.rs">
 
@@ -212,23 +142,20 @@ compile-time error:
 
 </Listing>
 
-Here’s the error:
+در اینجا خطا:
 
 ```console
 {{#include ../listings/ch04-understanding-ownership/no-listing-14-dangling-reference/output.txt}}
 ```
 
-This error message refers to a feature we haven’t covered yet: lifetimes. We’ll
-discuss lifetimes in detail in Chapter 10. But, if you disregard the parts
-about lifetimes, the message does contain the key to why this code is a problem:
+این پیام خطا به ویژگی‌ای که هنوز پوشش نداده‌ایم اشاره می‌کند: lifetimeها. ما lifetimeها را با جزئیات در فصل ۱۰ بررسی خواهیم کرد. اما اگر بخش‌های مربوط به lifetimeها را نادیده بگیرید، پیام کلید حل اینکه چرا این کد مشکل است را در بر دارد:
 
 ```text
 this function's return type contains a borrowed value, but there is no value
 for it to be borrowed from
 ```
 
-Let’s take a closer look at exactly what’s happening at each stage of our
-`dangle` code:
+بیایید دقیقاً ببینیم در هر مرحلهٔ کد `dangle` ما چه اتفاقی می‌افتد:
 
 <Listing file-name="src/main.rs">
 
@@ -238,26 +165,24 @@ Let’s take a closer look at exactly what’s happening at each stage of our
 
 </Listing>
 
-Because `s` is created inside `dangle`, when the code of `dangle` is finished,
-`s` will be deallocated. But we tried to return a reference to it. That means
-this reference would be pointing to an invalid `String`. That’s no good! Rust
-won’t let us do this.
+از آنجا که `s` درون `dangle` ایجاد می‌شود، وقتی کد `dangle` تمام می‌شود، `s` deallocate خواهد شد. اما ما تلاش کردیم reference به آن برگردانیم. این به این معنی است که این reference به `String` نامعتبری اشاره می‌کرد. این خوب نیست! راست اجازهٔ این کار را نمی‌دهد.
 
-The solution here is to return the `String` directly:
+راه‌حل در اینجا برگرداندن `String` مستقیماً است:
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-16-no-dangle/src/main.rs:here}}
 ```
 
-This works without any problems. Ownership is moved out, and nothing is
-deallocated.
+این بدون هیچ مشکلی کار می‌کند. مالکیت منتقل می‌شود و چیزی deallocate نمی‌شود.
 
-### The Rules of References
+### قوانین Referenceها
 
-Let’s recap what we’ve discussed about references:
+بیایید آنچه دربارهٔ referenceها بحث کردیم را recap کنیم:
 
-- At any given time, you can have _either_ one mutable reference _or_ any
-  number of immutable references.
-- References must always be valid.
+- در هر زمان مشخص، می‌توانید _یا_ یک mutable reference _یا_ هر تعداد immutable reference داشته باشید.
+- Referenceها همیشه باید معتبر باشند.
 
-Next, we’ll look at a different kind of reference: slices.
+در ادامه، به نوع دیگری از reference نگاه خواهیم کرد: sliceها.
+
+[comparing-the-guess-to-the-secret-number]: ch02-00-guessing-game-tutorial.html#comparing-the-guess-to-the-secret-number
+[quitting-after-a-correct-guess]: ch02-00-guessing-game-tutorial.html#quitting-after-a-correct-guess

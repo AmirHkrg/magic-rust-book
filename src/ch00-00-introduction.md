@@ -1,201 +1,90 @@
-# Introduction
+# مقدمه
 
-> Note: This edition of the book is the same as [The Rust Programming
-> Language][nsprust] available in print and ebook format from [No Starch
-> Press][nsp].
+> نکته: این ویرایش کتاب همان *زبان برنامه‌نویسی راست* است که در فرمت جلد کاغذی و ebook از [No Starch Press][nsp] موجود است.
 
 [nsprust]: https://nostarch.com/rust-programming-language-3rd-edition
 [nsp]: https://nostarch.com/
 
-Welcome to _The Rust Programming Language_, an introductory book about Rust.
-The Rust programming language helps you write faster, more reliable software.
-High-level ergonomics and low-level control are often at odds in programming
-language design; Rust challenges that conflict. Through balancing powerful
-technical capacity and a great developer experience, Rust gives you the option
-to control low-level details (such as memory usage) without all the hassle
-traditionally associated with such control.
+به *زبان برنامه‌نویسی راست* خوش آمدید، کتابی مقدماتی دربارهٔ راست. زبان برنامه‌نویسی راست به شما کمک می‌کند نرم‌افزار سریع‌تر و قابل‌اعتمادتری بنویسید. کاربرپسندی سطح بالا و کنترل سطح پایین اغلب در طراحی زبان‌های برنامه‌نویسی در تضادند؛ راست این تعارض را به چالش می‌کشد. با برقراری تعادل میان ظرفیت فنی قدرتمند و تجربهٔ عالی توسعه‌دهنده، راست به شما امکان می‌دهد جزئیات سطح پایین (مانند استفاده از حافظه) را کنترل کنید بدون دردسرهایی که سنتاً با چنین کنترلی همراه بوده‌اند.
 
-## Who Rust Is For
+## راست برای چه کسانی است
 
-Rust is ideal for many people for a variety of reasons. Let’s look at a few of
-the most important groups.
+راست برای افراد بسیاری و به دلایل مختلفی ایده‌آل است. بیایید به چند گروه مهم‌تر نگاهی بیندازیم.
 
-### Teams of Developers
+### تیم‌های توسعه‌دهندگان
 
-Rust is proving to be a productive tool for collaborating among large teams of
-developers with varying levels of systems programming knowledge. Low-level code
-is prone to various subtle bugs, which in most other languages can only be
-caught through extensive testing and careful code review by experienced
-developers. In Rust, the compiler plays a gatekeeper role by refusing to
-compile code with these elusive bugs, including concurrency bugs. By working
-alongside the compiler, the team can spend its time focusing on the program’s
-logic rather than chasing down bugs.
+راست در حال اثبات خود به‌عنوان ابزاری مولد برای همکاری میان تیم‌های بزرگ توسعه‌دهندگان با سطوح مختلف دانش برنامه‌نویسی سیستمی است. کد سطح پایین مستعد انواع باگ‌های ظریف است که در بیشتر زبان‌های دیگر تنها از طریق تست گسترده و بررسی دقیق کد توسط توسعه‌دهندگان باتجربه شناسایی می‌شوند. در راست، کامپایلر نقش نگهبان را ایفا می‌کند و از کامپایل کد دارای این باگ‌های گریزان، از جمله باگ‌های همزمانی، خودداری می‌کند. با کار کردن در کنار کامپایلر، تیم می‌تواند زمان خود را صرف منطق برنامه کند نه تعقیب باگ‌ها.
 
-Rust also brings contemporary developer tools to the systems programming world:
+راست همچنین ابزارهای مدرن توسعه‌دهنده را به دنیای برنامه‌نویسی سیستمی می‌آورد:
 
-- Cargo, the included dependency manager and build tool, makes adding,
-  compiling, and managing dependencies painless and consistent across the Rust
-  ecosystem.
-- The `rustfmt` formatting tool ensures a consistent coding style across
-  developers.
-- The Rust Language Server powers integrated development environment (IDE)
-  integration for code completion and inline error messages.
+- Cargo، مدیر وابستگی و ابزار ساخت همراه، افزودن، کامپایل و مدیریت وابستگی‌ها را در اکوسیستم راست آسان و یکنواخت می‌کند.
+- ابزار قالب‌بندی `rustfmt` سبک کدنویسی یکنواخت را در میان توسعه‌دهندگان تضمین می‌کند.
+- Rust Language Server یکپارچه‌سازی محیط توسعهٔ یکپارچه (IDE) را برای تکمیل کد و پیام‌های خطای درون‌خطی فراهم می‌کند.
 
-By using these and other tools in the Rust ecosystem, developers can be
-productive while writing systems-level code.
+با استفاده از این ابزارها و دیگر ابزارهای اکوسیستم راست، توسعه‌دهندگان می‌توانند در نوشتن کد سطح سیستمی مولد باشند.
 
-### Students
+### دانشجویان
 
-Rust is for students and those who are interested in learning about systems
-concepts. Using Rust, many people have learned about topics like operating
-systems development. The community is very welcoming and happy to answer
-students’ questions. Through efforts such as this book, the Rust teams want to
-make systems concepts more accessible to more people, especially those new to
-programming.
+راست برای دانشجویان و کسانی که به یادگیری مفاهیم سیستمی علاقه دارند مناسب است. با استفاده از راست، بسیاری از مردم دربارهٔ موضوعاتی مانند توسعهٔ سیستم‌عامل یاد گرفته‌اند. جامعه بسیار پذیرا و خوشحال از پاسخ به سؤالات دانشجویان است. از طریق تلاش‌هایی مانند این کتاب، تیم‌های راست می‌خواهند مفاهیم سیستمی را برای افراد بیشتری، به‌ویژه تازه‌کاران برنامه‌نویسی، دسترس‌پذیرتر کنند.
 
-### Companies
+### شرکت‌ها
 
-Hundreds of companies, large and small, use Rust in production for a variety of
-tasks, including command line tools, web services, DevOps tooling, embedded
-devices, audio and video analysis and transcoding, cryptocurrencies,
-bioinformatics, search engines, Internet of Things applications, machine
-learning, and even major parts of the Firefox web browser.
+صدها شرکت، بزرگ و کوچک، در تولید از راست برای وظایف مختلف استفاده می‌کنند، از جمله ابزارهای خط فرمان، سرویس‌های وب، ابزارهای DevOps، دستگاه‌های تعبیه‌شده، تحلیل و تبدیل صدا و تصویر، ارزهای دیجیتال، بیوانفورماتیک، موتورهای جستجو، کاربردهای اینترنت اشیاء، یادگیری ماشین و حتی بخش‌های اصلی مرورگر فایرفاکس.
 
-### Open Source Developers
+### توسعه‌دهندگان متن‌باز
 
-Rust is for people who want to build the Rust programming language, community,
-developer tools, and libraries. We’d love to have you contribute to the Rust
-language.
+راست برای افرادی است که می‌خواهند زبان برنامه‌نویسی راست، جامعه، ابزارهای توسعه‌دهنده و کتابخانه‌ها را بسازند. ما دوست داریم شما به زبان راست کمک کنید.
 
-### People Who Value Speed and Stability
+### افرادی که سرعت و پایداری را ارزش می‌نهند
 
-Rust is for people who crave speed and stability in a language. By speed, we
-mean both how quickly Rust code can run and the speed at which Rust lets you
-write programs. The Rust compiler’s checks ensure stability through feature
-additions and refactoring. This is in contrast to the brittle legacy code in
-languages without these checks, which developers are often afraid to modify. By
-striving for zero-cost abstractions—higher-level features that compile to
-lower-level code as fast as code written manually—Rust endeavors to make safe
-code be fast code as well.
+راست برای افرادی است که به سرعت و پایداری در یک زبان تشنه‌اند. منظور از سرعت هم این است که کد راست چقدر سریع اجرا می‌شود و هم سرعتی که راست به شما امکان نوشتن برنامه‌ها را می‌دهد. بررسی‌های کامپایلر راست پایداری را از طریق افزودن ویژگی‌ها و بازسازی تضمین می‌کند. این در تضاد با کد میراثی شکننده در زبان‌هایی بدون این بررسی‌هاست که توسعه‌دهندگان اغلب از تغییر آن می‌ترسند. با تلاش برای انتزاعات با هزینهٔ صفر—ویژگی‌های سطح بالاتر که به کد سطح پایین به سرعت کد نوشته‌شدهٔ دستی کامپایل می‌شوند—راست می‌کوشد کد امن را کد سریع نیز بسازد.
 
-The Rust language hopes to support many other users as well; those mentioned
-here are merely some of the biggest stakeholders. Overall, Rust’s greatest
-ambition is to eliminate the trade-offs that programmers have accepted for
-decades by providing safety _and_ productivity, speed _and_ ergonomics. Give
-Rust a try, and see if its choices work for you.
+زبان راست امیدوار است کاربران بسیار دیگری را نیز پشتیبانی کند؛ ذکرشده‌ها در اینجا تنها برخی از بزرگ‌ترین ذی‌نفعان هستند. به‌طور کلی، بزرگ‌ترین بلندپروازی راست حذف مبادلاتی است که برنامه‌نویسان دهه‌ها پذیرفته‌اند، با فراهم کردن امنیت *و* مولد بودن، سرعت *و* کاربرپسندی. راست را امتحان کنید و ببینید آیا انتخاب‌هایش برای شما کار می‌کند.
 
-## Who This Book Is For
+## این کتاب برای چه کسانی است
 
-This book assumes that you’ve written code in another programming language, but
-it doesn’t make any assumptions about which one. We’ve tried to make the
-material broadly accessible to those from a wide variety of programming
-backgrounds. We don’t spend a lot of time talking about what programming _is_
-or how to think about it. If you’re entirely new to programming, you would be
-better served by reading a book that specifically provides an introduction to
-programming.
+این کتاب فرض می‌کند که قبلاً در زبان برنامه‌نویسی دیگری کد نوشته‌اید، اما دربارهٔ اینکه کدام زبان باشد هیچ پیش‌فرضی ندارد. ما تلاش کرده‌ایم مطالب را برای افرادی با پیشینه‌های برنامه‌نویسی گوناگون به‌طور گسترده دسترس‌پذیر کنیم. ما زمان زیادی را به توضیح اینکه برنامه‌نویسی *چیست* یا چگونه به آن فکر کنیم اختصاص نمی‌دهیم. اگر کاملاً به برنامه‌نویسی تازه‌کارید، کتابی که به‌طور خاص مقدمه‌ای بر برنامه‌نویسی ارائه می‌دهد برای شما مفیدتر خواهد بود.
 
-## How to Use This Book
+## چگونه از این کتاب استفاده کنیم
 
-In general, this book assumes that you’re reading it in sequence from front to
-back. Later chapters build on concepts in earlier chapters, and earlier
-chapters might not delve into details on a particular topic but will revisit
-the topic in a later chapter.
+به‌طور کلی، این کتاب فرض می‌کند که آن را به ترتیب از ابتدا تا انتها می‌خوانید. فصل‌های بعدی بر مفاهیم فصل‌های پیشین بنا می‌شوند و فصل‌های پیشین ممکن است دربارهٔ یک موضوع خاص به جزئیات نپردازند اما در فصلی بعدی به آن موضوع بازمی‌گردند.
 
-You’ll find two kinds of chapters in this book: concept chapters and project
-chapters. In concept chapters, you’ll learn about an aspect of Rust. In project
-chapters, we’ll build small programs together, applying what you’ve learned so
-far. Chapter 2, Chapter 12, and Chapter 21 are project chapters; the rest are
-concept chapters.
+دو نوع فصل در این کتاب خواهید یافت: فصل‌های مفهومی و فصل‌های پروژه‌ای. در فصل‌های مفهومی، دربارهٔ جنبه‌ای از راست یاد می‌گیرید. در فصل‌های پروژه‌ای، برنامه‌های کوچکی را با هم می‌سازیم و آنچه را تا کنون یاد گرفته‌اید به کار می‌بریم. فصل ۲، فصل ۱۲ و فصل ۲۱ فصل‌های پروژه‌ای هستند؛ بقیه مفهومی‌اند.
 
-**Chapter 1** explains how to install Rust, how to write a “Hello, world!”
-program, and how to use Cargo, Rust’s package manager and build tool. **Chapter
-2** is a hands-on introduction to writing a program in Rust, having you build
-up a number-guessing game. Here, we cover concepts at a high level, and later
-chapters will provide additional detail. If you want to get your hands dirty
-right away, Chapter 2 is the place for that. If you’re a particularly
-meticulous learner who prefers to learn every detail before moving on to the
-next, you might want to skip Chapter 2 and go straight to **Chapter 3**, which
-covers Rust features that are similar to those of other programming languages;
-then, you can return to Chapter 2 when you’d like to work on a project applying
-the details you’ve learned.
+**فصل ۱** توضیح می‌دهد چگونه راست را نصب کنید، چگونه یک برنامهٔ «Hello, world!» بنویسید و چگونه از Cargo، مدیر بسته و ابزار ساخت راست، استفاده کنید. **فصل ۲** مقدمه‌ای عملی بر نوشتن برنامه‌ای در راست است و از شما می‌خواهد یک بازی حدس عدد بسازید. در اینجا مفاهیم را در سطح بالا پوشش می‌دهیم و فصل‌های بعدی جزئیات بیشتری ارائه می‌کنند. اگر می‌خواهید بلافاصله دست به کار شوید، فصل ۲ جای مناسبی است. اگر یادگیرندهٔ بسیار دقیقی هستید که ترجیح می‌دهد پیش از رفتن به مرحلهٔ بعد هر جزئیاتی را بیاموزد، ممکن است بخواهید فصل ۲ را رد کنید و مستقیماً به **فصل ۳** بروید که ویژگی‌های راست را پوشش می‌دهد که به ویژگی‌های دیگر زبان‌های برنامه‌نویسی شبیه‌اند؛ سپس می‌توانید وقتی می‌خواهید روی پروژه‌ای کار کنید که جزئیات یادگرفته را به کار می‌برد به فصل ۲ بازگردید.
 
-In **Chapter 4**, you’ll learn about Rust’s ownership system. **Chapter 5**
-discusses structs and methods. **Chapter 6** covers enums, `match` expressions,
-and the `if let` and `let...else` control flow constructs. You’ll use structs
-and enums to make custom types.
+در **فصل ۴**، با سیستم مالکیت راست آشنا می‌شوید. **فصل ۵** structها و متدها را بررسی می‌کند. **فصل ۶** enumها، عبارت‌های `match` و فرمتهای کنترل جریان `if let` و `let...else` را پوشش می‌دهد. شما از structها و enumها برای ساخت انواع سفارشی استفاده خواهید کرد.
 
-In **Chapter 7**, you’ll learn about Rust’s module system and about privacy
-rules for organizing your code and its public application programming interface
-(API). **Chapter 8** discusses some common collection data structures that the
-standard library provides: vectors, strings, and hash maps. **Chapter 9**
-explores Rust’s error-handling philosophy and techniques.
+در **فصل ۷**، سیستم ماژول راست و قوانین حریم خصوصی برای سازمان‌دهی کد و رابط برنامه‌نویسی کاربردی (API) عمومی آن را یاد می‌گیرید. **فصل ۸** برخی فرمتهای دادهٔ کالکشن رایج را که کتابخانهٔ استاندارد فراهم می‌کند بررسی می‌کند: بردارها، رشته‌ها و هش‌مپ‌ها. **فصل ۹** فلسفه و تکنیک‌های مدیریت خطا در راست را کاوش می‌کند.
 
-**Chapter 10** digs into generics, traits, and lifetimes, which give you the
-power to define code that applies to multiple types. **Chapter 11** is all
-about testing, which even with Rust’s safety guarantees is necessary to ensure
-that your program’s logic is correct. In **Chapter 12**, we’ll build our own
-implementation of a subset of functionality from the `grep` command line tool
-that searches for text within files. For this, we’ll use many of the concepts
-we discussed in the previous chapters.
+**فصل ۱۰** جنریک‌ها، تریت‌ها و لایف‌تایم‌ها را کاوش می‌کند که به شما قدرت تعریف کدی را می‌دهند که بر چندین نوع اعمال می‌شود. **فصل ۱۱** کاملاً دربارهٔ تست است که حتی با تضمین‌های امنیت راست برای اطمینان از درستی منطق برنامه‌تان ضروری است. در **فصل ۱۲** پیاده‌سازی خودمان از زیرمجموعه‌ای از کارکرد ابزار خط فرمان `grep` را می‌سازیم که متن را درون فایل‌ها جستجو می‌کند. برای این کار از بسیاری از مفاهیم مطرح‌شده در فصل‌های پیشین استفاده می‌کنیم.
 
-**Chapter 13** explores closures and iterators: features of Rust that come from
-functional programming languages. In **Chapter 14**, we’ll examine Cargo in
-more depth and talk about best practices for sharing your libraries with
-others. **Chapter 15** discusses smart pointers that the standard library
-provides and the traits that enable their functionality.
+**فصل ۱۳** کلوژرها و ایتریتورها را کاوش می‌کند: ویژگی‌های راست که از زبان‌های برنامه‌نویسی تابعی می‌آیند. در **فصل ۱۴**، Cargo را عمیق‌تر بررسی می‌کنیم و دربارهٔ بهترین شیوه‌ها برای اشتراک‌گذاری کتابخانه‌هایتان با دیگران صحبت می‌کنیم. **فصل ۱۵** اشاره‌گرهای هوشمندی را که کتابخانهٔ استاندارد فراهم می‌کند و تریت‌هایی که کارکرد آن‌ها را فعال می‌کنند بررسی می‌کند.
 
-In **Chapter 16**, we’ll walk through different models of concurrent
-programming and talk about how Rust helps you program in multiple threads
-fearlessly. In **Chapter 17**, we build on that by exploring Rust’s async and
-await syntax, along with tasks, futures, and streams, and the lightweight
-concurrency model they enable.
+در **فصل ۱۶**، مدل‌های مختلف برنامه‌نویسی همزمان را مرور می‌کنیم و دربارهٔ اینکه چگونه راست به شما کمک می‌کند بی‌باکانه در چندین نخ برنامه‌نویسی کنید صحبت می‌کنیم. در **فصل ۱۷**، با کاوش نحو async و await راست، همراه با taskها، futureها و streamها و مدل همزمانی سبکی که فعال می‌کنند، بر آن بنا می‌کنیم.
 
-**Chapter 18** looks at how Rust idioms compare to object-oriented programming
-principles you might be familiar with. **Chapter 19** is a reference on
-patterns and pattern matching, which are powerful ways of expressing ideas
-throughout Rust programs. **Chapter 20** contains a smorgasbord of advanced
-topics of interest, including unsafe Rust, macros, and more about lifetimes,
-traits, types, functions, and closures.
+**فصل ۱۸** بررسی می‌کند که اصطلاحات راست چگونه با اصول برنامه‌نویسی شیءگرا که ممکن است با آن آشنا باشید مقایسه می‌شوند. **فصل ۱۹** مرجعی دربارهٔ پترن‌ها و تطبیق پترن است که راه‌های قدرتمندی برای بیان ایده‌ها در سراسر برنامه‌های راست هستند. **فصل ۲۰** مجموعه‌ای از موضوعات پیشرفتهٔ جالب را در بر می‌گیرد، از جمله راست ناامن، ماکروها و بیشتر دربارهٔ لایف‌تایم‌ها، تریت‌ها، انواع، توابع و کلوژرها.
 
-In **Chapter 21**, we’ll complete a project in which we’ll implement a
-low-level multithreaded web server!
+در **فصل ۲۱** پروژه‌ای را کامل می‌کنیم که در آن یک وب‌سرور چندنخی سطح پایین پیاده‌سازی می‌کنیم!
 
-Finally, some appendixes contain useful information about the language in a
-more reference-like format. **Appendix A** covers Rust’s keywords, **Appendix
-B** covers Rust’s operators and symbols, **Appendix C** covers derivable traits
-provided by the standard library, **Appendix D** covers some useful development
-tools, and **Appendix E** explains Rust editions. In **Appendix F**, you can
-find translations of the book, and in **Appendix G** we’ll cover how Rust is
-made and what nightly Rust is.
+در نهایت، برخی پیوست‌ها اطلاعات مفیدی دربارهٔ زبان در فرمتی مرجع‌گونه ارائه می‌کنند. **پیوست A** کلیدواژه‌های راست، **پیوست B** عملگرها و نمادهای راست، **پیوست C** تریت‌های derivable که کتابخانهٔ استاندارد فراهم می‌کند، **پیوست D** برخی ابزارهای توسعهٔ مفید و **پیوست E** ویرایش‌های راست را پوشش می‌دهد. در **پیوست F** می‌توانید ترجمه‌های کتاب را بیابید و در **پیوست G** دربارهٔ اینکه راست چگونه ساخته می‌شود و راست nightly چیست صحبت می‌کنیم.
 
-There is no wrong way to read this book: If you want to skip ahead, go for it!
-You might have to jump back to earlier chapters if you experience any
-confusion. But do whatever works for you.
+هیچ راه اشتباهی برای خواندن این کتاب وجود ندارد: اگر می‌خواهید پیش بروید، پیش بروید! ممکن است مجبور شوید به فصل‌های پیشین بازگردید اگر سردرگمی تجربه کردید. اما هر کاری که برای شما کار می‌کند انجام دهید.
 
-<span id="ferris"></span>
+<span id="ferris">
 
-An important part of the process of learning Rust is learning how to read the
-error messages the compiler displays: These will guide you toward working code.
-As such, we’ll provide many examples that don’t compile along with the error
-message the compiler will show you in each situation. Know that if you enter
-and run a random example, it may not compile! Make sure you read the
-surrounding text to see whether the example you’re trying to run is meant to
-error. In most situations, we’ll lead you to the correct version of any code
-that doesn’t compile. Ferris will also help you distinguish code that isn’t
-meant to work:
+بخش مهمی از فرایند یادگیری راست، یادگیری خواندن پیام‌های خطایی است که کامپایلر نمایش می‌دهد: این‌ها شما را به سمت کد کارا راهنمایی می‌کنند. از این رو مثال‌های بسیاری ارائه می‌کنیم که کامپایل نمی‌شوند همراه با پیام خطایی که کامپایلر در هر وضعیت نشان می‌دهد. بدانید اگر یک مثال تصادفی را وارد و اجرا کنید، ممکن است کامپایل نشود! مراقب باشید متن پیرامون را بخوانید تا ببینید آیا مثالی که می‌خواهید اجرا کنید قرار است خطا بدهد یا نه. در بیشتر وضعیت‌ها، شما را به نسخهٔ درست هر کدی که کامپایل نمی‌شود راهنمایی می‌کنیم. فریس (Ferris) نیز به شما کمک می‌کند کدی را که قرار نیست کار کند تشخیص دهید:
 
-| Ferris                                                                                                           | Meaning                                          |
+| فریس                                                                                                           | معنا                                             |
 | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| <img src="img/ferris/does_not_compile.svg" class="ferris-explain" alt="Ferris with a question mark"/>            | This code does not compile!                      |
-| <img src="img/ferris/panics.svg" class="ferris-explain" alt="Ferris throwing up their hands"/>                   | This code panics!                                |
-| <img src="img/ferris/not_desired_behavior.svg" class="ferris-explain" alt="Ferris with one claw up, shrugging"/> | This code does not produce the desired behavior. |
+| <img src="img/ferris/does_not_compile.svg" class="ferris-explain" alt="Ferris with a question mark"/>            | این کد کامپایل نمی‌شود!                          |
+| <img src="img/ferris/panics.svg" class="ferris-explain" alt="Ferris throwing up their hands"/>                   | این کد پنیک می‌کند!                              |
+| <img src="img/ferris/not_desired_behavior.svg" class="ferris-explain" alt="Ferris with one claw up, shrugging"/> | این کد رفتار مطلوب را تولید نمی‌کند.            |
 
-In most situations, we’ll lead you to the correct version of any code that
-doesn’t compile.
+در بیشتر وضعیت‌ها، شما را به نسخهٔ درست هر کدی که کامپایل نمی‌شود راهنمایی می‌کنیم.
 
-## Source Code
+## کد منبع
 
-The source files from which this book is generated can be found on
-[GitHub][book].
+فایل‌های منبعی که این کتاب از آن‌ها تولید می‌شود را می‌توانید در [GitHub][book] بیابید.
 
 [book]: https://github.com/rust-lang/book/tree/main/src

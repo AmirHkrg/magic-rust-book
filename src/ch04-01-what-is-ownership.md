@@ -1,120 +1,48 @@
-## What Is Ownership?
+## مالکیت چیست؟
 
-_Ownership_ is a set of rules that govern how a Rust program manages memory.
-All programs have to manage the way they use a computer’s memory while running.
-Some languages have garbage collection that regularly looks for no-longer-used
-memory as the program runs; in other languages, the programmer must explicitly
-allocate and free the memory. Rust uses a third approach: Memory is managed
-through a system of ownership with a set of rules that the compiler checks. If
-any of the rules are violated, the program won’t compile. None of the features
-of ownership will slow down your program while it’s running.
+_مالکیت_ مجموعه‌ای از قوانین است که چگونگی مدیریت حافظه توسط برنامهٔ راست را حاکم می‌کند. تمام برنامه‌ها باید روش استفادهٔ خود از حافظهٔ کامپیوتر را در حین اجرا مدیریت کنند. برخی زبان‌ها garbage collection دارند که به‌طور منظم در حین اجرای برنامه به دنبال حافظهٔ دیگر استفاده‌نشده می‌گردد؛ در زبان‌های دیگر، برنامه‌نویس باید به‌طور صریح حافظه را تخصیص داده و آزاد کند. راست رویکرد سومی استفاده می‌کند: حافظه از طریق سیستم مالکیت با مجموعه‌ای از قوانین که کامپایلر بررسی می‌کند مدیریت می‌شود. اگر هر یک از قوانین نقض شود، برنامه کامپایل نمی‌شود. هیچ‌یک از ویژگی‌های مالکیت برنامهٔ شما را در حین اجرا کند نمی‌کند.
 
-Because ownership is a new concept for many programmers, it does take some time
-to get used to. The good news is that the more experienced you become with Rust
-and the rules of the ownership system, the easier you’ll find it to naturally
-develop code that is safe and efficient. Keep at it!
+از آنجا که مالکیت برای بسیاری از برنامه‌نویسان مفهومی جدید است، عادت کردن به آن زمان می‌برد. خبر خوب این است که هر چه در راست و قوانین سیستم مالکیت باتجربه‌تر شوید، طبیعی‌تر خواهد بود که کدی امن و کارا توسعه دهید. ادامه دهید!
 
-When you understand ownership, you’ll have a solid foundation for understanding
-the features that make Rust unique. In this chapter, you’ll learn ownership by
-working through some examples that focus on a very common data structure:
-strings.
+وقتی مالکیت را بفهمید، پایهٔ محکمی برای درک ویژگی‌هایی که راست را منحصربه‌فرد می‌کند خواهید داشت. در این فصل، مالکیت را با کار روی چند مثال که روی یک فرمت دادهٔ بسیار رایج تمرکز دارند یاد خواهید گرفت: رشته‌ها.
 
-> ### The Stack and the Heap
+> ### Stack و Heap
 >
-> Many programming languages don’t require you to think about the stack and the
-> heap very often. But in a systems programming language like Rust, whether a
-> value is on the stack or the heap affects how the language behaves and why
-> you have to make certain decisions. Parts of ownership will be described in
-> relation to the stack and the heap later in this chapter, so here is a brief
-> explanation in preparation.
+> بسیاری از زبان‌های برنامه‌نویسی نیاز ندارند که شما اغلب دربارهٔ stack و heap فکر کنید. اما در زبان برنامه‌نویسی سیستمی مانند راست، اینکه مقداری روی stack است یا heap بر رفتار زبان تأثیر می‌گذارد و اینکه چرا باید تصمیم‌های خاصی بگیرید. بخش‌هایی از مالکیت در ارتباط با stack و heap در ادامهٔ این فصل توضیح داده خواهند شد، بنابراین در اینجا توضیح مختصری به‌عنوان آمادگی:
 >
-> Both the stack and the heap are parts of memory available to your code to use
-> at runtime, but they are structured in different ways. The stack stores
-> values in the order it gets them and removes the values in the opposite
-> order. This is referred to as _last in, first out (LIFO)_. Think of a stack of
-> plates: When you add more plates, you put them on top of the pile, and when
-> you need a plate, you take one off the top. Adding or removing plates from
-> the middle or bottom wouldn’t work as well! Adding data is called _pushing
-> onto the stack_, and removing data is called _popping off the stack_. All
-> data stored on the stack must have a known, fixed size. Data with an unknown
-> size at compile time or a size that might change must be stored on the heap
-> instead.
+> هم stack و هم heap بخش‌هایی از حافظه هستند که در زمان اجرا برای استفاده کد شما در دسترس‌اند، اما به شیوه‌های متفاوتی فرمت یافته‌اند. stack مقادیر را به ترتیبی که آن‌ها را دریافت می‌کند ذخیره می‌کند و مقادیر را به ترتیب معکوس حذف می‌کند. این _last in, first out (LIFO)_ نامیده می‌شود. یک دستهٔ بشقاب را تصور کنید: وقتی بشقاب بیشتری اضافه می‌کنید، آن‌ها را روی بالای دسته می‌گذارید و وقتی به بشقاب نیاز دارید، یکی را از بالا برمی‌دارید. اضافه یا برداشتن بشقاب از میانه یا پایین خوب کار نمی‌کند! اضافه کردن داده _pushing onto the stack_ و حذف داده _popping off the stack_ نامیده می‌شود. تمام دادهٔ ذخیره‌شده روی stack باید اندازهٔ شناخته‌شده و ثابت داشته باشد. دادهٔ با اندازهٔ ناشناخته در زمان کامپایل یا اندازه‌ای که ممکن است تغییر کند باید به جای آن روی heap ذخیره شود.
 >
-> The heap is less organized: When you put data on the heap, you request a
-> certain amount of space. The memory allocator finds an empty spot in the heap
-> that is big enough, marks it as being in use, and returns a _pointer_, which
-> is the address of that location. This process is called _allocating on the
-> heap_ and is sometimes abbreviated as just _allocating_ (pushing values onto
-> the stack is not considered allocating). Because the pointer to the heap is a
-> known, fixed size, you can store the pointer on the stack, but when you want
-> the actual data, you must follow the pointer. Think of being seated at a
-> restaurant. When you enter, you state the number of people in your group, and
-> the host finds an empty table that fits everyone and leads you there. If
-> someone in your group comes late, they can ask where you’ve been seated to
-> find you.
+> heap کمتر سازمان‌یافته است: وقتی داده را روی heap می‌گذارید، مقدار مشخصی فضا درخواست می‌کنید. تخصیص‌دهندهٔ حافظه جای خالی در heap که به اندازهٔ کافی بزرگ باشد پیدا می‌کند، آن را به‌عنوان در حال استفاده علامت می‌زند و _pointer_ را برمی‌گرداند که آدرس آن مکان است. این فرایند _allocating on the heap_ نامیده می‌شود و گاهی فقط _allocating_ مختصر می‌شود (push کردن مقادیر روی stack allocating محسوب نمی‌شود). از آنجا که pointer به heap اندازهٔ شناخته‌شده و ثابت دارد، می‌توانید pointer را روی stack ذخیره کنید، اما وقتی به دادهٔ واقعی نیاز دارید باید pointer را دنبال کنید. تصور کنید در رستوران نشسته‌اید. وقتی وارد می‌شوید، تعداد افراد گروه را بیان می‌کنید و میزبان میز خالی مناسبی پیدا می‌کند و شما را به آنجا راهنمایی می‌کند. اگر کسی از گروه شما دیر برسد، می‌تواند بپرسد کجا نشسته‌اید تا شما را پیدا کند.
 >
-> Pushing to the stack is faster than allocating on the heap because the
-> allocator never has to search for a place to store new data; that location is
-> always at the top of the stack. Comparatively, allocating space on the heap
-> requires more work because the allocator must first find a big enough space
-> to hold the data and then perform bookkeeping to prepare for the next
-> allocation.
+> Push کردن روی stack سریع‌تر از allocating روی heap است زیرا تخصیص‌دهنده هرگز نیاز ندارد جایی برای ذخیرهٔ دادهٔ جدید جستجو کند؛ آن مکان همیشه در بالای stack است. مقایسهٔ، تخصیص فضا روی heap کار بیشتری نیاز دارد زیرا تخصیص‌دهنده ابتدا باید فضایی به اندازهٔ کافی بزرگ برای نگهداری داده پیدا کند و سپس bookkeeping برای آماده‌سازی تخصیص بعدی انجام دهد.
 >
-> Accessing data in the heap is generally slower than accessing data on the
-> stack because you have to follow a pointer to get there. Contemporary
-> processors are faster if they jump around less in memory. Continuing the
-> analogy, consider a server at a restaurant taking orders from many tables.
-> It’s most efficient to get all the orders at one table before moving on to
-> the next table. Taking an order from table A, then an order from table B,
-> then one from A again, and then one from B again would be a much slower
-> process. By the same token, a processor can usually do its job better if it
-> works on data that’s close to other data (as it is on the stack) rather than
-> farther away (as it can be on the heap).
+> دسترسی به داده در heap عموماً کندتر از دسترسی به داده روی stack است زیرا باید pointer را دنبال کنید تا به آنجا برسید. پردازنده‌های معاصر اگر کمتر در حافظه پرش کنند سریع‌تر هستند. ادامهٔ تمثیل، سرویس‌دهنده‌ای در رستوران را در نظر بگیرید که از چندین میز سفارش می‌گیرد. کاراترین روش گرفتن تمام سفارش‌ها در یک میز پیش از رفتن به میز بعدی است. گرفتن سفارش از میز A، سپس از میز B، سپس دوباره از A و سپس از B فرایندی بسیار کندتر خواهد بود. به همین ترتیب، پردازنده معمولاً می‌تواند کار خود را بهتر انجام دهد اگر روی دادهٔ نزدیک به دادهٔ دیگر (مانند آنچه روی stack است) کار کند تا دادهٔ دورتر (مانند آنچه می‌تواند روی heap باشد).
 >
-> When your code calls a function, the values passed into the function
-> (including, potentially, pointers to data on the heap) and the function’s
-> local variables get pushed onto the stack. When the function is over, those
-> values get popped off the stack.
+> وقتی کد شما تابعی را فراخوانی می‌کند، مقادیر پاس‌داده‌شده به تابع (از جمله، به‌طور بالقوه، pointerهای به داده روی heap) و متغیرهای محلی تابع روی stack push می‌شوند. وقتی تابع تمام می‌شود، آن مقادیر از stack pop می‌شوند.
 >
-> Keeping track of what parts of code are using what data on the heap,
-> minimizing the amount of duplicate data on the heap, and cleaning up unused
-> data on the heap so that you don’t run out of space are all problems that
-> ownership addresses. Once you understand ownership, you won’t need to think
-> about the stack and the heap very often. But knowing that the main purpose of
-> ownership is to manage heap data can help explain why it works the way it
-> does.
+> پیگیری اینکه کدام بخش‌های کد از کدام داده روی heap استفاده می‌کنند، کمینه کردن دادهٔ تکراری روی heap و پاکسازی دادهٔ استفاده‌نشده روی heap تا تمام فضا را تمام نکنید همگی مشکلاتی هستند که مالکیت آن‌ها را حل می‌کند. وقتی مالکیت را بفهمید، نیازی نخواهید داشت اغلب دربارهٔ stack و heap فکر کنید. اما دانستن اینکه هدف اصلی مالکیت مدیریت دادهٔ heap است می‌تواند به توضیح اینکه چرا به شیوه‌ای که کار می‌کند کار می‌کند کمک کند.
 
-### Ownership Rules
+### قوانین مالکیت
 
-First, let’s take a look at the ownership rules. Keep these rules in mind as we
-work through the examples that illustrate them:
+اول، بیایید به قوانین مالکیت نگاه کنیم. این قوانین را در ذهن داشته باشید هنگام کار روی مثال‌هایی که آن‌ها را نمایش می‌دهند:
 
-- Each value in Rust has an _owner_.
-- There can only be one owner at a time.
-- When the owner goes out of scope, the value will be dropped.
+- هر مقدار در راست یک _مالک_ دارد.
+- در هر زمان تنها یک مالک می‌تواند وجود داشته باشد.
+- وقتی مالک از scope خارج می‌شود، مقدار drop خواهد شد.
 
-### Variable Scope
+### Scope متغیر
 
-Now that we’re past basic Rust syntax, we won’t include all the `fn main() {`
-code in the examples, so if you’re following along, make sure to put the
-following examples inside a `main` function manually. As a result, our examples
-will be a bit more concise, letting us focus on the actual details rather than
-boilerplate code.
+اکنون که از syntax پایهٔ راست گذشته‌ایم، دیگر تمام کد `fn main() {` را در مثال‌ها شامل نمی‌کنیم، بنابراین اگر همراهی می‌کنید، مراقب باشید مثال‌های زیر را به‌صورت دستی داخل یک تابع `main` قرار دهید. در نتیجه، مثال‌های ما کمی مختصرتر خواهند بود و به ما امکان می‌دهند روی جزئیات واقعی به جای کد boilerplate تمرکز کنیم.
 
-As a first example of ownership, we’ll look at the scope of some variables. A
-_scope_ is the range within a program for which an item is valid. Take the
-following variable:
+به‌عنوان اولین مثال از مالکیت، به scope برخی متغیرها نگاه خواهیم کرد. یک _scope_ محدوده‌ای درون برنامه است که در آن یک آیتم معتبر است. متغیر زیر را در نظر بگیرید:
 
 ```rust
 let s = "hello";
 ```
 
-The variable `s` refers to a string literal, where the value of the string is
-hardcoded into the text of our program. The variable is valid from the point at
-which it’s declared until the end of the current scope. Listing 4-1 shows a
-program with comments annotating where the variable `s` would be valid.
+متغیر `s` به یک string literal اشاره می‌کند که مقدار رشته در متن برنامهٔ ما hardcoded است. متغیر از نقطه‌ای که اعلان می‌شود تا پایان scope فعلی معتبر است. list 4-1 برنامه‌ای با کامنت‌هایی که annotate می‌کنند `s` کجا معتبر خواهد بود را نشان می‌دهد.
 
-<Listing number="4-1" caption="A variable and the scope in which it is valid">
+<Listing number="4-1" caption="متغیر و scope که در آن معتبر است">
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/listing-04-01/src/main.rs:here}}
@@ -122,127 +50,69 @@ program with comments annotating where the variable `s` would be valid.
 
 </Listing>
 
-In other words, there are two important points in time here:
+به عبارت دیگر، دو نقطهٔ مهم در زمان در اینجا وجود دارد:
 
-- When `s` comes _into_ scope, it is valid.
-- It remains valid until it goes _out of_ scope.
+- وقتی `s` _وارد_ scope می‌شود، معتبر است.
+- تا وقتی که از scope _خارج_ می‌شود معتبر می‌ماند.
 
-At this point, the relationship between scopes and when variables are valid is
-similar to that in other programming languages. Now we’ll build on top of this
-understanding by introducing the `String` type.
+در این نقطه، ارتباط بین scopeها و اینکه متغیرها چه وقت معتبرند شبیه زبان‌های برنامه‌نویسی دیگر است. اکنون با معرفی نوع `String` روی این درک بنا خواهیم کرد.
 
-### The `String` Type
+### نوع `String`
 
-To illustrate the rules of ownership, we need a data type that is more complex
-than those we covered in the [“Data Types”][data-types]<!-- ignore --> section
-of Chapter 3. The types covered previously are of a known size, can be stored
-on the stack and popped off the stack when their scope is over, and can be
-quickly and trivially copied to make a new, independent instance if another
-part of code needs to use the same value in a different scope. But we want to
-look at data that is stored on the heap and explore how Rust knows when to
-clean up that data, and the `String` type is a great example.
+برای نمایش قوانین مالکیت، به نوع داده‌ای نیاز داریم که پیچیده‌تر از آن‌هایی باشد که در بخش [«انواع داده»][data-types]<!-- ignore --> در فصل ۳ پوشش دادیم. انواع پوشش‌داده‌شدهٔ پیشین اندازهٔ شناخته‌شده دارند، می‌توانند روی stack ذخیره شده و وقتی scope آن‌ها پایان می‌یابد از stack pop شوند و می‌توانند به‌سرعت و trivially کپی شوند تا نمونهٔ جدید و مستقلی بسازند اگر بخش دیگری از کد نیاز به استفاده همان مقدار در scope متفاوتی داشته باشد. اما می‌خواهیم به داده‌ای که روی heap ذخیره شده نگاه کنیم و بررسی کنیم راست چگونه می‌داند چه وقت آن داده را پاکسازی کند، و نوع `String` مثال عالی است.
 
-We’ll concentrate on the parts of `String` that relate to ownership. These
-aspects also apply to other complex data types, whether they are provided by
-the standard library or created by you. We’ll discuss non-ownership aspects of
-`String` in [Chapter 8][ch8]<!-- ignore -->.
+ما روی بخش‌هایی از `String` که به مالکیت مرتبط‌اند تمرکز می‌کنیم. این جنبه‌ها همچنین به انواع دادهٔ پیچیدهٔ دیگر، چه فراهم‌شده توسط کتابخانهٔ استاندارد چه ایجادشده توسط شما، اعمال می‌شوند. جنبه‌های non-ownership `String` را در [فصل ۸][ch8]<!-- ignore --> بررسی خواهیم کرد.
 
-We’ve already seen string literals, where a string value is hardcoded into our
-program. String literals are convenient, but they aren’t suitable for every
-situation in which we may want to use text. One reason is that they’re
-immutable. Another is that not every string value can be known when we write
-our code: For example, what if we want to take user input and store it? It is
-for these situations that Rust has the `String` type. This type manages
-data allocated on the heap and as such is able to store an amount of text that
-is unknown to us at compile time. You can create a `String` from a string
-literal using the `from` function, like so:
+ما از پیش string literalها را دیده‌ایم که مقدار رشته در برنامهٔ ما hardcoded است. string literalها راحت هستند، اما برای هر وضعیتی که ممکن است بخواهیم متن استفاده کنیم مناسب نیستند. یک دلیل این است که آن‌ها تغییرناپذیرند. دلیل دیگر این است که هر مقدار رشته نمی‌تواند وقتی کد خود را می‌نویسیم شناخته شود: برای مثال، اگر بخواهیم ورودی کاربر را بگیریم و آن را ذخیره کنیم چه؟ برای این وضعیت‌هاست که راست نوع `String` را دارد. این نوع دادهٔ تخصیص‌داده‌شده روی heap را مدیریت می‌کند و به این ترتیب قادر است مقداری متن را که در زمان کامپایل برای ما ناشناخته است ذخیره کند. می‌توانید `String` را از string literal با استفاده تابع `from` ایجاد کنید، مانند:
 
 ```rust
 let s = String::from("hello");
 ```
 
-The double colon `::` operator allows us to namespace this particular `from`
-function under the `String` type rather than using some sort of name like
-`string_from`. We’ll discuss this syntax more in the [“Methods”][methods]<!--
-ignore --> section of Chapter 5, and when we talk about namespacing with
-modules in [“Paths for Referring to an Item in the Module
-Tree”][paths-module-tree]<!-- ignore --> in Chapter 7.
+عملگر double colon `::` به ما امکان می‌دهد این تابع خاص `from` را زیر نوع `String` namespace کنیم به جای استفاده نامی مانند `string_from`. ما این syntax را بیشتر در بخش [«متدها»][methods]<!-- ignore --> در فصل ۵ و وقتی دربارهٔ namespacing با ماژول‌ها در [«مسیرها برای ارجاع به آیتمی در درخت ماژول»][paths-module-tree]<!-- ignore --> در فصل ۷ صحبت می‌کنیم بررسی خواهیم کرد.
 
-This kind of string _can_ be mutated:
+این نوع رشته _می‌تواند_ تغییرپذیر باشد:
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-01-can-mutate-string/src/main.rs:here}}
 ```
 
-So, what’s the difference here? Why can `String` be mutated but literals
-cannot? The difference is in how these two types deal with memory.
+پس تفاوت در اینجا چیست؟ چرا `String` می‌تواند تغییرپذیر باشد اما literalها نمی‌توانند؟ تفاوت در چگونگی مدیریت حافظه توسط این دو نوع است.
 
-### Memory and Allocation
+### حافظه و تخصیص
 
-In the case of a string literal, we know the contents at compile time, so the
-text is hardcoded directly into the final executable. This is why string
-literals are fast and efficient. But these properties only come from the string
-literal’s immutability. Unfortunately, we can’t put a blob of memory into the
-binary for each piece of text whose size is unknown at compile time and whose
-size might change while running the program.
+در مورد string literal، محتوا را در زمان کامپایل می‌دانیم، بنابراین متن به‌طور مستقیم در executable نهایی hardcoded است. این است که چرا string literalها سریع و کارا هستند. اما این ویژگی‌ها تنها از تغییرناپذیری string literal ناشی می‌شوند. متأسفانه، نمی‌توانیم blob حافظه را در باینری برای هر تکهٔ متن که اندازهٔ آن در زمان کامپایل ناشناخته است و اندازهٔ آن ممکن است در حین اجرای برنامه تغییر کند قرار دهیم.
 
-With the `String` type, in order to support a mutable, growable piece of text,
-we need to allocate an amount of memory on the heap, unknown at compile time,
-to hold the contents. This means:
+با نوع `String`، برای پشتیبانی از تکهٔ متن تغییرپذیر و رشدپذیر، باید مقداری حافظه روی heap تخصیص دهیم، در زمان کامپایل ناشناخته، برای نگهداری محتوا. این به این معنی است:
 
-- The memory must be requested from the memory allocator at runtime.
-- We need a way of returning this memory to the allocator when we’re done with
-  our `String`.
+- حافظه باید در زمان اجرا از تخصیص‌دهندهٔ حافظه درخواست شود.
+- به راهی برای برگرداندن این حافظه به تخصیص‌دهنده وقتی با `String` خود تمام کردیم نیاز داریم.
 
-That first part is done by us: When we call `String::from`, its implementation
-requests the memory it needs. This is pretty much universal in programming
-languages.
+بخش اول توسط ما انجام می‌شود: وقتی `String::from` را فراخوانی می‌کنیم، پیاده‌سازی آن حافظه‌ای که نیاز دارد را درخواست می‌کند. این تقریباً در تمام زبان‌های برنامه‌نویسی جهانی است.
 
-However, the second part is different. In languages with a _garbage collector
-(GC)_, the GC keeps track of and cleans up memory that isn’t being used
-anymore, and we don’t need to think about it. In most languages without a GC,
-it’s our responsibility to identify when memory is no longer being used and to
-call code to explicitly free it, just as we did to request it. Doing this
-correctly has historically been a difficult programming problem. If we forget,
-we’ll waste memory. If we do it too early, we’ll have an invalid variable. If
-we do it twice, that’s a bug too. We need to pair exactly one `allocate` with
-exactly one `free`.
+با این حال، بخش دوم متفاوت است. در زبان‌هایی با _garbage collector (GC)_، GC حافظه‌ای را که دیگر استفاده نمی‌شود پیگیری و پاکسازی می‌کند و نیازی نیست دربارهٔ آن فکر کنیم. در بیشتر زبان‌های بدون GC، مسئولیت ما شناسایی اینکه حافظه چه وقت دیگر استفاده نمی‌شود و فراخوانی کد برای آزاد کردن صریح آن، همان‌طور که برای درخواست آن انجام دادیم، است. انجام صحیح این کار به‌طور تاریخی مشکل برنامه‌نویسی دشواری بوده است. اگر فراموش کنیم، حافظه را هدر می‌دهیم. اگر خیلی زود انجام دهیم، متغیر نامعتبری خواهیم داشت. اگر دو بار انجام دهیم، آن هم باگ است. باید دقیقاً یک `allocate` را با دقیقاً یک `free` جفت کنیم.
 
-Rust takes a different path: The memory is automatically returned once the
-variable that owns it goes out of scope. Here’s a version of our scope example
-from Listing 4-1 using a `String` instead of a string literal:
+راست مسیر متفاوتی می‌گیرد: حافظه به‌طور خودکار وقتی متغیری که آن را مالک است از scope خارج می‌شود برگردانده می‌شود. در اینجا نسخهٔ مثال scope ما از list 4-1 با استفاده `String` به جای string literal:
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-02-string-scope/src/main.rs:here}}
 ```
 
-There is a natural point at which we can return the memory our `String` needs
-to the allocator: when `s` goes out of scope. When a variable goes out of
-scope, Rust calls a special function for us. This function is called
-`drop`, and it’s where the author of `String` can put
-the code to return the memory. Rust calls `drop` automatically at the closing
-curly bracket.
+نقطهٔ طبیعی‌ای وجود دارد که می‌توانیم حافظهٔ مورد نیاز `String` خود را به تخصیص‌دهنده برگردانیم: وقتی `s` از scope خارج می‌شود. وقتی متغیری از scope خارج می‌شود، راست تابع خاصی را برای ما فراخوانی می‌کند. این تابع `drop` نامیده می‌شود و جایی است که نویسندهٔ `String` می‌تواند کد برای برگرداندن حافظه را قرار دهد. راست `drop` را به‌طور خودکار در آکولاد بسته فراخوانی می‌کند.
 
-> Note: In C++, this pattern of deallocating resources at the end of an item’s
-> lifetime is sometimes called _Resource Acquisition Is Initialization (RAII)_.
-> The `drop` function in Rust will be familiar to you if you’ve used RAII
-> patterns.
+> نکته: در C++، این الگوی deallocate کردن منابع در پایان lifetime آیتم گاهی _Resource Acquisition Is Initialization (RAII)_ نامیده می‌شود. تابع `drop` در راست برای شما آشنا خواهد بود اگر الگوهای RAII را استفاده کرده باشید.
 
-This pattern has a profound impact on the way Rust code is written. It may seem
-simple right now, but the behavior of code can be unexpected in more
-complicated situations when we want to have multiple variables use the data
-we’ve allocated on the heap. Let’s explore some of those situations now.
+این الگو تأثیری عمیق بر نحوهٔ نوشتن کد راست دارد. ممکن است اکنون ساده به نظر برسد، اما رفتار کد می‌تواند در وضعیت‌های پیچیده‌تر وقتی می‌خواهیم چند متغیر از داده‌ای که روی heap تخصیص داده‌ایم استفاده کنند غیرمنتظره باشد. بیایید برخی از آن وضعیت‌ها را اکنون کاوش کنیم.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="ways-variables-and-data-interact-move"></a>
 
-#### Variables and Data Interacting with Move
+#### متغیرها و داده که با Move تعامل می‌کنند
 
-Multiple variables can interact with the same data in different ways in Rust.
-Listing 4-2 shows an example using an integer.
+چند متغیر می‌توانند با همان داده به شیوه‌های متفاوتی در راست تعامل کنند. list 4-2 مثالی با integer نشان می‌دهد.
 
-<Listing number="4-2" caption="Assigning the integer value of variable `x` to `y`">
+<Listing number="4-2" caption="انتساب مقدار integer متغیر `x` به `y`">
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/listing-04-02/src/main.rs:here}}
@@ -250,219 +120,123 @@ Listing 4-2 shows an example using an integer.
 
 </Listing>
 
-We can probably guess what this is doing: “Bind the value `5` to `x`; then, make
-a copy of the value in `x` and bind it to `y`.” We now have two variables, `x`
-and `y`, and both equal `5`. This is indeed what is happening, because integers
-are simple values with a known, fixed size, and these two `5` values are pushed
-onto the stack.
+احتمالاً می‌توانیم حدس بزنیم این چه کاری انجام می‌دهد: «مقدار `5` را به `x` متصل کن؛ سپس، کپی مقدار در `x` را بساز و آن را به `y` متصل کن.» اکنون دو متغیر، `x` و `y` داریم و هر دو برابر `5` هستند. این indeed آن چیزی است که رخ می‌دهد، زیرا integerها مقادیر ساده با اندازهٔ شناخته‌شده و ثابت هستند و این دو مقدار `5` روی stack push می‌شوند.
 
-Now let’s look at the `String` version:
+اکنون بیایید به نسخهٔ `String` نگاه کنیم:
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-03-string-move/src/main.rs:here}}
 ```
 
-This looks very similar, so we might assume that the way it works would be the
-same: That is, the second line would make a copy of the value in `s1` and bind
-it to `s2`. But this isn’t quite what happens.
+این بسیار شبیه به نظر می‌رسد، بنابراین ممکن است فرض کنیم نحوهٔ کار آن هم همان‌گونه خواهد بود: یعنی خط دوم کپی مقدار در `s1` را می‌سازد و آن را به `s2` متصل می‌کند. اما این دقیقاً آن چیزی نیست که رخ می‌دهد.
 
-Take a look at Figure 4-1 to see what is happening to `String` under the
-covers. A `String` is made up of three parts, shown on the left: a pointer to
-the memory that holds the contents of the string, a length, and a capacity.
-This group of data is stored on the stack. On the right is the memory on the
-heap that holds the contents.
+شکل 4-1 را ببینید تا ببینید چه چیزی در پشت صحنه برای `String` رخ می‌دهد. `String` از سه بخش تشکیل شده، نشان‌داده‌شده در چپ: pointer به حافظه‌ای که محتوای رشته را نگه می‌دارد، length و capacity. این گروه داده روی stack ذخیره می‌شود. در راست حافظه روی heap است که محتوا را نگه می‌دارد.
 
-<img alt="Two tables: the first table contains the representation of s1 on the
-stack, consisting of its length (5), capacity (5), and a pointer to the first
-value in the second table. The second table contains the representation of the
-string data on the heap, byte by byte." src="img/trpl04-01.svg" class="center"
-style="width: 50%;" />
+<img alt="Two tables: the first table contains the representation of s1 on the stack, consisting of its length (5), capacity (5), and a pointer to the first value in the second table. The second table contains the representation of the string data on the heap, byte by byte." src="img/trpl04-01.svg" class="center" style="width: 50%;" />
 
-<span class="caption">Figure 4-1: The representation in memory of a `String`
-holding the value `"hello"` bound to `s1`</span>
+<span class="caption">شکل 4-1: نمایندگی در حافظهٔ `String` حاوی مقدار `"hello"` متصل به `s1`
 
-The length is how much memory, in bytes, the contents of the `String` are
-currently using. The capacity is the total amount of memory, in bytes, that the
-`String` has received from the allocator. The difference between length and
-capacity matters, but not in this context, so for now, it’s fine to ignore the
-capacity.
+length چقدر حافظه، بر حسب بایت، محتوای `String` در حال حاضر استفاده می‌کند است. capacity کل مقدار حافظه، بر حسب بایت، است که `String` از تخصیص‌دهنده دریافت کرده است. تفاوت بین length و capacity مهم است، اما در این زمینه نه، بنابراین فعلاً نادیده گرفتن capacity خوب است.
 
-When we assign `s1` to `s2`, the `String` data is copied, meaning we copy the
-pointer, the length, and the capacity that are on the stack. We do not copy the
-data on the heap that the pointer refers to. In other words, the data
-representation in memory looks like Figure 4-2.
+وقتی `s1` را به `s2` انتساب می‌دهیم، دادهٔ `String` کپی می‌شود، یعنی pointer، length و capacity که روی stack هستند را کپی می‌کنیم. داده روی heap که pointer به آن اشاره می‌کند را کپی نمی‌کنیم. به عبارت دیگر، نمایندگی داده در حافظه شبیه شکل 4-2 به نظر می‌رسد.
 
-<img alt="Three tables: tables s1 and s2 representing those strings on the
-stack, respectively, and both pointing to the same string data on the heap."
-src="img/trpl04-02.svg" class="center" style="width: 50%;" />
+<img alt="Three tables: tables s1 and s2 representing those strings on the stack, respectively, and both pointing to the same string data on the heap." src="img/trpl04-02.svg" class="center" style="width: 50%;" />
 
-<span class="caption">Figure 4-2: The representation in memory of the variable
-`s2` that has a copy of the pointer, length, and capacity of `s1`</span>
+<span class="caption">شکل 4-2: نمایندگی در حافظهٔ متغیر `s2` که کپی pointer، length و capacity `s1` را دارد
 
-The representation does _not_ look like Figure 4-3, which is what memory would
-look like if Rust instead copied the heap data as well. If Rust did this, the
-operation `s2 = s1` could be very expensive in terms of runtime performance if
-the data on the heap were large.
+نمایندگی _شبیه_ شکل 4-3 نیست که آنچه حافظه اگر راست به جای آن دادهٔ heap را نیز کپی می‌کرد به نظر می‌رسید. اگر راست این کار را می‌کرد، عملیات `s2 = s1` می‌توانست از نظر کارایی زمان اجرا بسیار گران باشد اگر داده روی heap بزرگ بود.
 
-<img alt="Four tables: two tables representing the stack data for s1 and s2,
-and each points to its own copy of string data on the heap."
-src="img/trpl04-03.svg" class="center" style="width: 50%;" />
+<img alt="Four tables: two tables representing the stack data for s1 and s2, and each points to its own copy of string data on the heap." src="img/trpl04-03.svg" class="center" style="width: 50%;" />
 
-<span class="caption">Figure 4-3: Another possibility for what `s2 = s1` might
-do if Rust copied the heap data as well</span>
+<span class="caption">شکل 4-3: احتمال دیگری برای آنچه `s2 = s1` ممکن بود انجام دهد اگر راست دادهٔ heap را نیز کپی می‌کرد
 
-Earlier, we said that when a variable goes out of scope, Rust automatically
-calls the `drop` function and cleans up the heap memory for that variable. But
-Figure 4-2 shows both data pointers pointing to the same location. This is a
-problem: When `s2` and `s1` go out of scope, they will both try to free the
-same memory. This is known as a _double free_ error and is one of the memory
-safety bugs we mentioned previously. Freeing memory twice can lead to memory
-corruption, which can potentially lead to security vulnerabilities.
+پیش‌تر گفتیم وقتی متغیری از scope خارج می‌شود، راست به‌طور خودکار تابع `drop` را فراخوانی می‌کند و حافظهٔ heap آن متغیر را پاکسازی می‌کند. اما شکل 4-2 نشان می‌دهد هر دو pointer به همان مکان اشاره می‌کنند. این مشکل است: وقتی `s2` و `s1` از scope خارج می‌شوند، هر دو تلاش خواهند کرد همان حافظه را آزاد کنند. این _double free_ error نامیده می‌شود و یکی از باگ‌های امنیت حافظه است که پیش‌تر ذکر کردیم. آزاد کردن حافظه دو بار می‌تواند به فساد حافظه منجر شود که به‌طور بالقوه می‌تواند به آسیب‌پذیری‌های امنیتی منجر شود.
 
-To ensure memory safety, after the line `let s2 = s1;`, Rust considers `s1` as
-no longer valid. Therefore, Rust doesn’t need to free anything when `s1` goes
-out of scope. Check out what happens when you try to use `s1` after `s2` is
-created; it won’t work:
+برای تضمین امنیت حافظه، پس از خط `let s2 = s1;`، راست `s1` را دیگر معتبر در نظر نمی‌گیرد. بنابراین راست نیازی ندارد هنگام خروج `s1` از scope چیزی آزاد کند. ببینید چه اتفاقی می‌افتد وقتی تلاش می‌کنید `s1` را پس از ایجاد `s2` استفاده کنید؛ کار نخواهد کرد:
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-04-cant-use-after-move/src/main.rs:here}}
 ```
 
-You’ll get an error like this because Rust prevents you from using the
-invalidated reference:
+خطایی مانند این دریافت خواهید کرد زیرا راست از استفاده reference نامعتبر جلوگیری می‌کند:
 
 ```console
 {{#include ../listings/ch04-understanding-ownership/no-listing-04-cant-use-after-move/output.txt}}
 ```
 
-If you’ve heard the terms _shallow copy_ and _deep copy_ while working with
-other languages, the concept of copying the pointer, length, and capacity
-without copying the data probably sounds like making a shallow copy. But
-because Rust also invalidates the first variable, instead of being called a
-shallow copy, it’s known as a _move_. In this example, we would say that `s1`
-was _moved_ into `s2`. So, what actually happens is shown in Figure 4-4.
+اگر هنگام کار با زبان‌های دیگر واژه‌های _shallow copy_ و _deep copy_ را شنیده‌اید، مفهوم کپی کردن pointer، length و capacity بدون کپی کردن داده احتمالاً شبیه ساختن shallow copy به نظر می‌رسد. اما از آنجا که راست همچنین متغیر اول را نامعتبر می‌کند، به جای shallow copy نامیده شدن، آن _move_ نامیده می‌شود. در این مثال، می‌گوییم `s1` به `s2` _moved_ شد. بنابراین، آنچه در واقع رخ می‌دهد در شکل 4-4 نشان داده شده.
 
-<img alt="Three tables: tables s1 and s2 representing those strings on the
-stack, respectively, and both pointing to the same string data on the heap.
-Table s1 is grayed out because s1 is no longer valid; only s2 can be used to
-access the heap data." src="img/trpl04-04.svg" class="center" style="width:
-50%;" />
+<img alt="Three tables: tables s1 and s2 representing those strings on the stack, respectively, and both pointing to the same string data on the heap. Table s1 is grayed out because s1 is no longer valid; only s2 can be used to access the heap data." src="img/trpl04-04.svg" class="center" style="width: 50%;" />
 
-<span class="caption">Figure 4-4: The representation in memory after `s1` has
-been invalidated</span>
+<span class="caption">شکل 4-4: نمایندگی در حافظه پس از نامعتبر شدن `s1`
 
-That solves our problem! With only `s2` valid, when it goes out of scope it
-alone will free the memory, and we’re done.
+این مشکل ما را حل می‌کند! با فقط `s2` معتبر، وقتی از scope خارج می‌شود تنها آن حافظه را آزاد می‌کند و کار تمام است.
 
-In addition, there’s a design choice that’s implied by this: Rust will never
-automatically create “deep” copies of your data. Therefore, any _automatic_
-copying can be assumed to be inexpensive in terms of runtime performance.
+علاوه بر این، انتخاب طراحی‌ای که توسط این ضمنی است وجود دارد: راست هرگز به‌طور خودکار «deep» copy از دادهٔ شما ایجاد نمی‌کند. بنابراین، هر کپی _خودکار_ را می‌توان ارزان از نظر کارایی زمان اجرا فرض کرد.
 
-#### Scope and Assignment
+#### Scope و Assignment
 
-The inverse of this is true for the relationship between scoping, ownership, and
-memory being freed via the `drop` function as well. When you assign a completely
-new value to an existing variable, Rust will call `drop` and free the original
-value’s memory immediately. Consider this code, for example:
+معکوس این نیز برای ارتباط بین scoping، مالکیت و حافظهٔ آزادشده از طریق تابع `drop` صادق است. وقتی مقدار کاملاً جدیدی به متغیر موجود انتساب می‌دهید، راست `drop` را فراخوانی می‌کند و حافظهٔ مقدار اصلی را بلافاصله آزاد می‌کند. این کد را، برای مثال، در نظر بگیرید:
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-04b-replacement-drop/src/main.rs:here}}
 ```
 
-We initially declare a variable `s` and bind it to a `String` with the value
-`"hello"`. Then, we immediately create a new `String` with the value `"ahoy"`
-and assign it to `s`. At this point, nothing is referring to the original value
-on the heap at all. Figure 4-5 illustrates the stack and heap data now:
+ما ابتدا متغیر `s` را اعلان می‌کنیم و آن را به `String` با مقدار `"hello"` متصل می‌کنیم. سپس فوراً `String` جدیدی با مقدار `"ahoy"` ایجاد می‌کنیم و آن را به `s` انتساب می‌دهیم. در این نقطه، چیزی به مقدار اصلی روی heap اشاره نمی‌کند. شکل 4-5 stack و دادهٔ heap را اکنون نشان می‌دهد:
 
-<img alt="One table representing the string value on the stack, pointing to
-the second piece of string data (ahoy) on the heap, with the original string
-data (hello) grayed out because it cannot be accessed anymore."
-src="img/trpl04-05.svg" class="center" style="width: 50%;" />
+<img alt="One table representing the string value on the stack, pointing to the second piece of string data (ahoy) on the heap, with the original string data (hello) grayed out because it cannot be accessed anymore." src="img/trpl04-05.svg" class="center" style="width: 50%;" />
 
-<span class="caption">Figure 4-5: The representation in memory after the initial
-value has been replaced in its entirety</span>
+<span class="caption">شکل 4-5: نمایندگی در حافظه پس از جایگزینی کامل مقدار اولیه
 
-The original string thus immediately goes out of scope. Rust will run the `drop`
-function on it and its memory will be freed right away. When we print the value
-at the end, it will be `"ahoy, world!"`.
+بنابراین رشتهٔ اصلی فوراً از scope خارج می‌شود. راست تابع `drop` را روی آن اجرا می‌کند و حافظهٔ آن بلافاصله آزاد می‌شود. وقتی مقدار را در انتها چاپ می‌کنیم، `"ahoy, world!"` خواهد بود.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="ways-variables-and-data-interact-clone"></a>
 
-#### Variables and Data Interacting with Clone
+#### متغیرها و داده که با Clone تعامل می‌کنند
 
-If we _do_ want to deeply copy the heap data of the `String`, not just the
-stack data, we can use a common method called `clone`. We’ll discuss method
-syntax in Chapter 5, but because methods are a common feature in many
-programming languages, you’ve probably seen them before.
+اگر _می‌خواهیم_ دادهٔ heap `String` را deep copy کنیم، نه فقط دادهٔ stack، می‌توانیم از متد رایج به نام `clone` استفاده کنیم. ما syntax متد را در فصل ۵ بررسی خواهیم کرد، اما از آنجا که متد ویژگی رایجی در بسیاری از زبان‌های برنامه‌نویسی است، احتمالاً از پیش آن‌ها را دیده‌اید.
 
-Here’s an example of the `clone` method in action:
+در اینجا مثالی از متد `clone` در عمل:
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-05-clone/src/main.rs:here}}
 ```
 
-This works just fine and explicitly produces the behavior shown in Figure 4-3,
-where the heap data _does_ get copied.
+این به‌خوبی کار می‌کند و به‌طور صریح رفتار نشان‌داده‌شده در شکل 4-3 را تولید می‌کند که در آن دادهٔ heap _در واقع_ کپی می‌شود.
 
-When you see a call to `clone`, you know that some arbitrary code is being
-executed and that code may be expensive. It’s a visual indicator that something
-different is going on.
+وقتی فراخوانی `clone` را می‌بینید، می‌دانید که کد دلخواهی در حال اجراست و آن کد ممکن است گران باشد. این نشانگر بصری این است که چیزی متفاوت در حال رخ دادن است.
 
-#### Stack-Only Data: Copy
+#### دادهٔ فقط Stack: Copy
 
-There’s another wrinkle we haven’t talked about yet. This code using
-integers—part of which was shown in Listing 4-2—works and is valid:
+چین خوردگی دیگری وجود دارد که هنوز دربارهٔ آن صحبت نکرده‌ایم. این کد با استفاده integerها—بخشی از آن در list 4-2 نشان داده شد—کار می‌کند و معتبر است:
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-06-copy/src/main.rs:here}}
 ```
 
-But this code seems to contradict what we just learned: We don’t have a call to
-`clone`, but `x` is still valid and wasn’t moved into `y`.
+اما این کد به نظر می‌رسد با آنچه اکنون یاد گرفتیم در تضاد است: ما فراخوانی `clone` نداریم، اما `x` همچنان معتبر است و به `y` moved نشد.
 
-The reason is that types such as integers that have a known size at compile
-time are stored entirely on the stack, so copies of the actual values are quick
-to make. That means there’s no reason we would want to prevent `x` from being
-valid after we create the variable `y`. In other words, there’s no difference
-between deep and shallow copying here, so calling `clone` wouldn’t do anything
-different from the usual shallow copying, and we can leave it out.
+دلیل این است که انواعی مانند integerها که اندازهٔ شناخته‌شده در زمان کامپایل دارند به‌طور کامل روی stack ذخیره می‌شوند، بنابراین کپی‌های مقادیر واقعی به‌سرعت ساخته می‌شوند. این به این معنی است که هیچ دلیلی ندارد بخواهیم `x` را پس از ایجاد متغیر `y` نامعتبر کنیم. به عبارت دیگر، تفاوتی بین deep و shallow copying در اینجا وجود ندارد، بنابراین فراخوانی `clone` چیزی متفاوت از shallow copying معمول انجام نمی‌داد و می‌توانیم آن را حذف کنیم.
 
-Rust has a special annotation called the `Copy` trait that we can place on
-types that are stored on the stack, as integers are (we’ll talk more about
-traits in [Chapter 10][traits]<!-- ignore -->). If a type implements the `Copy`
-trait, variables that use it do not move, but rather are trivially copied,
-making them still valid after assignment to another variable.
+راست annotation خاصی به نام trait `Copy` دارد که می‌توانیم روی انواعی که روی stack ذخیره می‌شوند قرار دهیم، مانند integerها (ما در [فصل ۱۰][traits]<!-- ignore --> بیشتر دربارهٔ traitها صحبت خواهیم کرد). اگر نوعی trait `Copy` را پیاده‌سازی کند، متغیرهایی که آن را استفاده می‌کنند move نمی‌شوند، بلکه trivially کپی می‌شوند و پس از انتساب به متغیر دیگر همچنان معتبر می‌مانند.
 
-Rust won’t let us annotate a type with `Copy` if the type, or any of its parts,
-has implemented the `Drop` trait. If the type needs something special to happen
-when the value goes out of scope and we add the `Copy` annotation to that type,
-we’ll get a compile-time error. To learn about how to add the `Copy` annotation
-to your type to implement the trait, see [“Derivable
-Traits”][derivable-traits]<!-- ignore --> in Appendix C.
+راست به ما اجازه نمی‌دهد نوعی را با `Copy` annotate کنیم اگر نوع، یا هر بخشی از آن، trait `Drop` را پیاده‌سازی کرده باشد. اگر نوع نیاز داشته باشد وقتی مقدار از scope خارج می‌شود چیزی خاص رخ دهد و annotation `Copy` را به آن نوع اضافه کنیم، خطای زمان کامپایل دریافت خواهیم کرد. برای یادگیری دربارهٔ چگونگی افزودن annotation `Copy` به نوع خود برای پیاده‌سازی trait، به [«Traitهای Derivable»][derivable-traits]<!-- ignore --> در پیوست C مراجعه کنید.
 
-So, what types implement the `Copy` trait? You can check the documentation for
-the given type to be sure, but as a general rule, any group of simple scalar
-values can implement `Copy`, and nothing that requires allocation or is some
-form of resource can implement `Copy`. Here are some of the types that
-implement `Copy`:
+پس چه انواعی trait `Copy` را پیاده‌سازی می‌کنند؟ می‌توانید مستندات نوع مورد نظر را بررسی کنید تا مطمئن شوید، اما به‌طور کلی، هر گروهی از مقادیر scalar ساده می‌تواند `Copy` را پیاده‌سازی کند و هیچ چیزی که نیاز به allocation دارد یا نوعی منبع است نمی‌تواند `Copy` را پیاده‌سازی کند. در اینجا برخی از انواعی که `Copy` را پیاده‌سازی می‌کنند:
 
-- All the integer types, such as `u32`.
-- The Boolean type, `bool`, with values `true` and `false`.
-- All the floating-point types, such as `f64`.
-- The character type, `char`.
-- Tuples, if they only contain types that also implement `Copy`. For example,
-  `(i32, i32)` implements `Copy`, but `(i32, String)` does not.
+- تمام انواع integer، مانند `u32`.
+- نوع Boolean، `bool`، با مقادیر `true` و `false`.
+- تمام انواع floating-point، مانند `f64`.
+- نوع کاراکتر، `char`.
+- Tupleها، اگر فقط حاوی انواعی باشند که `Copy` را نیز پیاده‌سازی می‌کنند. برای مثال، `(i32, i32)` `Copy` را پیاده‌سازی می‌کند، اما `(i32, String)` نمی‌کند.
 
-### Ownership and Functions
+### مالکیت و توابع
 
-The mechanics of passing a value to a function are similar to those when
-assigning a value to a variable. Passing a variable to a function will move or
-copy, just as assignment does. Listing 4-3 has an example with some annotations
-showing where variables go into and out of scope.
+مکانیک پاس دادن مقداری به تابع شبیه زمانی است که مقداری را به متغیر انتساب می‌دهید. پاس دادن متغیر به تابع move یا copy می‌کند، دقیقاً مانند assignment. list 4-3 مثالی با چند annotation نشان می‌دهد که متغیرها کجا وارد و خارج scope می‌شوند.
 
-<Listing number="4-3" file-name="src/main.rs" caption="Functions with ownership and scope annotated">
+<Listing number="4-3" file-name="src/main.rs" caption="توابع با مالکیت و scope annotateشده">
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/listing-04-03/src/main.rs}}
@@ -470,18 +244,13 @@ showing where variables go into and out of scope.
 
 </Listing>
 
-If we tried to use `s` after the call to `takes_ownership`, Rust would throw a
-compile-time error. These static checks protect us from mistakes. Try adding
-code to `main` that uses `s` and `x` to see where you can use them and where
-the ownership rules prevent you from doing so.
+اگر تلاش می‌کردیم `s` را پس از فراخوانی `takes_ownership` استفاده کنیم، راست خطای زمان کامپایل پرتاب می‌کرد. این بررسی‌های static ما را در برابر اشتباهات محافظت می‌کنند. تلاش کنید کدی به `main` اضافه کنید که `s` و `x` را استفاده کند تا ببینید کجا می‌توانید آن‌ها را استفاده کنید و کجا قوانین مالکیت شما را از انجام آن بازمی‌دارند.
 
-### Return Values and Scope
+### مقادیر بازگشتی و Scope
 
-Returning values can also transfer ownership. Listing 4-4 shows an example of a
-function that returns some value, with similar annotations as those in Listing
-4-3.
+برگرداندن مقادیر نیز می‌تواند مالکیت را منتقل کند. list 4-4 مثالی از تابعی که مقداری برمی‌گرداند را با annotationهایی مشابه آن‌هایی که در list 4-3 هستند نشان می‌دهد.
 
-<Listing number="4-4" file-name="src/main.rs" caption="Transferring ownership of return values">
+<Listing number="4-4" file-name="src/main.rs" caption="انتقال مالکیت مقادیر بازگشتی">
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/listing-04-04/src/main.rs}}
@@ -489,20 +258,13 @@ function that returns some value, with similar annotations as those in Listing
 
 </Listing>
 
-The ownership of a variable follows the same pattern every time: Assigning a
-value to another variable moves it. When a variable that includes data on the
-heap goes out of scope, the value will be cleaned up by `drop` unless ownership
-of the data has been moved to another variable.
+مالکیت متغیر از همان الگو هر بار پیروی می‌کند: انتساب مقداری به متغیر دیگر آن را move می‌کند. وقتی متغیری که شامل داده روی heap است از scope خارج می‌شود، مقدار توسط `drop` پاکسازی خواهد شد مگر اینکه مالکیت داده به متغیر دیگری منتقل شده باشد.
 
-While this works, taking ownership and then returning ownership with every
-function is a bit tedious. What if we want to let a function use a value but
-not take ownership? It’s quite annoying that anything we pass in also needs to
-be passed back if we want to use it again, in addition to any data resulting
-from the body of the function that we might want to return as well.
+در حالی که این کار می‌کند، گرفتن مالکیت و سپس برگرداندن مالکیت با هر تابع کمی tedious است. اگر بخواهیم تابعی بتواند مقداری را استفاده کند اما مالکیت آن را نگیرد چه؟ بسیار آزاردهنده است که هر چیزی که پاس می‌دهیم باید برای استفاده دوبارهٔ آن برگردانده شود، علاوه بر هر داده‌ای که از بدنهٔ تابع حاصل می‌شود و ممکن است بخواهیم به‌عنوان بازگشتی برگردانیم.
 
-Rust does let us return multiple values using a tuple, as shown in Listing 4-5.
+راست به ما اجازه می‌دهد چندین مقدار را با استفاده tuple برگردانیم، همان‌طور که در list 4-5 نشان داده شده.
 
-<Listing number="4-5" file-name="src/main.rs" caption="Returning ownership of parameters">
+<Listing number="4-5" file-name="src/main.rs" caption="برگرداندن مالکیت پارامترها">
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/listing-04-05/src/main.rs}}
@@ -510,9 +272,7 @@ Rust does let us return multiple values using a tuple, as shown in Listing 4-5.
 
 </Listing>
 
-But this is too much ceremony and a lot of work for a concept that should be
-common. Luckily for us, Rust has a feature for using a value without
-transferring ownership: references.
+اما این بیش از حد ceremony است و کار زیادی برای مفهومی که باید رایج باشد. خوشبختانه برای ما، راست ویژگی‌ای برای استفاده مقدار بدون انتقال مالکیت دارد: referenceها.
 
 [data-types]: ch03-02-data-types.html#data-types
 [ch8]: ch08-02-strings.html

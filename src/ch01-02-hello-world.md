@@ -1,31 +1,19 @@
-## Hello, World!
+## درود، دنیا!
 
-Now that you’ve installed Rust, it’s time to write your first Rust program.
-It’s traditional when learning a new language to write a little program that
-prints the text `Hello, world!` to the screen, so we’ll do the same here!
+اکنون که راست را نصب کرده‌اید، وقت آن است که اولین برنامهٔ راست خود را بنویسید. سنت است هنگام یادگیری زبان جدید برنامهٔ کوچکی بنویسید که متن `Hello, world!` را روی صفحه چاپ کند، بنابراین اینجا هم همین کار را می‌کنیم!
 
-> Note: This book assumes basic familiarity with the command line. Rust makes
-> no specific demands about your editing or tooling or where your code lives, so
-> if you prefer to use an IDE instead of the command line, feel free to use your
-> favorite IDE. Many IDEs now have some degree of Rust support; check the IDE’s
-> documentation for details. The Rust team has been focusing on enabling great
-> IDE support via `rust-analyzer`. See [Appendix D][devtools]<!-- ignore -->
-> for more details.
+> نکته: این کتاب فرض می‌کند آشنایی پایه با خط فرمان دارید. راست هیچ الزام خاصی دربارهٔ ویرایشگر یا ابزارها یا جایی که کد شما زندگی می‌کند ندارد، بنابراین اگر ترجیح می‌دهید به جای خط فرمان از IDE استفاده کنید، آزادید از IDE مورد علاقه‌تان استفاده کنید. بسیاری از IDEها اکنون پشتیبانی از راست در سطحی دارند؛ برای جزئیات مستندات IDE را بررسی کنید. تیم راست روی فعال‌سازی پشتیبانی عالی IDE از طریق `rust-analyzer` تمرکز کرده است. برای جزئیات بیشتر به [پیوست D][devtools]<!-- ignore --> مراجعه کنید.
 
 <!-- Old headings. Do not remove or links may break. -->
 <a id="creating-a-project-directory"></a>
 
-### Project Directory Setup
+### راه‌اندازی پوشهٔ پروژه
 
-You’ll start by making a directory to store your Rust code. It doesn’t matter
-to Rust where your code lives, but for the exercises and projects in this book,
-we suggest making a _projects_ directory in your home directory and keeping all
-your projects there.
+با ساختن یک پوشه برای ذخیرهٔ کد راست خود شروع می‌کنید. برای راست مهم نیست کد شما کجا زندگی می‌کند، اما برای تمرین‌ها و پروژه‌های این کتاب پیشنهاد می‌کنیم پوشهٔ _projects_ را در پوشهٔ خانگی خود بسازید و تمام پروژه‌هایتان را آنجا نگه دارید.
 
-Open a terminal and enter the following commands to make a _projects_ directory
-and a directory for the “Hello, world!” project within the _projects_ directory.
+یک ترمینال باز کنید و دستورات زیر را برای ساختن پوشهٔ _projects_ و یک پوشه برای پروژهٔ «درود، دنیا!» درون پوشهٔ _projects_ وارد کنید.
 
-For Linux, macOS, and PowerShell on Windows, enter this:
+برای Linux، macOS و PowerShell روی Windows، این را وارد کنید:
 
 ```console
 $ mkdir ~/projects
@@ -34,7 +22,7 @@ $ mkdir hello_world
 $ cd hello_world
 ```
 
-For Windows CMD, enter this:
+برای Windows CMD، این را وارد کنید:
 
 ```cmd
 > mkdir "%USERPROFILE%\projects"
@@ -46,16 +34,13 @@ For Windows CMD, enter this:
 <!-- Old headings. Do not remove or links may break. -->
 <a id="writing-and-running-a-rust-program"></a>
 
-### Rust Program Basics
+### مبانی برنامهٔ راست
 
-Next, make a new source file and call it _main.rs_. Rust files always end with
-the _.rs_ extension. If you’re using more than one word in your filename, the
-convention is to use an underscore to separate them. For example, use
-_hello_world.rs_ rather than _helloworld.rs_.
+سپس یک فایل منبع جدید بسازید و آن را _main.rs_ بنامید. فایل‌های راست همیشه با پسوند _.rs_ پایان می‌یابند. اگر بیش از یک کلمه در نام فایل خود دارید، قرارداد استفاده از خط زیرین برای جدا کردن آن‌هاست. برای مثال، از _hello_world.rs_ به جای _helloworld.rs_ استفاده کنید.
 
-Now open the _main.rs_ file you just created and enter the code in Listing 1-1.
+اکنون فایل _main.rs_ که تازه ساخته‌اید را باز کنید و کد list 1-1 را وارد کنید.
 
-<Listing number="1-1" file-name="main.rs" caption="A program that prints `Hello, world!`">
+<Listing number="1-1" file-name="main.rs" caption="برنامه‌ای که `Hello, world!` چاپ می‌کند">
 
 ```rust
 fn main() {
@@ -65,9 +50,7 @@ fn main() {
 
 </Listing>
 
-Save the file and go back to your terminal window in the
-_~/projects/hello_world_ directory. On Linux or macOS, enter the following
-commands to compile and run the file:
+فایل را ذخیره کنید و به پنجرهٔ ترمینال خود در پوشهٔ _~/projects/hello_world_ بازگردید. روی Linux یا macOS، دستورات زیر را برای کامپایل و اجرای فایل وارد کنید:
 
 ```console
 $ rustc main.rs
@@ -75,7 +58,7 @@ $ ./main
 Hello, world!
 ```
 
-On Windows, enter the command `.\main` instead of `./main`:
+روی Windows، دستور `.\main` را به جای `./main` وارد کنید:
 
 ```powershell
 > rustc main.rs
@@ -83,22 +66,17 @@ On Windows, enter the command `.\main` instead of `./main`:
 Hello, world!
 ```
 
-Regardless of your operating system, the string `Hello, world!` should print to
-the terminal. If you don’t see this output, refer back to the
-[“Troubleshooting”][troubleshooting]<!-- ignore --> part of the Installation
-section for ways to get help.
+صرف‌نظر از سیستم‌عامل شما، رشتهٔ `Hello, world!` باید در ترمینال چاپ شود. اگر این خروجی را نمی‌بینید، به بخش [«عیب‌یابی»][troubleshooting]<!-- ignore --> در بخش نصب برای راه‌های دریافت کمک بازگردید.
 
-If `Hello, world!` did print, congratulations! You’ve officially written a Rust
-program. That makes you a Rust programmer—welcome!
+اگر `Hello, world!` چاپ شد، تبریک! شما رسماً یک برنامهٔ راست نوشته‌اید. این شما را یک برنامه‌نویس راست می‌کند—خوش آمدید!
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="anatomy-of-a-rust-program"></a>
 
-### The Anatomy of a Rust Program
+### کالبدشناسی یک برنامهٔ راست
 
-Let’s review this “Hello, world!” program in detail. Here’s the first piece of
-the puzzle:
+بیایید این برنامهٔ «درود، دنیا!» را با جزئیات بررسی کنیم. این اولین قطعهٔ پازل است:
 
 ```rust
 fn main() {
@@ -106,75 +84,49 @@ fn main() {
 }
 ```
 
-These lines define a function named `main`. The `main` function is special: It
-is always the first code that runs in every executable Rust program. Here, the
-first line declares a function named `main` that has no parameters and returns
-nothing. If there were parameters, they would go inside the parentheses (`()`).
+این خطوط تابعی به نام `main` تعریف می‌کنند. تابع `main` خاص است: همیشه اولین کدی است که در هر برنامهٔ اجرایی راست اجرا می‌شود. در اینجا، خط اول تابعی به نام `main` را اعلان می‌کند که هیچ پارامتری ندارد و چیزی بازنمی‌گرداند. اگر پارامتری وجود داشت، داخل پرانتزها (`()`) قرار می‌گرفت.
 
-The function body is wrapped in `{}`. Rust requires curly brackets around all
-function bodies. It’s good style to place the opening curly bracket on the same
-line as the function declaration, adding one space in between.
+بدنهٔ تابع در `{}` پیچیده شده است. راست به آکولادهای اطراف تمام بدنه‌های تابع نیاز دارد. سبک خوب است که آکولاد باز را در همان خط اعلان تابع قرار دهید و یک فاصله در میان بگذارید.
 
-> Note: If you want to stick to a standard style across Rust projects, you can
-> use an automatic formatter tool called `rustfmt` to format your code in a
-> particular style (more on `rustfmt` in
-> [Appendix D][devtools]<!-- ignore -->). The Rust team has included this tool
-> with the standard Rust distribution, as `rustc` is, so it should already be
-> installed on your computer!
+> نکته: اگر می‌خواهید در پروژه‌های راست به سبک استاندارد پایبند بمانید، می‌توانید از ابزار قالب‌بندی خودکار به نام `rustfmt` برای فرمت کردن کد خود در سبکی خاص استفاده کنید (بیشتر دربارهٔ `rustfmt` در [پیوست D][devtools]<!-- ignore -->). تیم راست این ابزار را همراه با توزیع استاندارد راست، مانند `rustc`، قرار داده است، بنابراین باید از پیش روی کامپیوتر شما نصب شده باشد!
 
-The body of the `main` function holds the following code:
+بدنهٔ تابع `main` کد زیر را در خود دارد:
 
 ```rust
 println!("Hello, world!");
 ```
 
-This line does all the work in this little program: It prints text to the
-screen. There are three important details to notice here.
+این خط تمام کار را در این برنامهٔ کوچک انجام می‌دهد: متن را روی صفحه چاپ می‌کند. سه جزئیات مهم برای توجه در اینجا وجود دارد.
 
-First, `println!` calls a Rust macro. If it had called a function instead, it
-would be entered as `println` (without the `!`). Rust macros are a way to write
-code that generates code to extend Rust syntax, and we’ll discuss them in more
-detail in [Chapter 20][ch20-macros]<!-- ignore -->. For now, you just need to
-know that using a `!` means that you’re calling a macro instead of a normal
-function and that macros don’t always follow the same rules as functions.
+اول، `println!` یک ماکروی راست را فراخوانی می‌کند. اگر به جای آن تابعی را فراخوانی می‌کرد، به صورت `println` (بدون `!`) وارد می‌شد. ماکروهای راست راهی برای نوشتن کدی هستند که کد تولید می‌کند تا نحو راست را گسترش دهد و در [فصل ۲۰][ch20-macros]<!-- ignore --> بیشتر دربارهٔ آن‌ها بحث خواهیم کرد. فعلاً فقط باید بدانید که استفاده از `!` به این معناست که به جای تابع عادی، ماکرو را فراخوانی می‌کنید و ماکروها همیشه از همان قوانین توابع پیروی نمی‌کنند.
 
-Second, you see the `"Hello, world!"` string. We pass this string as an argument
-to `println!`, and the string is printed to the screen.
+دوم، رشتهٔ `"Hello, world!"` را می‌بینید. این رشته را به‌عنوان آرگومان به `println!` پاس می‌دهیم و رشته روی صفحه چاپ می‌شود.
 
-Third, we end the line with a semicolon (`;`), which indicates that this
-expression is over, and the next one is ready to begin. Most lines of Rust code
-end with a semicolon.
+سوم، خط را با نقطه‌ویرگول (`;`) پایان می‌دهیم که نشان می‌دهد این عبارت تمام شده و عبارت بعدی آمادهٔ شروع است. بیشتر خطوط کد راست با نقطه‌ویرگول پایان می‌یابند.
 
 <!-- Old headings. Do not remove or links may break. -->
 <a id="compiling-and-running-are-separate-steps"></a>
 
-### Compilation and Execution
+### کامپایل و اجرا
 
-You’ve just run a newly created program, so let’s examine each step in the
-process.
+شما اکنون یک برنامهٔ تازه‌ساخته را اجرا کرده‌اید، پس بیایید هر گام از فرایند را بررسی کنیم.
 
-Before running a Rust program, you must compile it using the Rust compiler by
-entering the `rustc` command and passing it the name of your source file, like
-this:
+پیش از اجرای برنامهٔ راست، باید آن را با استفاده از کامپایلر راست با وارد کردن دستور `rustc` و پاس دادن نام فایل منبع خود به آن، مانند این، کامپایل کنید:
 
 ```console
 $ rustc main.rs
 ```
 
-If you have a C or C++ background, you’ll notice that this is similar to `gcc`
-or `clang`. After compiling successfully, Rust outputs a binary executable.
+اگر پیشینهٔ C یا C++ دارید، متوجه می‌شوید این شبیه `gcc` یا `clang` است. پس از کامپایل موفق، راست خروجی یک فایل اجرایی باینری تولید می‌کند.
 
-On Linux, macOS, and PowerShell on Windows, you can see the executable by
-entering the `ls` command in your shell:
+روی Linux، macOS و PowerShell روی Windows، می‌توانید فایل اجرایی را با وارد کردن دستور `ls` در shell خود ببینید:
 
 ```console
 $ ls
 main  main.rs
 ```
 
-On Linux and macOS, you’ll see two files. With PowerShell on Windows, you’ll
-see the same three files that you would see using CMD. With CMD on Windows, you
-would enter the following:
+روی Linux و macOS دو فایل خواهید دید. با PowerShell روی Windows، همان سه فایلی را که با CMD می‌دیدید خواهید دید. با CMD روی Windows، این را وارد می‌کنید:
 
 ```cmd
 > dir /B %= the /B option says to only show the file names =%
@@ -183,31 +135,17 @@ main.pdb
 main.rs
 ```
 
-This shows the source code file with the _.rs_ extension, the executable file
-(_main.exe_ on Windows, but _main_ on all other platforms), and, when using
-Windows, a file containing debugging information with the _.pdb_ extension.
-From here, you run the _main_ or _main.exe_ file, like this:
+این فایل منبع را با پسوند _.rs_، فایل اجرایی (_main.exe_ روی Windows، اما _main_ روی تمام پلتفرم‌های دیگر) و، هنگام استفاده از Windows، فایلی حاوی اطلاعات دیباگ با پسوند _.pdb_ نشان می‌دهد. از اینجا، فایل _main_ یا _main.exe_ را مانند این اجرا می‌کنید:
 
 ```console
 $ ./main # or .\main on Windows
 ```
 
-If your _main.rs_ is your “Hello, world!” program, this line prints `Hello,
-world!` to your terminal.
+اگر _main.rs_ شما برنامهٔ «درود، دنیا!» باشد، این خط `Hello, world!` را در ترمینال شما چاپ می‌کند.
 
-If you’re more familiar with a dynamic language, such as Ruby, Python, or
-JavaScript, you might not be used to compiling and running a program as
-separate steps. Rust is an _ahead-of-time compiled_ language, meaning you can
-compile a program and give the executable to someone else, and they can run it
-even without having Rust installed. If you give someone a _.rb_, _.py_, or
-_.js_ file, they need to have a Ruby, Python, or JavaScript implementation
-installed (respectively). But in those languages, you only need one command to
-compile and run your program. Everything is a trade-off in language design.
+اگر بیشتر با زبان پویا مانند Ruby، Python یا JavaScript آشنا هستید، ممکن است به کامپایل و اجرای برنامه به‌عنوان گام‌های جداگانه عادت نداشته باشید. راست یک زبان *کامپایل‌شدهٔ ahead-of-time* است، به این معنی که می‌توانید برنامه‌ای را کامپایل کنید و فایل اجرایی را به کسی دیگر بدهید و او می‌تواند آن را حتی بدون نصب راست اجرا کند. اگر فایل _.rb_، _.py_ یا _.js_ به کسی بدهید، او باید پیاده‌سازی Ruby، Python یا JavaScript (به ترتیب) نصب کرده باشد. اما در آن زبان‌ها، تنها به یک دستور برای کامپایل و اجرای برنامه نیاز دارید. همه چیز در طراحی زبان مبادله است.
 
-Just compiling with `rustc` is fine for simple programs, but as your project
-grows, you’ll want to manage all the options and make it easy to share your
-code. Next, we’ll introduce you to the Cargo tool, which will help you write
-real-world Rust programs.
+کامپایل صرف با `rustc` برای برنامه‌های ساده خوب است، اما وقتی پروژهٔ شما رشد کرد، خواهید خواست تمام گزینه‌ها را مدیریت کنید و اشتراک‌گذاری کد خود را آسان کنید. در ادامه ابزار Cargo را معرفی می‌کنیم که به شما کمک می‌کند برنامه‌های راست دنیای واقعی بنویسید.
 
 [troubleshooting]: ch01-01-installation.html#troubleshooting
 [devtools]: appendix-04-useful-development-tools.html

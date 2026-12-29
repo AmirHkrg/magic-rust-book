@@ -1,23 +1,11 @@
-# Common Programming Concepts
+# مفاهیم رایج برنامه‌نویسی
 
-This chapter covers concepts that appear in almost every programming language
-and how they work in Rust. Many programming languages have much in common at
-their core. None of the concepts presented in this chapter are unique to Rust,
-but we’ll discuss them in the context of Rust and explain the conventions
-around using them.
+این فصل مفاهیمی را پوشش می‌دهد که در تقریباً هر زبان برنامه‌نویسی ظاهر می‌شوند و چگونه در راست کار می‌کنند. بسیاری از زبان‌های برنامه‌نویسی در هستهٔ خود بسیار مشترک‌اند. هیچ‌یک از مفاهیم ارائه‌شده در این فصل منحصربه‌فرد راست نیستند، اما آن‌ها را در زمینهٔ راست بررسی می‌کنیم و قراردادهای پیرامون استفاده آن‌ها را توضیح می‌دهیم.
 
-Specifically, you’ll learn about variables, basic types, functions, comments,
-and control flow. These foundations will be in every Rust program, and learning
-them early will give you a strong core to start from.
+به‌طور خاص، دربارهٔ متغیرها، انواع پایه، توابع، کامنت‌ها و کنترل جریان یاد خواهید گرفت. این مبانی در هر برنامهٔ راست خواهند بود و یادگیری آن‌ها در ابتدا هستهٔ قوی برای شروع به شما می‌دهد.
 
-> #### Keywords
+> #### کلیدواژه‌ها
 >
-> The Rust language has a set of _keywords_ that are reserved for use by the
-> language only, much as in other languages. Keep in mind that you cannot use
-> these words as names of variables or functions. Most of the keywords have
-> special meanings, and you’ll be using them to do various tasks in your Rust
-> programs; a few have no current functionality associated with them but have
-> been reserved for functionality that might be added to Rust in the future. You
-> can find the list of the keywords in [Appendix A][appendix_a]<!-- ignore -->.
+> زبان راست مجموعه‌ای از _کلیدواژه‌ها_ دارد که فقط برای استفاده توسط خود زبان رزرو شده‌اند، مانند سایر زبان‌ها. به یاد داشته باشید که نمی‌توانید از این واژه‌ها به‌عنوان نام متغیرها یا توابع استفاده کنید. بیشتر کلیدواژه‌ها معانی خاصی دارند و شما از آن‌ها برای انجام وظایف گوناگون در برنامه‌های راست خود استفاده خواهید کرد؛ تعدادی هیچ عملکرد فعلی‌ای مرتبط ندارند اما برای عملکردی که ممکن است در آینده به راست افزوده شود رزرو شده‌اند. می‌توانید فهرست کلیدواژه‌ها را در [پیوست A][appendix_a]<!-- ignore --> بیابید.
 
 [appendix_a]: appendix-01-keywords.md

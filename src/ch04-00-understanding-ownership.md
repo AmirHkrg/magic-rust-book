@@ -1,7 +1,3 @@
-# Understanding Ownership
+# درک مالکیت
 
-Ownership is Rust’s most unique feature and has deep implications for the rest
-of the language. It enables Rust to make memory safety guarantees without
-needing a garbage collector, so it’s important to understand how ownership
-works. In this chapter, we’ll talk about ownership as well as several related
-features: borrowing, slices, and how Rust lays data out in memory.
+مالکیت منحصربه‌فردترین ویژگی راست است و پیامدهای عمیقی برای بقیهٔ زبان دارد. آن به راست امکان می‌دهد تضمین‌های امنیت حافظه را بدون نیاز به garbage collector فراهم کند، بنابراین مهم است که بفهمید مالکیت چگونه کار می‌کند. در این فصل، دربارهٔ مالکیت و همچنین چند ویژگی مرتبط صحبت می‌کنیم: قرض‌گیری، sliceها و نحوهٔ چیدمان دادهٔ راست در حافظه.

@@ -1,33 +1,21 @@
-# Programming a Guessing Game
+# برنامه‌نویسی یک بازی حدس عدد
 
-Let’s jump into Rust by working through a hands-on project together! This
-chapter introduces you to a few common Rust concepts by showing you how to use
-them in a real program. You’ll learn about `let`, `match`, methods, associated
-functions, external crates, and more! In the following chapters, we’ll explore
-these ideas in more detail. In this chapter, you’ll just practice the
-fundamentals.
+بیایید با کار روی یک پروژهٔ عملی با هم وارد راست شویم! این فصل با نشان دادن نحوهٔ استفاده از آن‌ها در یک برنامهٔ واقعی، شما را با چند مفهوم رایج راست آشنا می‌کند. شما دربارهٔ `let`، `match`، متدها، توابع associated، crateهای خارجی و موارد دیگر یاد خواهید گرفت! در فصل‌های بعدی، این ایده‌ها را با جزئیات بیشتری بررسی می‌کنیم. در این فصل، فقط مبانی را تمرین می‌کنید.
 
-We’ll implement a classic beginner programming problem: a guessing game. Here’s
-how it works: The program will generate a random integer between 1 and 100. It
-will then prompt the player to enter a guess. After a guess is entered, the
-program will indicate whether the guess is too low or too high. If the guess is
-correct, the game will print a congratulatory message and exit.
+ما یک مسئلهٔ کلاسیک برنامه‌نویسی برای تازه‌کاران را پیاده‌سازی می‌کنیم: بازی حدس عدد. نحوهٔ کار آن این است: برنامه یک عدد صحیح تصادفی بین ۱ تا ۱۰۰ تولید می‌کند. سپس از بازیکن می‌خواهد حدسی وارد کند. پس از وارد کردن حدس، برنامه نشان می‌دهد آیا حدس خیلی کم یا خیلی زیاد است. اگر حدس درست باشد، بازی پیام تبریک چاپ می‌کند و خارج می‌شود.
 
-## Setting Up a New Project
+## راه‌اندازی پروژهٔ جدید
 
-To set up a new project, go to the _projects_ directory that you created in
-Chapter 1 and make a new project using Cargo, like so:
+برای راه‌اندازی پروژهٔ جدید، به پوشهٔ _projects_ که در فصل ۱ ساختید بروید و پروژهٔ جدیدی با Cargo بسازید، مانند:
 
 ```console
 $ cargo new guessing_game
 $ cd guessing_game
 ```
 
-The first command, `cargo new`, takes the name of the project (`guessing_game`)
-as the first argument. The second command changes to the new project’s
-directory.
+دستور اول، `cargo new`، نام پروژه (`guessing_game`) را به‌عنوان اولین آرگومان می‌گیرد. دستور دوم به پوشهٔ پروژهٔ جدید تغییر مسیر می‌دهد.
 
-Look at the generated _Cargo.toml_ file:
+فایل تولیدشدهٔ _Cargo.toml_ را ببینید:
 
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial
@@ -38,42 +26,35 @@ cargo run > output.txt 2>&1
 cd ../../..
 -->
 
-<span class="filename">Filename: Cargo.toml</span>
+<span class="filename">Filename: Cargo.toml
 
 ```toml
 {{#include ../listings/ch02-guessing-game-tutorial/no-listing-01-cargo-new/Cargo.toml}}
 ```
 
-As you saw in Chapter 1, `cargo new` generates a “Hello, world!” program for
-you. Check out the _src/main.rs_ file:
+همان‌طور که در فصل ۱ دیدید، `cargo new` یک برنامهٔ «درود، دنیا!» برای شما تولید می‌کند. فایل _src/main.rs_ را بررسی کنید:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Filename: src/main.rs
 
 ```rust
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/no-listing-01-cargo-new/src/main.rs}}
 ```
 
-Now let’s compile this “Hello, world!” program and run it in the same step
-using the `cargo run` command:
+اکنون بیایید این برنامهٔ «درود، دنیا!» را در یک گام کامپایل کرده و اجرا کنیم با دستور `cargo run`:
 
 ```console
 {{#include ../listings/ch02-guessing-game-tutorial/no-listing-01-cargo-new/output.txt}}
 ```
 
-The `run` command comes in handy when you need to rapidly iterate on a project,
-as we’ll do in this game, quickly testing each iteration before moving on to
-the next one.
+دستور `run` وقتی نیاز دارید به‌سرعت روی پروژه تکرار کنید مفید است، همان‌طور که در این بازی انجام می‌دهیم، هر تکرار را پیش از رفتن به بعدی به‌سرعت تست می‌کنیم.
 
-Reopen the _src/main.rs_ file. You’ll be writing all the code in this file.
+فایل _src/main.rs_ را دوباره باز کنید. تمام کد را در این فایل خواهید نوشت.
 
-## Processing a Guess
+## پردازش یک حدس
 
-The first part of the guessing game program will ask for user input, process
-that input, and check that the input is in the expected form. To start, we’ll
-allow the player to input a guess. Enter the code in Listing 2-1 into
-_src/main.rs_.
+اولین بخش برنامهٔ بازی حدس عدد از کاربر ورودی می‌گیرد، آن ورودی را پردازش می‌کند و بررسی می‌کند که ورودی در فرم مورد انتظار باشد. برای شروع، به بازیکن اجازه می‌دهیم حدسی وارد کند. کد list 2-1 را در _src/main.rs_ وارد کنید.
 
-<Listing number="2-1" file-name="src/main.rs" caption="Code that gets a guess from the user and prints it">
+<Listing number="2-1" file-name="src/main.rs" caption="کدی که حدس را از کاربر می‌گیرد و چاپ می‌کند">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-01/src/main.rs:all}}
@@ -81,208 +62,122 @@ _src/main.rs_.
 
 </Listing>
 
-This code contains a lot of information, so let’s go over it line by line. To
-obtain user input and then print the result as output, we need to bring the
-`io` input/output library into scope. The `io` library comes from the standard
-library, known as `std`:
+این کد اطلاعات زیادی دارد، پس بیایید خط به خط بررسی کنیم. برای گرفتن ورودی کاربر و سپس چاپ نتیجه به‌عنوان خروجی، باید کتابخانهٔ ورودی/خروجی `io` را به scope بیاوریم. کتابخانهٔ `io` از کتابخانهٔ استاندارد، `std`، می‌آید:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-01/src/main.rs:io}}
 ```
 
-By default, Rust has a set of items defined in the standard library that it
-brings into the scope of every program. This set is called the _prelude_, and
-you can see everything in it [in the standard library documentation][prelude].
+به‌طور پیش‌فرض، راست مجموعه‌ای از آیتم‌ها را که در کتابخانهٔ استاندارد تعریف شده‌اند به scope هر برنامه می‌آورد. این مجموعه _prelude_ نامیده می‌شود و می‌توانید همهٔ آن را در [مستندات کتابخانهٔ استاندارد][prelude] ببینید.
 
-If a type you want to use isn’t in the prelude, you have to bring that type
-into scope explicitly with a `use` statement. Using the `std::io` library
-provides you with a number of useful features, including the ability to accept
-user input.
+اگر نوعی که می‌خواهید استفاده کنید در prelude نباشد، باید آن نوع را به‌طور صریح با دستور `use` به scope بیاورید. استفاده از کتابخانهٔ `std::io` ویژگی‌های مفید بسیاری فراهم می‌کند، از جمله توانایی پذیرش ورودی کاربر.
 
-As you saw in Chapter 1, the `main` function is the entry point into the
-program:
+همان‌طور که در فصل ۱ دیدید، تابع `main` نقطهٔ ورود به برنامه است:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-01/src/main.rs:main}}
 ```
 
-The `fn` syntax declares a new function; the parentheses, `()`, indicate there
-are no parameters; and the curly bracket, `{`, starts the body of the function.
+فرمت `fn` یک تابع جدید اعلان می‌کند؛ پرانتزها، `()`، نشان می‌دهند هیچ پارامتری ندارد؛ و آکولاد، `{`، بدنهٔ تابع را شروع می‌کند.
 
-As you also learned in Chapter 1, `println!` is a macro that prints a string to
-the screen:
+همان‌طور که در فصل ۱ نیز یاد گرفتید، `println!` یک ماکرو است که رشته‌ای را روی صفحه چاپ می‌کند:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-01/src/main.rs:print}}
 ```
 
-This code is printing a prompt stating what the game is and requesting input
-from the user.
+این کد یک prompt چاپ می‌کند که بیان می‌کند بازی چیست و از کاربر ورودی می‌خواهد.
 
-### Storing Values with Variables
+### ذخیرهٔ مقادیر با متغیرها
 
-Next, we’ll create a _variable_ to store the user input, like this:
+سپس یک _متغیر_ برای ذخیرهٔ ورودی کاربر ایجاد می‌کنیم، مانند:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-01/src/main.rs:string}}
 ```
 
-Now the program is getting interesting! There’s a lot going on in this little
-line. We use the `let` statement to create the variable. Here’s another example:
+اکنون برنامه جالب‌تر می‌شود! در این خط کوچک اتفاقات زیادی می‌افتد. ما از دستور `let` برای ایجاد متغیر استفاده می‌کنیم. مثال دیگر:
 
 ```rust,ignore
 let apples = 5;
 ```
 
-This line creates a new variable named `apples` and binds it to the value `5`.
-In Rust, variables are immutable by default, meaning once we give the variable
-a value, the value won’t change. We’ll be discussing this concept in detail in
-the [“Variables and Mutability”][variables-and-mutability]<!-- ignore -->
-section in Chapter 3. To make a variable mutable, we add `mut` before the
-variable name:
+این خط متغیری به نام `apples` ایجاد می‌کند و آن را به مقدار `5` متصل می‌کند. در راست، متغیرها به‌طور پیش‌فرض immutable هستند، به این معنی که وقتی یک بار مقداری به متغیر دادید، مقدار تغییر نمی‌کند. ما این مفهوم را با جزئیات در بخش [«متغیرها و تغییرپذیری»][variables-and-mutability]<!-- ignore --> در فصل ۳ بررسی خواهیم کرد. برای تغییرپذیر کردن یک متغیر، `mut` را پیش از نام متغیر اضافه می‌کنیم:
 
 ```rust,ignore
 let apples = 5; // immutable
 let mut bananas = 5; // mutable
 ```
 
-> Note: The `//` syntax starts a comment that continues until the end of the
-> line. Rust ignores everything in comments. We’ll discuss comments in more
-> detail in [Chapter 3][comments]<!-- ignore -->.
+> نکته: فرمت `//` یک کامنت را شروع می‌کند که تا پایان خط ادامه دارد. راست همه چیز را در کامنت‌ها نادیده می‌گیرد. ما در [فصل ۳][comments]<!-- ignore --> کامنت‌ها را با جزئیات بیشتری بررسی خواهیم کرد.
 
-Returning to the guessing game program, you now know that `let mut guess` will
-introduce a mutable variable named `guess`. The equal sign (`=`) tells Rust we
-want to bind something to the variable now. On the right of the equal sign is
-the value that `guess` is bound to, which is the result of calling
-`String::new`, a function that returns a new instance of a `String`.
-[`String`][string]<!-- ignore --> is a string type provided by the standard
-library that is a growable, UTF-8 encoded bit of text.
+بازگشت به برنامهٔ بازی حدس عدد، اکنون می‌دانید که `let mut guess` یک متغیر تغییرپذیر به نام `guess` معرفی می‌کند. علامت مساوی (`=`) به راست می‌گوید که می‌خواهیم چیزی را به متغیر متصل کنیم. در سمت راست مساوی مقداری است که `guess` به آن متصل می‌شود، که نتیجهٔ فراخوانی `String::new` است، تابعی که نمونهٔ جدیدی از `String` برمی‌گرداند. [`String`][string]<!-- ignore --> نوع رشته‌ای است که کتابخانهٔ استاندارد فراهم می‌کند و یک تکهٔ متن رشدپذیر و UTF-8 encoded است.
 
-The `::` syntax in the `::new` line indicates that `new` is an associated
-function of the `String` type. An _associated function_ is a function that’s
-implemented on a type, in this case `String`. This `new` function creates a
-new, empty string. You’ll find a `new` function on many types because it’s a
-common name for a function that makes a new value of some kind.
+فرمت `::` در خط `::new` نشان می‌دهد که `new` یک تابع associated از نوع `String` است. یک _تابع associated_ تابعی است که روی یک نوع پیاده‌سازی شده، در این مورد `String`. این تابع `new` یک رشتهٔ جدید و خالی ایجاد می‌کند. تابع `new` را روی بسیاری از انواع خواهید یافت زیرا نام رایجی برای تابعی است که مقدار جدیدی از چیزی می‌سازد.
 
-In full, the `let mut guess = String::new();` line has created a mutable
-variable that is currently bound to a new, empty instance of a `String`. Whew!
+به‌طور کامل، خط `let mut guess = String::new();` یک متغیر تغییرپذیر ایجاد کرده که در حال حاضر به یک نمونهٔ جدید و خالی از `String` متصل است. نفس‌گیر بود!
 
-### Receiving User Input
+### دریافت ورودی کاربر
 
-Recall that we included the input/output functionality from the standard
-library with `use std::io;` on the first line of the program. Now we’ll call
-the `stdin` function from the `io` module, which will allow us to handle user
-input:
+به یاد دارید که با `use std::io;` در خط اول برنامه عملکرد ورودی/خروجی را از کتابخانهٔ استاندارد گنجاندیم. اکنون تابع `stdin` را از ماژول `io` فراخوانی می‌کنیم که به ما امکان مدیریت ورودی کاربر را می‌دهد:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-01/src/main.rs:read}}
 ```
 
-If we hadn’t imported the `io` module with `use std::io;` at the beginning of
-the program, we could still use the function by writing this function call as
-`std::io::stdin`. The `stdin` function returns an instance of
-[`std::io::Stdin`][iostdin]<!-- ignore -->, which is a type that represents a
-handle to the standard input for your terminal.
+اگر ماژول `io` را با `use std::io;` در ابتدای برنامه import نکرده بودیم، می‌توانستیم همچنان تابع را با نوشتن فراخوانی تابع به صورت `std::io::stdin` استفاده کنیم. تابع `stdin` نمونه‌ای از [`std::io::Stdin`][iostdin]<!-- ignore --> برمی‌گرداند که نوعی است که handle به ورودی استاندارد ترمینال شما را نمایندگی می‌کند.
 
-Next, the line `.read_line(&mut guess)` calls the [`read_line`][read_line]<!--
-ignore --> method on the standard input handle to get input from the user.
-We’re also passing `&mut guess` as the argument to `read_line` to tell it what
-string to store the user input in. The full job of `read_line` is to take
-whatever the user types into standard input and append that into a string
-(without overwriting its contents), so we therefore pass that string as an
-argument. The string argument needs to be mutable so that the method can change
-the string’s content.
+سپس، خط `.read_line(&mut guess)` متد [`read_line`][read_line]<!-- ignore --> را روی handle ورودی استاندارد فراخوانی می‌کند تا ورودی را از کاربر بگیرد. ما همچنین `&mut guess` را به‌عنوان آرگومان به `read_line` پاس می‌دهیم تا به آن بگوییم در چه رشته‌ای ورودی کاربر را ذخیره کند. کل کار `read_line` این است که هر آنچه کاربر در ورودی استاندارد تایپ می‌کند بگیرد و آن را به یک رشته اضافه کند (بدون بازنویسی محتوای آن)، بنابراین ما آن رشته را به‌عنوان آرگومان پاس می‌دهیم. آرگومان رشته باید تغییرپذیر باشد تا متد بتواند محتوای رشته را تغییر دهد.
 
-The `&` indicates that this argument is a _reference_, which gives you a way to
-let multiple parts of your code access one piece of data without needing to
-copy that data into memory multiple times. References are a complex feature,
-and one of Rust’s major advantages is how safe and easy it is to use
-references. You don’t need to know a lot of those details to finish this
-program. For now, all you need to know is that, like variables, references are
-immutable by default. Hence, you need to write `&mut guess` rather than
-`&guess` to make it mutable. (Chapter 4 will explain references more
-thoroughly.)
+`&` نشان می‌دهد که این آرگومان یک _reference_ است که راهی به شما می‌دهد تا چند بخش از کد شما به یک تکهٔ داده دسترسی داشته باشند بدون نیاز به کپی کردن آن داده در حافظه چند بار. referenceها ویژگی پیچیده‌ای هستند و یکی از مزایای اصلی راست این است که چقدر امن و آسان استفاده از referenceها. نیازی نیست جزئیات زیادی از آن‌ها را برای تمام کردن این برنامه بدانید. فعلاً، تنها چیزی که باید بدانید این است که، مانند متغیرها، referenceها به‌طور پیش‌فرض immutable هستند. از این رو باید `&mut guess` به جای `&guess` بنویسید تا آن را تغییرپذیر کنید. (فصل ۴ referenceها را کامل‌تر توضیح می‌دهد.)
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="handling-potential-failure-with-the-result-type"></a>
 
-### Handling Potential Failure with `Result`
+### مدیریت شکست احتمالی با نوع `Result`
 
-We’re still working on this line of code. We’re now discussing a third line of
-text, but note that it’s still part of a single logical line of code. The next
-part is this method:
+هنوز روی این خط کد کار می‌کنیم. اکنون در حال بحث دربارهٔ سومین خط متن هستیم، اما توجه کنید که هنوز بخشی از یک خط منطقی کد واحد است. بخش بعدی این متد است:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-01/src/main.rs:expect}}
 ```
 
-We could have written this code as:
+می‌توانستیم این کد را این‌گونه بنویسیم:
 
 ```rust,ignore
 io::stdin().read_line(&mut guess).expect("Failed to read line");
 ```
 
-However, one long line is difficult to read, so it’s best to divide it. It’s
-often wise to introduce a newline and other whitespace to help break up long
-lines when you call a method with the `.method_name()` syntax. Now let’s
-discuss what this line does.
+اما یک خط بلند خواندن را دشوار می‌کند، بنابراین بهتر است آن را تقسیم کنیم. اغلب عاقلانه است که newline و whitespace دیگری برای کمک به شکستن خطوط بلند هنگام فراخوانی متد با فرمت `.method_name()` معرفی کنید. اکنون بیایید بحث کنیم که این خط چه می‌کند.
 
-As mentioned earlier, `read_line` puts whatever the user enters into the string
-we pass to it, but it also returns a `Result` value. [`Result`][result]<!--
-ignore --> is an [_enumeration_][enums]<!-- ignore -->, often called an _enum_,
-which is a type that can be in one of multiple possible states. We call each
-possible state a _variant_.
+همان‌طور که پیش‌تر ذکر شد، `read_line` هر آنچه کاربر وارد می‌کند در رشتهٔ که به آن پاس دادیم می‌گذارد، اما همچنین مقدار `Result` برمی‌گرداند. [`Result`][result]<!-- ignore --> یک [_enumeration_][enums]<!-- ignore --> است، که اغلب _enum_ نامیده می‌شود، نوعی که می‌تواند در یکی از چند حالت ممکن باشد. ما به هر حالت ممکن _variant_ می‌گوییم.
 
-[Chapter 6][enums]<!-- ignore --> will cover enums in more detail. The purpose
-of these `Result` types is to encode error-handling information.
+[فصل ۶][enums]<!-- ignore --> enumها را با جزئیات بیشتری پوشش می‌دهد. هدف این نوع‌های `Result` کدگذاری اطلاعات مدیریت خطا است.
 
-`Result`’s variants are `Ok` and `Err`. The `Ok` variant indicates the
-operation was successful, and it contains the successfully generated value.
-The `Err` variant means the operation failed, and it contains information
-about how or why the operation failed.
+variantهای `Result` `Ok` و `Err` هستند. variant `Ok` نشان می‌دهد عملیات موفق بوده و مقدار تولیدشدهٔ موفق را در خود دارد. variant `Err` به این معنی است که عملیات شکست خورده و اطلاعاتی دربارهٔ اینکه چگونه یا چرا شکست خورده در خود دارد.
 
-Values of the `Result` type, like values of any type, have methods defined on
-them. An instance of `Result` has an [`expect` method][expect]<!-- ignore -->
-that you can call. If this instance of `Result` is an `Err` value, `expect`
-will cause the program to crash and display the message that you passed as an
-argument to `expect`. If the `read_line` method returns an `Err`, it would
-likely be the result of an error coming from the underlying operating system.
-If this instance of `Result` is an `Ok` value, `expect` will take the return
-value that `Ok` is holding and return just that value to you so that you can
-use it. In this case, that value is the number of bytes in the user’s input.
+مقادیر از نوع `Result`، مانند مقادیر از هر نوع دیگر، متدهایی روی خود دارند. نمونهٔ `Result` متدی به نام [`expect`][expect]<!-- ignore --> دارد که می‌توانید فراخوانی کنید. اگر این نمونهٔ `Result` مقدار `Err` باشد، `expect` باعث می‌شود برنامه crash کند و پیامی را که به‌عنوان آرگومان به `expect` پاس داده‌اید نمایش دهد. اگر متد `read_line` `Err` برگرداند، احتمالاً نتیجهٔ خطایی از سیستم‌عامل زیرین است. اگر این نمونهٔ `Result` مقدار `Ok` باشد، `expect` مقدار بازگشتی را که `Ok` در خود دارد می‌گیرد و فقط آن را به شما برمی‌گرداند تا بتوانید استفاده کنید. در این مورد، آن مقدار تعداد بایت‌های ورودی کاربر است.
 
-If you don’t call `expect`, the program will compile, but you’ll get a warning:
+اگر `expect` را فراخوانی نکنید، برنامه کامپایل می‌شود، اما یک هشدار دریافت می‌کنید:
 
 ```console
 {{#include ../listings/ch02-guessing-game-tutorial/no-listing-02-without-expect/output.txt}}
 ```
 
-Rust warns that you haven’t used the `Result` value returned from `read_line`,
-indicating that the program hasn’t handled a possible error.
+راست هشدار می‌دهد که از مقدار `Result` برگردانده‌شده از `read_line` استفاده نکرده‌اید، که نشان می‌دهد برنامه خطای احتمالی را مدیریت نکرده است.
 
-The right way to suppress the warning is to actually write error-handling code,
-but in our case we just want to crash this program when a problem occurs, so we
-can use `expect`. You’ll learn about recovering from errors in [Chapter
-9][recover]<!-- ignore -->.
+راه درست برای حذف هشدار واقعاً نوشتن کد مدیریت خطا است، اما در مورد ما فقط می‌خواهیم این برنامه هنگام بروز مشکل crash کند، بنابراین می‌توانیم از `expect` استفاده کنیم. بازیابی از خطاها را در [فصل ۹][recover]<!-- ignore --> یاد خواهید گرفت.
 
-### Printing Values with `println!` Placeholders
+### چاپ مقادیر با placeholderهای `println!`
 
-Aside from the closing curly bracket, there’s only one more line to discuss in
-the code so far:
+به جز آکولاد بسته، تنها یک خط دیگر برای بحث در کد تا کنون وجود دارد:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-01/src/main.rs:print_guess}}
 ```
 
-This line prints the string that now contains the user’s input. The `{}` set of
-curly brackets is a placeholder: Think of `{}` as little crab pincers that hold
-a value in place. When printing the value of a variable, the variable name can
-go inside the curly brackets. When printing the result of evaluating an
-expression, place empty curly brackets in the format string, then follow the
-format string with a comma-separated list of expressions to print in each empty
-curly bracket placeholder in the same order. Printing a variable and the result
-of an expression in one call to `println!` would look like this:
+این خط رشته‌ای را که اکنون حاوی ورودی کاربر است چاپ می‌کند. مجموعهٔ آکولادها `{}` یک placeholder است: `{}` را مانند انبرک‌های کوچک خرچنگ تصور کنید که مقداری را در جای خود نگه می‌دارند. هنگام چاپ مقدار یک متغیر، نام متغیر می‌تواند داخل آکولادها قرار گیرد. هنگام چاپ نتیجهٔ ارزیابی یک عبارت، آکولادهای خالی را در رشتهٔ فرمت قرار دهید، سپس پس از رشتهٔ فرمت با یک لیست جداشده با کاما از عبارات برای چاپ در هر placeholder آکولاد خالی به همان ترتیب ادامه دهید. چاپ یک متغیر و نتیجهٔ یک عبارت در یک فراخوانی `println!` به این شکل خواهد بود:
 
 ```rust
 let x = 5;
@@ -291,11 +186,11 @@ let y = 10;
 println!("x = {x} and y + 2 = {}", y + 2);
 ```
 
-This code would print `x = 5 and y + 2 = 12`.
+این کد `x = 5 and y + 2 = 12` را چاپ می‌کند.
 
-### Testing the First Part
+### تست اولین بخش
 
-Let’s test the first part of the guessing game. Run it using `cargo run`:
+بیایید اولین بخش بازی حدس عدد را تست کنیم. آن را با `cargo run` اجرا کنید:
 
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial/listing-02-01/
@@ -314,67 +209,39 @@ Please input your guess.
 You guessed: 6
 ```
 
-At this point, the first part of the game is done: We’re getting input from the
-keyboard and then printing it.
+در این نقطه، اولین بخش بازی تمام شده است: ما ورودی را از صفحه‌کلید می‌گیریم و سپس آن را چاپ می‌کنیم.
 
-## Generating a Secret Number
+## تولید یک عدد مخفی
 
-Next, we need to generate a secret number that the user will try to guess. The
-secret number should be different every time so that the game is fun to play
-more than once. We’ll use a random number between 1 and 100 so that the game
-isn’t too difficult. Rust doesn’t yet include random number functionality in
-its standard library. However, the Rust team does provide a [`rand`
-crate][randcrate] with said functionality.
+سپس باید یک عدد مخفی تولید کنیم که کاربر تلاش کند حدس بزند. عدد مخفی باید هر بار متفاوت باشد تا بازی بیش از یک بار بازی کردن لذت‌بخش باشد. ما از عدد تصادفی بین ۱ تا ۱۰۰ استفاده می‌کنیم تا بازی خیلی سخت نباشد. راست هنوز عملکرد عدد تصادفی را در کتابخانهٔ استاندارد خود شامل نمی‌شود. با این حال، تیم راست یک [`rand` crate][randcrate] با چنین عملکردی فراهم می‌کند.
 
 <!-- Old headings. Do not remove or links may break. -->
 <a id="using-a-crate-to-get-more-functionality"></a>
 
-### Increasing Functionality with a Crate
+### افزایش عملکرد با یک crate
 
-Remember that a crate is a collection of Rust source code files. The project
-we’ve been building is a binary crate, which is an executable. The `rand` crate
-is a library crate, which contains code that is intended to be used in other
-programs and can’t be executed on its own.
+به یاد دارید که crate مجموعه‌ای از فایل‌های کد منبع راست است. پروژه‌ای که ساخته‌ایم یک binary crate است که یک اجرایی است. crate `rand` یک library crate است که حاوی کدی است که برای استفاده در برنامه‌های دیگر در نظر گرفته شده و نمی‌تواند به‌تنهایی اجرا شود.
 
-Cargo’s coordination of external crates is where Cargo really shines. Before we
-can write code that uses `rand`, we need to modify the _Cargo.toml_ file to
-include the `rand` crate as a dependency. Open that file now and add the
-following line to the bottom, beneath the `[dependencies]` section header that
-Cargo created for you. Be sure to specify `rand` exactly as we have here, with
-this version number, or the code examples in this tutorial may not work:
+هماهنگی crateهای خارجی توسط Cargo جایی است که Cargo واقعاً می‌درخشد. پیش از اینکه بتوانیم کدی بنویسیم که از `rand` استفاده کند، باید فایل _Cargo.toml_ را تغییر دهیم تا crate `rand` را به‌عنوان وابستگی شامل کنیم. اکنون آن فایل را باز کنید و خط زیر را به پایین، زیر عنوان بخش `[dependencies]` که Cargo برای شما ایجاد کرده، اضافه کنید. مراقب باشید `rand` را دقیقاً همان‌طور که اینجا نشان داده‌ایم با این شمارهٔ نسخه مشخص کنید، یا مثال‌های کد در این آموزش ممکن است کار نکنند:
 
-<!-- When updating the version of `rand` used, also update the version of
-`rand` used in these files so they all match:
+<!-- When updating the version of `rand` used, also update the version of `rand` used in these files so they all match:
 
 * ch01-01-installation.md
 * ch07-04-bringing-paths-into-scope-with-the-use-keyword.md
 * ch14-03-cargo-workspaces.md
 -->
 
-<span class="filename">Filename: Cargo.toml</span>
+<span class="filename">Filename: Cargo.toml
 
 ```toml
 {{#include ../listings/ch02-guessing-game-tutorial/listing-02-02/Cargo.toml:8:}}
 ```
 
-In the _Cargo.toml_ file, everything that follows a header is part of that
-section that continues until another section starts. In `[dependencies]`, you
-tell Cargo which external crates your project depends on and which versions of
-those crates you require. In this case, we specify the `rand` crate with the
-semantic version specifier `0.10.1`. Cargo understands [Semantic
-Versioning][semver]<!-- ignore --> (sometimes called _SemVer_), which is a
-standard for writing version numbers. The specifier `0.10.1` is actually
-shorthand for `^0.10.1`, which means any version that is at least 0.10.1 but
-below 0.11.0.
+در فایل _Cargo.toml_، همه چیزی که پس از یک عنوان می‌آید بخشی از آن بخش است که تا زمانی که بخش دیگری شروع شود ادامه دارد. در `[dependencies]`، به Cargo می‌گویید پروژهٔ شما به کدام crateهای خارجی وابسته است و کدام نسخه‌های آن crateها را نیاز دارید. در این مورد، crate `rand` را با مشخص‌کنندهٔ نسخهٔ semantic `0.10.1` مشخص می‌کنیم. Cargo [Semantic Versioning][semver]<!-- ignore --> (که گاهی _SemVer_ نامیده می‌شود) را می‌فهمد که استانداردی برای نوشتن شمارهٔ نسخه‌هاست. مشخص‌کنندهٔ `0.10.1` در واقع مختصر `^0.10.1` است که به معنی هر نسخه‌ای است که حداقل 0.10.1 باشد اما کمتر از 0.11.0.
 
-Cargo considers these versions to have public APIs compatible with version
-0.10.1, and this specification ensures that you’ll get the latest patch release
-that will still compile with the code in this chapter. Any version 0.11.0 or
-greater is not guaranteed to have the same API as what the following examples
-use.
+Cargo این نسخه‌ها را دارای API عمومی سازگار با نسخهٔ 0.10.1 در نظر می‌گیرد و این مشخصات تضمین می‌کند که آخرین patch release را دریافت خواهید کرد که همچنان با کد در این فصل کامپایل می‌شود. هر نسخهٔ 0.11.0 یا بالاتر تضمین نمی‌شود که همان API را داشته باشد که مثال‌های زیر استفاده می‌کنند.
 
-Now, without changing any of the code, let’s build the project, as shown in
-Listing 2-2.
+اکنون، بدون تغییر هیچ کدی، بیایید پروژه را build کنیم، همان‌طور که در list 2-2 نشان داده شده.
 
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial/listing-02-02/
@@ -382,7 +249,7 @@ rm Cargo.lock
 cargo clean
 cargo build -->
 
-<Listing number="2-2" caption="The output from running `cargo build` after adding the `rand` crate as a dependency">
+<Listing number="2-2" caption="خروجی اجرای `cargo build` پس از افزودن crate `rand` به‌عنوان وابستگی">
 
 ```console
 $ cargo build
@@ -404,30 +271,15 @@ $ cargo build
 
 </Listing>
 
-You may see different version numbers (but they will all be compatible with the
-code, thanks to SemVer!) and different lines (depending on the operating
-system), and the lines may be in a different order.
+ممکن است شمارهٔ نسخه‌های متفاوتی (اما همگی سازگار با کد، به لطف SemVer!) و خطوط متفاوتی (بسته به سیستم‌عامل) ببینید و خطوط ممکن است به ترتیب متفاوتی باشند.
 
-When we include an external dependency, Cargo fetches the latest versions of
-everything that dependency needs from the _registry_, which is a copy of data
-from [Crates.io][cratesio]. Crates.io is where people in the Rust ecosystem
-post their open source Rust projects for others to use.
+وقتی وابستگی خارجی شامل می‌شود، Cargo آخرین نسخهٔ همه چیزی را که آن وابستگی نیاز دارد از _registry_ می‌گیرد که کپی‌ای از دادهٔ [Crates.io][cratesio] است. Crates.io جایی است که مردم در اکوسیستم راست پروژه‌های متن‌باز راست خود را برای استفادهٔ دیگران منتشر می‌کنند.
 
-After updating the registry, Cargo checks the `[dependencies]` section and
-downloads any crates listed that aren’t already downloaded. In this case,
-although we only listed `rand` as a dependency, Cargo also grabbed other crates
-that `rand` depends on to work. After downloading the crates, Rust compiles
-them and then compiles the project with the dependencies available.
+پس از به‌روزرسانی registry، Cargo بخش `[dependencies]` را بررسی می‌کند و هر crate که فهرست شده اما هنوز دانلود نشده را دانلود می‌کند. در این مورد، اگرچه ما فقط `rand` را به‌عنوان وابستگی فهرست کردیم، Cargo همچنین crateهای دیگری را که `rand` برای کار کردن به آن‌ها وابسته است گرفت. پس از دانلود crateها، راست آن‌ها را کامپایل کرده و سپس پروژه را با وابستگی‌های در دسترس کامپایل می‌کند.
 
-If you immediately run `cargo build` again without making any changes, you
-won’t get any output aside from the `Finished` line. Cargo knows it has already
-downloaded and compiled the dependencies, and you haven’t changed anything
-about them in your _Cargo.toml_ file. Cargo also knows that you haven’t changed
-anything about your code, so it doesn’t recompile that either. With nothing to
-do, it simply exits.
+اگر بلافاصله `cargo build` را دوباره بدون هیچ تغییری اجرا کنید، هیچ خروجی‌ای جز خط `Finished` نخواهید دید. Cargo می‌داند که قبلاً وابستگی‌ها را دانلود و کامپایل کرده و شما چیزی در فایل _Cargo.toml_ خود دربارهٔ آن‌ها تغییر نداده‌اید. Cargo همچنین می‌داند که شما چیزی در کد خود تغییر نداده‌اید، بنابراین آن را هم دوباره کامپایل نمی‌کند. با هیچ کاری برای انجام، به سادگی خارج می‌شود.
 
-If you open the _src/main.rs_ file, make a trivial change, and then save it and
-build again, you’ll only see two lines of output:
+اگر فایل _src/main.rs_ را باز کنید، تغییری جزئی ایجاد کنید، ذخیره کنید و دوباره build کنید، تنها دو خط خروجی خواهید دید:
 
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial/listing-02-02/
@@ -440,43 +292,20 @@ $ cargo build
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
 ```
 
-These lines show that Cargo only updates the build with your tiny change to the
-_src/main.rs_ file. Your dependencies haven’t changed, so Cargo knows it can
-reuse what it has already downloaded and compiled for those.
+این خطوط نشان می‌دهند که Cargo تنها build را با تغییر جزئی شما در فایل _src/main.rs_ به‌روزرسانی می‌کند. وابستگی‌های شما تغییر نکرده‌اند، بنابراین Cargo می‌داند می‌تواند از آنچه قبلاً برای آن‌ها دانلود و کامپایل کرده دوباره استفاده کند.
 
 <!-- Old headings. Do not remove or links may break. -->
 <a id="ensuring-reproducible-builds-with-the-cargo-lock-file"></a>
 
-#### Ensuring Reproducible Builds
+#### تضمین buildهای reproducible
 
-Cargo has a mechanism that ensures that you can rebuild the same artifact every
-time you or anyone else builds your code: Cargo will use only the versions of
-the dependencies you specified until you indicate otherwise. For example, say
-that next week version 0.10.2 of the `rand` crate comes out, and that version
-contains an important bug fix, but it also contains a regression that will
-break your code. To handle this, Rust creates the _Cargo.lock_ file the first
-time you run `cargo build`, so we now have this in the _guessing_game_
-directory.
+Cargo مکانیزمی دارد که تضمین می‌کند بتوانید هر بار که شما یا هر کس دیگری کد شما را build می‌کند همان artifact را بازسازی کنید: Cargo تنها از نسخه‌های وابستگی‌هایی که مشخص کرده‌اید استفاده می‌کند تا وقتی که خلافش را نشان دهید. برای مثال، فرض کنید هفتهٔ بعد نسخهٔ 0.10.2 crate `rand` منتشر شود و آن نسخه شامل یک bug fix مهم باشد، اما همچنین یک regression داشته باشد که کد شما را بشکند. برای مدیریت این، راست اولین بار که `cargo build` را اجرا می‌کنید فایل _Cargo.lock_ را ایجاد می‌کند، بنابراین اکنون این را در پوشهٔ _guessing_game_ داریم.
 
-When you build a project for the first time, Cargo figures out all the versions
-of the dependencies that fit the criteria and then writes them to the
-_Cargo.lock_ file. When you build your project in the future, Cargo will see
-that the _Cargo.lock_ file exists and will use the versions specified there
-rather than doing all the work of figuring out versions again. This lets you
-have a reproducible build automatically. In other words, your project will
-remain at 0.10.1 until you explicitly upgrade, thanks to the _Cargo.lock_ file.
-Because the _Cargo.lock_ file is important for reproducible builds, it’s often
-checked into source control with the rest of the code in your project.
+وقتی پروژه‌ای را برای اولین بار build می‌کنید، Cargo تمام نسخه‌های وابستگی‌ها که با معیارها مطابقت دارند را تعیین می‌کند و سپس آن‌ها را در فایل _Cargo.lock_ می‌نویسد. وقتی پروژهٔ خود را در آینده build می‌کنید، Cargo خواهد دید که فایل _Cargo.lock_ وجود دارد و به جای انجام تمام کار تعیین نسخه‌ها دوباره از نسخه‌های مشخص‌شدهٔ آنجا استفاده می‌کند. این به شما امکان می‌دهد build reproducible به‌طور خودکار داشته باشید. به عبارت دیگر، پروژهٔ شما روی 0.10.1 باقی می‌ماند تا وقتی که به‌طور صریح upgrade کنید، به لطف فایل _Cargo.lock_. از آنجا که فایل _Cargo.lock_ برای buildهای reproducible مهم است، اغلب همراه با بقیهٔ کد پروژهٔ شما به source control commit می‌شود.
 
-#### Updating a Crate to Get a New Version
+#### به‌روزرسانی یک crate برای دریافت نسخهٔ جدید
 
-When you _do_ want to update a crate, Cargo provides the command `update`,
-which will ignore the _Cargo.lock_ file and figure out all the latest versions
-that fit your specifications in _Cargo.toml_. Cargo will then write those
-versions to the _Cargo.lock_ file. Otherwise, by default, Cargo will only look
-for versions greater than 0.10.1 and less than 0.11.0. If the `rand` crate has
-released the two new versions 0.10.2 and 0.999.0, you would see the following if
-you ran `cargo update`:
+وقتی _می‌خواهید_ یک crate را به‌روزرسانی کنید، Cargo دستور `update` را فراهم می‌کند که فایل _Cargo.lock_ را نادیده می‌گیرد و تمام آخرین نسخه‌هایی که با مشخصات شما در _Cargo.toml_ مطابقت دارند را تعیین می‌کند. Cargo سپس آن نسخه‌ها را در فایل _Cargo.lock_ می‌نویسد. در غیر این صورت، به‌طور پیش‌فرض، Cargo تنها به دنبال نسخه‌های بزرگ‌تر از 0.10.1 و کوچک‌تر از 0.11.0 می‌گردد. اگر crate `rand` دو نسخهٔ جدید 0.10.2 و 0.999.0 منتشر کرده باشد، اگر `cargo update` را اجرا کنید این را خواهید دید:
 
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial/listing-02-02/
@@ -491,34 +320,22 @@ $ cargo update
     Updating rand v0.10.1 -> v0.10.2 (available: v0.999.0)
 ```
 
-Cargo ignores the 0.999.0 release. At this point, you would also notice a
-change in your _Cargo.lock_ file noting that the version of the `rand` crate
-you are now using is 0.10.2. To use `rand` version 0.999.0 or any version in the
-0.999._x_ series, you’d have to update the _Cargo.toml_ file to look like this
-instead (don’t actually make this change because the following examples assume
-you’re using `rand` 0.10):
+Cargo انتشار 0.999.0 را نادیده می‌گیرد. در این نقطه، همچنین تغییری در فایل _Cargo.lock_ خود خواهید دید که نشان می‌دهد نسخهٔ crate `rand` که اکنون استفاده می‌کنید 0.10.2 است. برای استفاده از نسخهٔ 0.999.0 `rand` یا هر نسخه‌ای در سری 0.999._x_، باید فایل _Cargo.toml_ را به جای آن به این شکل به‌روزرسانی کنید (در واقع این تغییر را انجام ندهید زیرا مثال‌های زیر فرض می‌کنند شما از `rand` 0.10 استفاده می‌کنید):
 
 ```toml
 [dependencies]
 rand = "0.999.0"
 ```
 
-The next time you run `cargo build`, Cargo will update the registry of crates
-available and reevaluate your `rand` requirements according to the new version
-you have specified.
+دفعهٔ بعد که `cargo build` را اجرا کنید، Cargo registry crateهای موجود را به‌روزرسانی می‌کند و نیازمندی‌های `rand` شما را طبق نسخهٔ جدیدی که مشخص کرده‌اید دوباره ارزیابی می‌کند.
 
-There’s a lot more to say about [Cargo][doccargo]<!-- ignore --> and [its
-ecosystem][doccratesio]<!-- ignore -->, which we’ll discuss in Chapter 14, but
-for now, that’s all you need to know. Cargo makes it very easy to reuse
-libraries, so Rustaceans are able to write smaller projects that are assembled
-from a number of packages.
+چیزهای بسیار بیشتری برای گفتن دربارهٔ [Cargo][doccargo]<!-- ignore --> و [اکوسیستم آن][doccratesio]<!-- ignore --> وجود دارد که در فصل ۱۴ بررسی خواهیم کرد، اما فعلاً، این همهٔ چیزی است که باید بدانید. Cargo استفادهٔ مجدد از کتابخانه‌ها را بسیار آسان می‌کند، بنابراین راستی‌ها قادرند پروژه‌های کوچک‌تری بنویسند که از تعدادی بسته اسمبل شده‌اند.
 
-### Generating a Random Number
+### تولید یک عدد تصادفی
 
-Let’s start using `rand` to generate a number to guess. The next step is to
-update _src/main.rs_, as shown in Listing 2-3.
+بیایید شروع به استفاده از `rand` برای تولید عددی برای حدس زدن کنیم. گام بعدی به‌روزرسانی _src/main.rs_ است، همان‌طور که در list 2-3 نشان داده شده.
 
-<Listing number="2-3" file-name="src/main.rs" caption="Adding code to generate a random number">
+<Listing number="2-3" file-name="src/main.rs" caption="افزودن کد برای تولید عدد تصادفی">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-03/src/main.rs:all}}
@@ -526,36 +343,15 @@ update _src/main.rs_, as shown in Listing 2-3.
 
 </Listing>
 
-First, we add the line `use rand::prelude::*;`. The `prelude` module contains
-the most commonly used parts of the `rand` crate, and `use` makes those items
-available in our program's scope.
+اول، خط `use rand::prelude::*;` را اضافه می‌کنیم. ماژول `prelude` رایج‌ترین بخش‌های crate `rand` را در خود دارد و `use` آن آیتم‌ها را در scope برنامهٔ ما در دسترس قرار می‌دهد.
 
-Next, we’re adding two lines in the middle. In the first line, we call the
-`rand::rng` function that gives us the particular random number generator we’re
-going to use: one that is local to the current thread of execution and is
-seeded by the operating system. Then, we call the `random_range` method on the
-random number generator. This method is defined by the `RngExt` trait that is
-part of the `rand::prelude` module that we brought into scope with the `use
-rand::prelude::*;` statement. The `random_range` method takes a range
-expression as an argument and generates a random number in the range. The kind
-of range expression we’re using here takes the form `start..=end` and is
-inclusive on the lower and upper bounds, so we need to specify `1..=100` to
-request a number between 1 and 100.
+سپس دو خط در میانه اضافه می‌کنیم. در خط اول، تابع `rand::rng` را فراخوانی می‌کنیم که generator عدد تصادفی خاصی را که استفاده خواهیم کرد به ما می‌دهد: یکی که محلی برای thread فعلی اجرای است و توسط سیستم‌عامل seed شده است. سپس متد `random_range` را روی generator عدد تصادفی فراخوانی می‌کنیم. این متد توسط trait `RngExt` که بخشی از ماژول `rand::prelude` است و با دستور `use rand::prelude::*;` به scope آوردیم تعریف شده است. متد `random_range` یک عبارت range را به‌عنوان آرگومان می‌گیرد و عدد تصادفی‌ای در آن range تولید می‌کند. نوع عبارت range که اینجا استفاده می‌کنیم فرم `start..=end` دارد و روی حدود پایین و بالا inclusive است، بنابراین باید `1..=100` مشخص کنیم تا عددی بین ۱ و ۱۰۰ درخواست کنیم.
 
-> Note: You won’t just know what to bring into scope and which methods and
-> functions to call from a crate, so each crate has documentation with
-> instructions for using it. Another neat feature of Cargo is that running the
-> `cargo doc --open` command will build documentation provided by all your
-> dependencies locally and open it in your browser. If you’re interested in
-> other functionality in the `rand` crate, for example, run `cargo doc --open`
-> and click `rand` in the sidebar on the left.
+> نکته: شما به‌طور خودکار نمی‌دانید چه چیزی را باید به scope بیاورید و کدام متدها و توابع را از یک crate فراخوانی کنید، بنابراین هر crate مستنداتی با دستورالعمل استفاده دارد. یک ویژگی جالب دیگر Cargo این است که اجرای دستور `cargo doc --open` مستندات فراهم‌شده توسط تمام وابستگی‌های شما را به‌صورت محلی build کرده و در مرورگر باز می‌کند. اگر به عملکرد دیگری در crate `rand` علاقه‌مندید، برای مثال، `cargo doc --open` را اجرا کنید و `rand` را در sidebar سمت چپ کلیک کنید.
 
-The second new line prints the secret number. This is useful while we’re
-developing the program to be able to test it, but we’ll delete it from the
-final version. It’s not much of a game if the program prints the answer as soon
-as it starts!
+خط جدید دوم عدد مخفی را چاپ می‌کند. این هنگام توسعهٔ برنامه برای تست آن مفید است، اما از نسخهٔ نهایی حذفش خواهیم کرد. بازی چندان بازی نیست اگر برنامه پاسخ را به محض شروع چاپ کند!
 
-Try running the program a few times:
+برنامه را چند بار اجرا کنید:
 
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial/listing-02-03/
@@ -586,19 +382,13 @@ Please input your guess.
 You guessed: 5
 ```
 
-You should get different random numbers, and they should all be numbers between
-1 and 100. If you get warnings, they are safe to ignore. If you get errors,
-please check that you have `rand = "0.10.1"` in your *Cargo.toml* as future
-versions of `rand` may have a different API, but any version in the `0.10`
-series should work with the code in this chapter.
+باید اعداد تصادفی متفاوتی بگیرید و همه باید اعدادی بین ۱ و ۱۰۰ باشند. اگر هشدار دریافت کردید، نادیده گرفتن آن‌ها امن است. اگر خطا دریافت کردید، لطفاً بررسی کنید که `rand = "0.10.1"` را در *Cargo.toml* خود دارید زیرا نسخه‌های آیندهٔ `rand` ممکن است API متفاوتی داشته باشند، اما هر نسخهٔ سری `0.10` باید با کد در این فصل کار کند.
 
-## Comparing the Guess to the Secret Number
+## مقایسهٔ حدس با عدد مخفی
 
-Now that we have user input and a random number, we can compare them. That step
-is shown in Listing 2-4. Note that this code won’t compile just yet, as we will
-explain.
+اکنون که ورودی کاربر و یک عدد تصادفی داریم، می‌توانیم آن‌ها را مقایسه کنیم. آن گام در list 2-4 نشان داده شده است. توجه کنید این کد هنوز کامپایل نمی‌شود، همان‌طور که توضیح خواهیم داد.
 
-<Listing number="2-4" file-name="src/main.rs" caption="Handling the possible return values of comparing two numbers">
+<Listing number="2-4" file-name="src/main.rs" caption="مدیریت مقادیر بازگشتی ممکن از مقایسهٔ دو عدد">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-04/src/main.rs:here}}
@@ -606,44 +396,17 @@ explain.
 
 </Listing>
 
-First, we add another `use` statement, bringing a type called
-`std::cmp::Ordering` into scope from the standard library. The `Ordering` type
-is another enum and has the variants `Less`, `Greater`, and `Equal`. These are
-the three outcomes that are possible when you compare two values.
+اول، دستور `use` دیگری اضافه می‌کنیم که نوعی به نام `std::cmp::Ordering` را از کتابخانهٔ استاندارد به scope می‌آورد. نوع `Ordering` یک enum دیگر است و variantهای `Less`، `Greater` و `Equal` را دارد. این سه نتیجهٔ ممکن هنگام مقایسهٔ دو مقدار هستند.
 
-Then, we add five new lines at the bottom that use the `Ordering` type. The
-`cmp` method compares two values and can be called on anything that can be
-compared. It takes a reference to whatever you want to compare with: Here, it’s
-comparing `guess` to `secret_number`. Then, it returns a variant of the
-`Ordering` enum we brought into scope with the `use` statement. We use a
-[`match`][match]<!-- ignore --> expression to decide what to do next based on
-which variant of `Ordering` was returned from the call to `cmp` with the values
-in `guess` and `secret_number`.
+سپس پنج خط جدید به پایین اضافه می‌کنیم که از نوع `Ordering` استفاده می‌کنند. متد `cmp` دو مقدار را مقایسه می‌کند و می‌تواند روی هر چیزی که قابل مقایسه باشد فراخوانی شود. reference به هر آنچه می‌خواهید با آن مقایسه کنید را می‌گیرد: در اینجا `guess` را با `secret_number` مقایسه می‌کند. سپس variantی از enum `Ordering` را که با دستور `use` به scope آوردیم برمی‌گرداند. ما از عبارت [`match`][match]<!-- ignore --> برای تصمیم‌گیری دربارهٔ اینکه چه کاری در ادامه انجام دهیم بر اساس اینکه کدام variant `Ordering` از فراخوانی `cmp` با مقادیر `guess` و `secret_number` برگشت داده شده استفاده می‌کنیم.
 
-A `match` expression is made up of _arms_. An arm consists of a _pattern_ to
-match against, and the code that should be run if the value given to `match`
-fits that arm’s pattern. Rust takes the value given to `match` and looks
-through each arm’s pattern in turn. Patterns and the `match` construct are
-powerful Rust features: They let you express a variety of situations your code
-might encounter, and they make sure you handle them all. These features will be
-covered in detail in Chapter 6 and Chapter 19, respectively.
+یک عبارت `match` از _armها_ تشکیل شده است. یک arm شامل یک _pattern_ برای تطبیق با آن و کدی که باید هنگام تطبیق مقدار داده‌شده به `match` با pattern آن arm اجرا شود تشکیل شده است. راست مقدار داده‌شده به `match` را می‌گیرد و هر pattern arm را به ترتیب بررسی می‌کند. patternها و construct `match` ویژگی‌های قدرتمند راست هستند: آن‌ها به شما امکان می‌دهند طیف وسیعی از وضعیت‌هایی را که کد شما ممکن است با آن‌ها مواجه شود بیان کنید و تضمین می‌کنند که همهٔ آن‌ها را مدیریت می‌کنید. این ویژگی‌ها به ترتیب در فصل ۶ و فصل ۱۹ با جزئیات پوشش داده خواهند شد.
 
-Let’s walk through an example with the `match` expression we use here. Say that
-the user has guessed 50 and the randomly generated secret number this time is
-38.
+بیایید مثالی را با عبارت `match` که اینجا استفاده می‌کنیم بررسی کنیم. فرض کنید کاربر ۵۰ حدس زده و عدد مخفی تولیدشدهٔ تصادفی این بار ۳۸ است.
 
-When the code compares 50 to 38, the `cmp` method will return
-`Ordering::Greater` because 50 is greater than 38. The `match` expression gets
-the `Ordering::Greater` value and starts checking each arm’s pattern. It looks
-at the first arm’s pattern, `Ordering::Less`, and sees that the value
-`Ordering::Greater` does not match `Ordering::Less`, so it ignores the code in
-that arm and moves to the next arm. The next arm’s pattern is
-`Ordering::Greater`, which _does_ match `Ordering::Greater`! The associated
-code in that arm will execute and print `Too big!` to the screen. The `match`
-expression ends after the first successful match, so it won’t look at the last
-arm in this scenario.
+وقتی کد ۵۰ را با ۳۸ مقایسه می‌کند، متد `cmp` `Ordering::Greater` را برمی‌گرداند زیرا ۵۰ بزرگ‌تر از ۳۸ است. عبارت `match` مقدار `Ordering::Greater` را می‌گیرد و شروع به بررسی pattern هر arm می‌کند. pattern اولین arm، `Ordering::Less` را بررسی می‌کند و می‌بیند که مقدار `Ordering::Greater` با `Ordering::Less` تطبیق ندارد، بنابراین کد در آن arm را نادیده می‌گیرد و به arm بعدی می‌رود. pattern arm بعدی `Ordering::Greater` است که _با_ `Ordering::Greater` تطبیق دارد! کد associated در آن arm اجرا می‌شود و `Too big!` را روی صفحه چاپ می‌کند. عبارت `match` پس از اولین تطبیق موفق پایان می‌یابد، بنابراین در این سناریو arm آخر را بررسی نمی‌کند.
 
-However, the code in Listing 2-4 won’t compile yet. Let’s try it:
+اما کد در list 2-4 هنوز کامپایل نمی‌شود. بیایید آن را امتحان کنیم:
 
 <!--
 The error numbers in this output should be that of the code **WITHOUT** the
@@ -654,80 +417,33 @@ anchor or snip comments
 {{#include ../listings/ch02-guessing-game-tutorial/listing-02-04/output.txt}}
 ```
 
-The core of the error states that there are _mismatched types_. Rust has a
-strong, static type system. However, it also has type inference. When we wrote
-`let mut guess = String::new()`, Rust was able to infer that `guess` should be
-a `String` and didn’t make us write the type. The `secret_number`, on the other
-hand, is a number type. A few of Rust’s number types can have a value between 1
-and 100: `i32`, a 32-bit number; `u32`, an unsigned 32-bit number; `i64`, a
-64-bit number; as well as others. Unless otherwise specified, Rust defaults to
-an `i32`, which is the type of `secret_number` unless you add type information
-elsewhere that would cause Rust to infer a different numerical type. The reason
-for the error is that Rust cannot compare a string and a number type.
+هستهٔ خطا بیان می‌کند که _mismatched types_ وجود دارد. راست سیستم نوعی قوی و static دارد. با این حال، type inference نیز دارد. وقتی `let mut guess = String::new()` نوشتیم، راست توانست استنباط کند که `guess` باید `String` باشد و ما را مجبور نکرد نوع را بنویسیم. `secret_number`، از سوی دیگر، یک نوع عددی است. چند نوع عددی راست می‌توانند مقداری بین ۱ و ۱۰۰ داشته باشند: `i32`، عدد ۳۲-بیتی؛ `u32`، عدد ۳۲-بیتی بدون علامت؛ `i64`، عدد ۶۴-بیتی؛ و دیگران. مگر اینکه خلافش مشخص شود، راست به‌طور پیش‌فرض `i32` استفاده می‌کند که نوع `secret_number` است مگر اینکه اطلاعات نوعی دیگری اضافه کنید که باعث شود راست نوع عددی متفاوتی استنباط کند. دلیل خطا این است که راست نمی‌تواند یک string و یک نوع عددی را مقایسه کند.
 
-Ultimately, we want to convert the `String` the program reads as input into a
-number type so that we can compare it numerically to the secret number. We do
-so by adding this line to the `main` function body:
+در نهایت، می‌خواهیم `String` که برنامه به‌عنوان ورودی می‌خواند را به یک نوع عددی تبدیل کنیم تا بتوانیم آن را به‌طور عددی با عدد مخفی مقایسه کنیم. ما این کار را با افزودن این خط به بدنهٔ تابع `main` انجام می‌دهیم:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Filename: src/main.rs
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/no-listing-03-convert-string-to-number/src/main.rs:here}}
 ```
 
-The line is:
+خط این است:
 
 ```rust,ignore
 let guess: u32 = guess.trim().parse().expect("Please type a number!");
 ```
 
-We create a variable named `guess`. But wait, doesn’t the program already have
-a variable named `guess`? It does, but helpfully Rust allows us to shadow the
-previous value of `guess` with a new one. _Shadowing_ lets us reuse the `guess`
-variable name rather than forcing us to create two unique variables, such as
-`guess_str` and `guess`, for example. We’ll cover this in more detail in
-[Chapter 3][shadowing]<!-- ignore -->, but for now, know that this feature is
-often used when you want to convert a value from one type to another type.
+ما متغیری به نام `guess` ایجاد می‌کنیم. اما صبر کنید، آیا برنامه از پیش متغیری به نام `guess` ندارد؟ دارد، اما به‌طور مفید راست به ما اجازه می‌دهد مقدار پیشین `guess` را با مقدار جدید shadow کنیم. _Shadowing_ به ما امکان می‌دهد نام متغیر `guess` را دوباره استفاده کنیم به جای اجبار به ایجاد دو متغیر منحصربه‌فرد، مانند `guess_str` و `guess`، برای مثال. ما این را با جزئیات بیشتر در [فصل ۳][shadowing]<!-- ignore --> پوشش خواهیم داد، اما فعلاً بدانید که این ویژگی اغلب هنگامی که می‌خواهید مقداری را از یک نوع به نوع دیگر تبدیل کنید استفاده می‌شود.
 
-We bind this new variable to the expression `guess.trim().parse()`. The `guess`
-in the expression refers to the original `guess` variable that contained the
-input as a string. The `trim` method on a `String` instance will eliminate any
-whitespace at the beginning and end, which we must do before we can convert the
-string to a `u32`, which can only contain numerical data. The user must press
-<kbd>enter</kbd> to satisfy `read_line` and input their guess, which adds a
-newline character to the string. For example, if the user types <kbd>5</kbd> and
-presses <kbd>enter</kbd>, `guess` looks like this: `5\n`. The `\n` represents
-“newline.” (On Windows, pressing <kbd>enter</kbd> results in a carriage return
-and a newline, `\r\n`.) The `trim` method eliminates `\n` or `\r\n`, resulting
-in just `5`.
+ما این متغیر جدید را به عبارت `guess.trim().parse()` متصل می‌کنیم. `guess` در عبارت به متغیر اصلی `guess` اشاره دارد که ورودی را به‌عنوان string در خود داشت. متد `trim` روی نمونهٔ `String` هر whitespace در ابتدا و انتها را حذف می‌کند، که باید پیش از تبدیل string به `u32` انجام دهیم که تنها می‌تواند دادهٔ عددی داشته باشد. کاربر باید <kbd>enter</kbd> را فشار دهد تا `read_line` را راضی کند و حدس خود را وارد کند، که کاراکتر newline را به string اضافه می‌کند. برای مثال، اگر کاربر <kbd>5</kbd> را تایپ کند و <kbd>enter</kbd> را فشار دهد، `guess` به این شکل خواهد بود: `5\n`. `\n` newline را نمایندگی می‌کند. (روی Windows، فشار دادن <kbd>enter</kbd> carriage return و newline، `\r\n`، تولید می‌کند.) متد `trim` `\n` یا `\r\n` را حذف می‌کند و فقط `5` باقی می‌ماند.
 
-The [`parse` method on strings][parse]<!-- ignore --> converts a string to
-another type. Here, we use it to convert from a string to a number. We need to
-tell Rust the exact number type we want by using `let guess: u32`. The colon
-(`:`) after `guess` tells Rust we’ll annotate the variable’s type. Rust has a
-few built-in number types; the `u32` seen here is an unsigned, 32-bit integer.
-It’s a good default choice for a small positive number. You’ll learn about
-other number types in [Chapter 3][integers]<!-- ignore -->.
+متد [`parse` روی stringها][parse]<!-- ignore --> یک string را به نوع دیگری تبدیل می‌کند. در اینجا، ما از آن برای تبدیل از string به عدد استفاده می‌کنیم. باید به راست بگوییم دقیقاً کدام نوع عددی را می‌خواهیم با استفاده از `let guess: u32`. دونقطه (`:`) پس از `guess` به راست می‌گوید که نوع متغیر را annotate خواهیم کرد. راست چند نوع عددی built-in دارد؛ `u32` که اینجا دیده می‌شود یک integer ۳۲-بیتی بدون علامت است. انتخاب خوبی به‌عنوان پیش‌فرض برای عدد مثبت کوچک است. انواع عددی دیگر را در [فصل ۳][integers]<!-- ignore --> یاد خواهید گرفت.
 
-Additionally, the `u32` annotation in this example program and the comparison
-with `secret_number` means Rust will infer that `secret_number` should be a
-`u32` as well. So, now the comparison will be between two values of the same
-type!
+علاوه بر این، annotate `u32` در این برنامهٔ مثال و مقایسه با `secret_number` به این معنی است که راست استنباط خواهد کرد که `secret_number` نیز باید `u32` باشد. بنابراین، اکنون مقایسه بین دو مقدار از همان نوع خواهد بود!
 
-The `parse` method will only work on characters that can logically be converted
-into numbers and so can easily cause errors. If, for example, the string
-contained `A👍%`, there would be no way to convert that to a number. Because it
-might fail, the `parse` method returns a `Result` type, much as the `read_line`
-method does (discussed earlier in [“Handling Potential Failure with
-`Result`”](#handling-potential-failure-with-result)<!-- ignore -->). We’ll treat
-this `Result` the same way by using the `expect` method again. If `parse`
-returns an `Err` `Result` variant because it couldn’t create a number from the
-string, the `expect` call will crash the game and print the message we give it.
-If `parse` can successfully convert the string to a number, it will return the
-`Ok` variant of `Result`, and `expect` will return the number that we want from
-the `Ok` value.
+متد `parse` تنها روی کاراکترهایی کار می‌کند که به‌طور منطقی قابل تبدیل به اعداد باشند و بنابراین می‌تواند به‌راحتی باعث خطا شود. اگر، برای مثال، string حاوی `A👍%` باشد، هیچ راهی برای تبدیل آن به عدد وجود نخواهد داشت. از آنجا که ممکن است شکست بخورد، متد `parse` نوع `Result` برمی‌گرداند، مانند متد `read_line` (که پیش‌تر در [«مدیریت شکست احتمالی با نوع `Result`»](#handling-potential-failure-with-result)<!-- ignore --> بحث شد). ما با این `Result` همان‌طور برخورد می‌کنیم با استفادهٔ دوباره از متد `expect`. اگر `parse` variant `Err` `Result` را به دلیل ناتوانی در ایجاد عدد از string برگرداند، فراخوانی `expect` باعث crash بازی می‌شود و پیامی را که به آن داده‌ایم چاپ می‌کند. اگر `parse` بتواند string را به عدد به‌طور موفقیت‌آمیزی تبدیل کند، variant `Ok` `Result` را برمی‌گرداند و `expect` عددی را که از مقدار `Ok` می‌خواهیم برمی‌گرداند.
 
-Let’s run the program now:
+بیایید برنامه را اکنون اجرا کنیم:
 
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial/no-listing-03-convert-string-to-number/
@@ -749,36 +465,23 @@ You guessed: 76
 Too big!
 ```
 
-Nice! Even though spaces were added before the guess, the program still figured
-out that the user guessed 76. Run the program a few times to verify the
-different behavior with different kinds of input: Guess the number correctly,
-guess a number that is too high, and guess a number that is too low.
+عالی! حتی با وجود اینکه فاصله پیش از حدس اضافه شده بود، برنامه همچنان متوجه شد که کاربر ۷۶ حدس زده است. برنامه را چند بار اجرا کنید تا رفتار متفاوت با ورودی‌های متفاوت را تأیید کنید: عدد را به‌درستی حدس بزنید، عددی خیلی بزرگ حدس بزنید و عددی خیلی کوچک حدس بزنید.
 
-We have most of the game working now, but the user can make only one guess.
-Let’s change that by adding a loop!
+ما بیشتر بازی را کار کرده‌ایم، اما کاربر می‌تواند تنها یک حدس بزند. بیایید آن را با افزودن یک حلقه تغییر دهیم!
 
-## Allowing Multiple Guesses with Looping
+## اجازهٔ چند حدس با حلقه
 
-The `loop` keyword creates an infinite loop. We’ll add a loop to give users
-more chances at guessing the number:
+کلیدواژهٔ `loop` یک حلقهٔ بی‌نهایت ایجاد می‌کند. ما یک حلقه اضافه می‌کنیم تا به کاربران شانس بیشتری برای حدس زدن عدد بدهیم:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Filename: src/main.rs
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/no-listing-04-looping/src/main.rs:here}}
 ```
 
-As you can see, we’ve moved everything from the guess input prompt onward into
-a loop. Be sure to indent the lines inside the loop another four spaces each
-and run the program again. The program will now ask for another guess forever,
-which actually introduces a new problem. It doesn’t seem like the user can quit!
+همان‌طور که می‌بینید، ما همه چیز را از prompt ورودی حدس به داخل حلقه منتقل کرده‌ایم. مراقب باشید خطوط داخل حلقه را چهار فاصلهٔ دیگر indent کنید و برنامه را دوباره اجرا کنید. برنامه اکنون برای همیشه حدس دیگری می‌خواهد، که در واقع مشکل جدیدی معرفی می‌کند. به نظر نمی‌رسد کاربر بتواند خارج شود!
 
-The user could always interrupt the program by using the keyboard shortcut
-<kbd>ctrl</kbd>-<kbd>C</kbd>. But there’s another way to escape this insatiable
-monster, as mentioned in the `parse` discussion in [“Comparing the Guess to the
-Secret Number”](#comparing-the-guess-to-the-secret-number)<!-- ignore -->: If
-the user enters a non-number answer, the program will crash. We can take
-advantage of that to allow the user to quit, as shown here:
+کاربر همیشه می‌تواند برنامه را با استفاده از میانبر صفحه‌کلید <kbd>ctrl</kbd>-<kbd>C</kbd> متوقف کند. اما راه دیگری برای فرار از این هیولای سیری‌ناپذیر وجود دارد، همان‌طور که در بحث `parse` در [«مقایسهٔ حدس با عدد مخفی»](#comparing-the-guess-to-the-secret-number)<!-- ignore --> ذکر شد: اگر کاربر پاسخی غیرعددی وارد کند، برنامه crash خواهد کرد. ما می‌توانیم از این برای اجازه دادن به کاربر برای خروج استفاده کنیم، همان‌طور که اینجا نشان داده شده:
 
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial/no-listing-04-looping/
@@ -817,32 +520,25 @@ Please type a number!: ParseIntError { kind: InvalidDigit }
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 ```
 
-Typing `quit` will quit the game, but as you’ll notice, so will entering any
-other non-number input. This is suboptimal, to say the least; we want the game
-to also stop when the correct number is guessed.
+تایپ کردن `quit` بازی را ترک می‌کند، اما همان‌طور که متوجه خواهید شد، هر ورودی غیرعددی دیگر نیز همین کار را می‌کند. این suboptimal است، به کمترین بیان؛ ما می‌خواهیم بازی وقتی عدد درست حدس زده شد نیز متوقف شود.
 
-### Quitting After a Correct Guess
+### خروج پس از حدس درست
 
-Let’s program the game to quit when the user wins by adding a `break` statement:
+بیایید بازی را طوری برنامه‌نویسی کنیم که هنگام برد کاربر خارج شود با افزودن دستور `break`:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Filename: src/main.rs
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/no-listing-05-quitting/src/main.rs:here}}
 ```
 
-Adding the `break` line after `You win!` makes the program exit the loop when
-the user guesses the secret number correctly. Exiting the loop also means
-exiting the program, because the loop is the last part of `main`.
+افزودن خط `break` پس از `You win!` باعث می‌شود برنامه از حلقه هنگامی که کاربر عدد مخفی را به‌درستی حدس می‌زند خارج شود. خروج از حلقه همچنین به معنی خروج از برنامه است، زیرا حلقه آخرین بخش `main` است.
 
-### Handling Invalid Input
+### مدیریت ورودی نامعتبر
 
-To further refine the game’s behavior, rather than crashing the program when
-the user inputs a non-number, let’s make the game ignore a non-number so that
-the user can continue guessing. We can do that by altering the line where
-`guess` is converted from a `String` to a `u32`, as shown in Listing 2-5.
+برای اصلاح بیشتر رفتار بازی، به جای crash کردن برنامه هنگامی که کاربر ورودی غیرعددی می‌دهد، بیایید بازی را طوری کنیم که ورودی غیرعددی را نادیده بگیرد تا کاربر بتواند به حدس زدن ادامه دهد. ما می‌توانیم این کار را با تغییر خطی که `guess` را از `String` به `u32` تبدیل می‌کند انجام دهیم، همان‌طور که در list 2-5 نشان داده شده.
 
-<Listing number="2-5" file-name="src/main.rs" caption="Ignoring a non-number guess and asking for another guess instead of crashing the program">
+<Listing number="2-5" file-name="src/main.rs" caption="نادیده گرفتن حدس غیرعددی و درخواست حدس دیگر به جای crash کردن برنامه">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-05/src/main.rs:here}}
@@ -850,29 +546,13 @@ the user can continue guessing. We can do that by altering the line where
 
 </Listing>
 
-We switch from an `expect` call to a `match` expression to move from crashing
-on an error to handling the error. Remember that `parse` returns a `Result`
-type and `Result` is an enum that has the variants `Ok` and `Err`. We’re using
-a `match` expression here, as we did with the `Ordering` result of the `cmp`
-method.
+ما از فراخوانی `expect` به عبارت `match` برای حرکت از crash روی خطا به مدیریت خطا تغییر می‌دهیم. به یاد دارید که `parse` نوع `Result` برمی‌گرداند و `Result` enumی است که variantهای `Ok` و `Err` را دارد. ما در اینجا از عبارت `match` استفاده می‌کنیم، همان‌طور که با نتیجهٔ `Ordering` متد `cmp` انجام دادیم.
 
-If `parse` is able to successfully turn the string into a number, it will
-return an `Ok` value that contains the resultant number. That `Ok` value will
-match the first arm’s pattern, and the `match` expression will just return the
-`num` value that `parse` produced and put inside the `Ok` value. That number
-will end up right where we want it in the new `guess` variable we’re creating.
+اگر `parse` بتواند string را به‌طور موفقیت‌آمیزی به عدد تبدیل کند، variant `Ok` را که حاوی عدد حاصل است برمی‌گرداند. آن مقدار `Ok` با pattern اولین arm تطبیق دارد و عبارت `match` فقط مقدار `num` را که `parse` تولید کرده و داخل مقدار `Ok` گذاشته برمی‌گرداند. آن عدد دقیقاً جایی که در متغیر جدید `guess` که ایجاد می‌کنیم می‌خواهیم قرار می‌گیرد.
 
-If `parse` is _not_ able to turn the string into a number, it will return an
-`Err` value that contains more information about the error. The `Err` value
-does not match the `Ok(num)` pattern in the first `match` arm, but it does
-match the `Err(_)` pattern in the second arm. The underscore, `_`, is a
-catch-all value; in this example, we’re saying we want to match all `Err`
-values, no matter what information they have inside them. So, the program will
-execute the second arm’s code, `continue`, which tells the program to go to the
-next iteration of the `loop` and ask for another guess. So, effectively, the
-program ignores all errors that `parse` might encounter!
+اگر `parse` _نتواند_ string را به عدد تبدیل کند، variant `Err` را که حاوی اطلاعات بیشتری دربارهٔ خطا است برمی‌گرداند. مقدار `Err` با pattern `Ok(num)` در اولین arm `match` تطبیق ندارد، اما با pattern `Err(_)` در دومین arm تطبیق دارد. underscore، `_`، یک مقدار catch-all است؛ در این مثال، ما می‌گوییم می‌خواهیم با همهٔ مقادیر `Err`، صرف‌نظر از اطلاعاتی که در خود دارند، تطبیق دهیم. بنابراین، برنامه دومین arm کد، `continue`، را اجرا می‌کند که به برنامه می‌گوید به تکرار بعدی `loop` بروید و حدس دیگری بخواهید. بنابراین، به‌طور مؤثر، برنامه تمام خطاهایی را که `parse` ممکن است با آن‌ها مواجه شود نادیده می‌گیرد!
 
-Now everything in the program should work as expected. Let’s try it:
+اکنون همه چیز در برنامه باید همان‌طور که انتظار می‌رود کار کند. بیایید آن را امتحان کنیم:
 
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial/listing-02-05/
@@ -906,12 +586,9 @@ You guessed: 61
 You win!
 ```
 
-Awesome! With one tiny final tweak, we will finish the guessing game. Recall
-that the program is still printing the secret number. That worked well for
-testing, but it ruins the game. Let’s delete the `println!` that outputs the
-secret number. Listing 2-6 shows the final code.
+عالی! با یک tweak جزئی نهایی، بازی حدس عدد را به پایان می‌رسانیم. به یاد دارید که برنامه همچنان عدد مخفی را چاپ می‌کند. آن برای تست خوب کار می‌کرد، اما بازی را خراب می‌کند. بیایید `println!` که عدد مخفی را خروجی می‌دهد حذف کنیم. list 2-6 کد نهایی را نشان می‌دهد.
 
-<Listing number="2-6" file-name="src/main.rs" caption="Complete guessing game code">
+<Listing number="2-6" file-name="src/main.rs" caption="کد کامل بازی حدس عدد">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-06/src/main.rs}}
@@ -919,17 +596,11 @@ secret number. Listing 2-6 shows the final code.
 
 </Listing>
 
-At this point, you’ve successfully built the guessing game. Congratulations!
+در این نقطه، شما با موفقیت بازی حدس عدد را ساخته‌اید. تبریک!
 
-## Summary
+## خلاصه
 
-This project was a hands-on way to introduce you to many new Rust concepts:
-`let`, `match`, functions, the use of external crates, and more. In the next
-few chapters, you’ll learn about these concepts in more detail. Chapter 3
-covers concepts that most programming languages have, such as variables, data
-types, and functions, and shows how to use them in Rust. Chapter 4 explores
-ownership, a feature that makes Rust different from other languages. Chapter 5
-discusses structs and method syntax, and Chapter 6 explains how enums work.
+این پروژه راهی عملی برای معرفی چند مفهوم جدید راست بود: `let`، `match`، توابع، استفاده از crateهای خارجی و موارد دیگر. در چند فصل آینده، این مفاهیم را با جزئیات بیشتری بررسی خواهیم کرد. فصل ۳ مفاهیمی را پوشش می‌دهد که بیشتر زبان‌های برنامه‌نویسی دارند، مانند متغیرها، انواع داده و توابع، و نشان می‌دهد چگونه آن‌ها را در راست استفاده کنید. فصل ۴ مالکیت را کاوش می‌کند، ویژگی‌ای که راست را از زبان‌های دیگر متفاوت می‌کند. فصل ۵ structها و نحوهٔ متد را بررسی می‌کند و فصل ۶ توضیح می‌دهد enumها چگونه کار می‌کنند.
 
 [prelude]: ../std/prelude/index.html
 [variables-and-mutability]: ch03-01-variables-and-mutability.html#variables-and-mutability
