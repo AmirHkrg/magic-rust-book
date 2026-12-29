@@ -2,56 +2,27 @@
 
 <a id="comparing-performance-loops-vs-iterators"></a>
 
-## Performance in Loops vs. Iterators
+## performance در حلقه‌ها در برابر ایتریتورها
 
-To determine whether to use loops or iterators, you need to know which
-implementation is faster: the version of the `search` function with an explicit
-`for` loop or the version with iterators.
+برای تعیین اینکه از حلقه‌ها یا ایتریتورها استفاده کنید، باید بدانید کدام پیاده‌سازی سریع‌تر است: نسخهٔ تابع `search` با حلقهٔ صریح `for` یا نسخهٔ با ایتریتورها.
 
-We ran a benchmark by loading the entire contents of _The Adventures of
-Sherlock Holmes_ by Sir Arthur Conan Doyle into a `String` and looking for the
-word _the_ in the contents. Here are the results of the benchmark on the
-version of `search` using the `for` loop and the version using iterators:
+ما یک benchmark با بارگذاری کل محتوای _The Adventures of Sherlock Holmes_ نوشتهٔ سر آرتور کانن دویل در یک `String` و جستجوی کلمهٔ _the_ در محتوا اجرا کردیم. در اینجا نتایج benchmark روی نسخهٔ `search` با استفاده از حلقهٔ `for` و نسخهٔ با استفاده از ایتریتورها آمده است:
 
 ```text
 test bench_search_for  ... bench:  19,620,300 ns/iter (+/- 915,700)
 test bench_search_iter ... bench:  19,234,900 ns/iter (+/- 657,200)
 ```
 
-The two implementations have similar performance! We won’t explain the
-benchmark code here because the point is not to prove that the two versions
-are equivalent but to get a general sense of how these two implementations
-compare performance-wise.
+دو پیاده‌سازی performance مشابهی دارند! ما کد benchmark را اینجا توضیح نمی‌دهیم چون هدف اثبات معادل بودن دو نسخه نیست، بلکه درک کلی‌ای از اینکه این دو پیاده‌سازی از نظر performance چگونه مقایسه می‌شوند به دست آوریم.
 
-For a more comprehensive benchmark, you should check using various texts of
-various sizes as the `contents`, different words and words of different lengths
-as the `query`, and all kinds of other variations. The point is this:
-Iterators, although a high-level abstraction, get compiled down to roughly the
-same code as if you’d written the lower-level code yourself. Iterators are one
-of Rust’s _zero-cost abstractions_, by which we mean that using the abstraction
-imposes no additional runtime overhead. This is analogous to how Bjarne
-Stroustrup, the original designer and implementor of C++, defines
-zero-overhead in his 2012 ETAPS keynote presentation “Foundations of C++”:
+برای یک benchmark جامع‌تر، باید با استفاده از متن‌هایی با اندازه‌های مختلف به‌عنوان `contents`، کلمات مختلف و کلماتی با طول‌های مختلف به‌عنوان `query` و انواع دیگر تغییرات بررسی کنید. نکته این است: ایتریتورها، اگرچه یک انتزاع سطح بالا هستند، به کدی تقریباً مشابه کدی که اگر خودتان کد سطح پایین‌تر را می‌نوشتید کامپایل می‌شوند. ایتریتورها یکی از _انتزاعات با هزینهٔ صفر_ راست هستند، به این معنی که استفاده از انتزاع هیچ سربار runtime اضافی تحمیل نمی‌کند. این شبیه به این است که بجارنه استراستروپ، طراح و پیاده‌ساز اصلی C++، zero-overhead را در ارائهٔ keynote ETAPS 2012 خود “Foundations of C++” تعریف می‌کند:
 
-> In general, C++ implementations obey the zero-overhead principle: What you
-> don’t use, you don’t pay for. And further: What you do use, you couldn’t hand
-> code any better.
+> به‌طور کلی، پیاده‌سازی‌های C++ از اصل هزینهٔ صفر پیروی می‌کنند: آنچه را استفاده نمی‌کنید، برای آن هزینه نمی‌پردازید. و علاوه بر آن: آنچه را استفاده می‌کنید، نمی‌توانستید بهتر از آن کدنویسی دستی کنید.
 
-In many cases, Rust code using iterators compiles to the same assembly you’d
-write by hand. Optimizations such as loop unrolling and eliminating bounds
-checking on array access apply and make the resultant code extremely efficient.
-Now that you know this, you can use iterators and closures without fear! They
-make code seem like it’s higher level but don’t impose a runtime performance
-penalty for doing so.
+در بسیاری از موارد، کد راستی که از ایتریتورها استفاده می‌کند به همان assemblyای کامپایل می‌شود که شما به‌صورت دستی می‌نوشتید. بهینه‌سازی‌هایی مانند loop unrolling و حذف bounds checking در دسترسی به array اعمال می‌شوند و کد حاصل را فوق‌العاده کارآمد می‌سازند. حال که این را می‌دانید، می‌توانید از ایتریتورها و کلوژرها بدون ترس استفاده کنید! آن‌ها کد را طوری جلوه می‌دهند که گویی سطح بالاتر است اما برای انجام این کار هیچ جریمهٔ performance runtime تحمیل نمی‌کنند.
 
-## Summary
+## خلاصه
 
-Closures and iterators are Rust features inspired by functional programming
-language ideas. They contribute to Rust’s capability to clearly express
-high-level ideas at low-level performance. The implementations of closures and
-iterators are such that runtime performance is not affected. This is part of
-Rust’s goal to strive to provide zero-cost abstractions.
+کلوژرها و ایتریتورها ویژگی‌های راست هستند که از ایده‌های زبان‌های برنامه‌نویسی تابعی الهام گرفته‌اند. آن‌ها به قابلیت راست برای بیان واضح ایده‌های سطح بالا در performance سطح پایین کمک می‌کنند. پیاده‌سازی‌های کلوژرها و ایتریتورها به‌گونه‌ای هستند که performance زمان اجرا تحت تأثیر قرار نمی‌گیرد. این بخشی از هدف راست برای تلاش در جهت فراهم کردن انتزاعات با هزینهٔ صفر است.
 
-Now that we’ve improved the expressiveness of our I/O project, let’s look at
-some more features of `cargo` that will help us share the project with the
-world.
+حال که expressiveness پروژهٔ I/O خود را بهبود داده‌ایم، بیایید به برخی ویژگی‌های بیشتر `cargo` که به ما در به اشتراک گذاری پروژه با جهان کمک می‌کنند نگاهی بیندازیم.

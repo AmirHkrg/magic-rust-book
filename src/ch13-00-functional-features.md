@@ -1,24 +1,15 @@
-# Functional Language Features: Iterators and Closures
+# ویژگی‌های زبان تابعی: ایتریتورها و کلوژرها
 
-Rust’s design has taken inspiration from many existing languages and
-techniques, and one significant influence is _functional programming_.
-Programming in a functional style often includes using functions as values by
-passing them in arguments, returning them from other functions, assigning them
-to variables for later execution, and so forth.
+طراحی راست از بسیاری زبان‌ها و تکنیک‌های موجود الهام گرفته است، و یکی از تأثیرات مهم _برنامه‌نویسی تابعی_ است.
+برنامه‌نویسی به سبک تابعی اغلب شامل استفاده از توابع به‌عنوان مقادیر با پاس دادن آن‌ها به‌عنوان آرگومان، بازگرداندن آن‌ها از دیگر توابع، انتساب آن‌ها به متغیرها برای اجرا در زمان بعد، و موارد مشابه است.
 
-In this chapter, we won’t debate the issue of what functional programming is or
-isn’t but will instead discuss some features of Rust that are similar to
-features in many languages often referred to as functional.
+در این فصل، ما دربارهٔ اینکه برنامه‌نویسی تابعی دقیقاً چیست یا نیست بحث نمی‌کنیم، بلکه دربارهٔ برخی ویژگی‌های راست بحث می‌کنیم که شبیه ویژگی‌های بسیاری از زبان‌هایی هستند که اغلب تابعی خوانده می‌شوند.
 
-More specifically, we’ll cover:
+دقیق‌تر، ما پوشش خواهیم داد:
 
-- _Closures_, a function-like construct you can store in a variable
-- _Iterators_, a way of processing a series of elements
-- How to use closures and iterators to improve the I/O project in Chapter 12
-- The performance of closures and iterators (spoiler alert: They’re faster than
-  you might think!)
+- _کلوژرها_، سازه‌ای شبیه تابع که می‌توانید در یک متغیر ذخیره کنید
+- _ایتریتورها_، راهی برای پردازش دنباله‌ای از عناصر
+- چگونه از کلوژرها و ایتریتورها برای بهبود پروژهٔ I/O در فصل ۱۲ استفاده کنیم
+- کارایی کلوژرها و ایتریتورها (اسپویلر: سریع‌تر از آنچه فکر می‌کنید هستند!)
 
-We’ve already covered some other Rust features, such as pattern matching and
-enums, that are also influenced by the functional style. Because mastering
-closures and iterators is an important part of writing fast, idiomatic, Rust
-code, we’ll devote this entire chapter to them.
+ما قبلاً برخی دیگر از ویژگی‌های راست، مانند تطبیق الگو و شمارش‌ها، را پوشش داده‌ایم که آن‌ها نیز از سبک تابعی تأثیر پذیرفته‌اند. از آنجا که تسلط بر کلوژرها و ایتریتورها بخش مهمی از نوشتن کد راست سریع و ایدیوماتیک است، کل این فصل را به آن‌ها اختصاص می‌دهیم.

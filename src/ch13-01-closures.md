@@ -3,14 +3,9 @@
 <a id="closures-anonymous-functions-that-can-capture-their-environment"></a>
 <a id="closures-anonymous-functions-that-capture-their-environment"></a>
 
-## Closures
+## کلوژرها
 
-Rust’s closures are anonymous functions you can save in a variable or pass as
-arguments to other functions. You can create the closure in one place and then
-call the closure elsewhere to evaluate it in a different context. Unlike
-functions, closures can capture values from the scope in which they’re defined.
-We’ll demonstrate how these closure features allow for code reuse and behavior
-customization.
+کلوژرهای راست توابع بی‌نامی هستند که می‌توانید در یک متغیر ذخیره کنید یا به‌عنوان آرگومان به دیگر توابع پاس دهید. می‌توانید کلوژر را در یک جا ایجاد کنید و سپس آن را جای دیگری فراخوانی کنید تا در context متفاوتی ارزیابی شود. برخلاف توابع، کلوژرها می‌توانند مقادیر را از scopeای که در آن تعریف شده‌اند capture کنند. ما نشان خواهیم داد که چگونه این ویژگی‌های کلوژر امکان بازاستفاده از کد و سفارشی‌سازی behavior را فراهم می‌کنند.
 
 <!-- Old headings. Do not remove or links may break. -->
 
@@ -19,25 +14,11 @@ customization.
 <a id="refactoring-with-closures-to-store-code"></a>
 <a id="capturing-the-environment-with-closures"></a>
 
-### Capturing the Environment
+### Capture کردن محیط
 
-We’ll first examine how we can use closures to capture values from the
-environment they’re defined in for later use. Here’s the scenario: Every so
-often, our T-shirt company gives away an exclusive, limited-edition shirt to
-someone on our mailing list as a promotion. People on the mailing list can
-optionally add their favorite color to their profile. If the person chosen for
-a free shirt has their favorite color set, they get that color shirt. If the
-person hasn’t specified a favorite color, they get whatever color the company
-currently has the most of.
+ابتدا بررسی می‌کنیم که چگونه می‌توانیم از کلوژرها برای capture کردن مقادیر از محیطی که در آن تعریف شده‌اند برای استفادهٔ بعدی استفاده کنیم. سناریو این است: هر از گاهی، شرکت تی‌شرت ما یک تی‌شرت انحصاری، limited-edition به فردی در mailing list ما به‌عنوان تبلیغ هدیه می‌دهد. افراد در mailing list می‌توانند به‌صورت اختیاری رنگ مورد علاقهٔ خود را به profile خود اضافه کنند. اگر فرد انتخاب‌شده برای تی‌شرت رایگان رنگ مورد علاقهٔ خود را تنظیم کرده باشد، تی‌شرت آن رنگ را می‌گیرد. اگر فرد رنگ مورد علاقه را مشخص نکرده باشد، هر رنگی که شرکت بیشترین موجودی آن را دارد می‌گیرد.
 
-There are many ways to implement this. For this example, we’re going to use an
-enum called `ShirtColor` that has the variants `Red` and `Blue` (limiting the
-number of colors available for simplicity). We represent the company’s
-inventory with an `Inventory` struct that has a field named `shirts` that
-contains a `Vec<ShirtColor>` representing the shirt colors currently in stock.
-The method `giveaway` defined on `Inventory` gets the optional shirt color
-preference of the free-shirt winner, and it returns the shirt color the
-person will get. This setup is shown in Listing 13-1.
+راه‌های بسیاری برای پیاده‌سازی این وجود دارد. برای این مثال، ما از یک enum به نام `ShirtColor` استفاده می‌کنیم که variantهای `Red` و `Blue` را دارد (برای سادگی، تعداد رنگ‌های موجود را محدود می‌کنیم). ما موجودی شرکت را با یک struct به نام `Inventory` نمایش می‌دهیم که فیلدی به نام `shirts` دارد که شامل `Vec<ShirtColor>` است که نمایندهٔ رنگ‌های تی‌شرت‌های موجود در stock است. متد `giveaway` تعریف‌شده روی `Inventory` preference رنگ تی‌شرت اختیاری برندهٔ تی‌شرت رایگان را می‌گیرد و رنگ تی‌شرتی که فرد دریافت خواهد کرد را برمی‌گرداند. این setup در Listing 13-1 نشان داده شده است.
 
 <Listing number="13-1" file-name="src/main.rs" caption="Shirt company giveaway situation">
 
@@ -47,71 +28,31 @@ person will get. This setup is shown in Listing 13-1.
 
 </Listing>
 
-The `store` defined in `main` has two blue shirts and one red shirt remaining
-to distribute for this limited-edition promotion. We call the `giveaway` method
-for a user with a preference for a red shirt and a user without any preference.
+`store` تعریف‌شده در `main` دو تی‌شرت آبی و یک تی‌شرت قرمز برای توزیع در این تبلیغ limited-edition باقی مانده دارد. ما متد `giveaway` را برای کاربری با preference برای تی‌شرت قرمز و کاربری بدون هیچ preference فراخوانی می‌کنیم.
 
-Again, this code could be implemented in many ways, and here, to focus on
-closures, we’ve stuck to concepts you’ve already learned, except for the body of
-the `giveaway` method that uses a closure. In the `giveaway` method, we get the
-user preference as a parameter of type `Option<ShirtColor>` and call the
-`unwrap_or_else` method on `user_preference`. The [`unwrap_or_else` method on
-`Option<T>`][unwrap-or-else]<!-- ignore --> is defined by the standard library.
-It takes one argument: a closure without any arguments that returns a value `T`
-(the same type stored in the `Some` variant of the `Option<T>`, in this case
-`ShirtColor`). If the `Option<T>` is the `Some` variant, `unwrap_or_else`
-returns the value from within the `Some`. If the `Option<T>` is the `None`
-variant, `unwrap_or_else` calls the closure and returns the value returned by
-the closure.
+دوباره، این کد می‌تواند به راه‌های بسیاری پیاده‌سازی شود و در اینجا، برای تمرکز روی کلوژرها، به مفاهیمی که قبلاً یاد گرفته‌اید پایبند مانده‌ایم، به‌جز بدنهٔ متد `giveaway` که از یک کلوژر استفاده می‌کند. در متد `giveaway`، ما user preference را به‌عنوان پارامتری از نوع `Option<ShirtColor>` می‌گیریم و متد `unwrap_or_else` را روی `user_preference` فراخوانی می‌کنیم. متد [`unwrap_or_else` روی `Option<T>`][unwrap-or-else]<!-- ignore --> توسط کتابخانهٔ استاندارد تعریف شده است. این متد یک آرگومان می‌گیرد: یک کلوژر بدون هیچ آرگومانی که مقداری از نوع `T` (همان نوع ذخیره‌شده در variant `Some` از `Option<T>`, در این مورد `ShirtColor`) برمی‌گرداند. اگر `Option<T>` variant `Some` باشد، `unwrap_or_else` مقدار داخل `Some` را برمی‌گرداند. اگر `Option<T>` variant `None` باشد، `unwrap_or_else` کلوژر را فراخوانی می‌کند و مقدار برگردانده‌شده توسط کلوژر را برمی‌گرداند.
 
-We specify the closure expression `|| self.most_stocked()` as the argument to
-`unwrap_or_else`. This is a closure that takes no parameters itself (if the
-closure had parameters, they would appear between the two vertical pipes). The
-body of the closure calls `self.most_stocked()`. We’re defining the closure
-here, and the implementation of `unwrap_or_else` will evaluate the closure
-later if the result is needed.
+ما عبارت کلوژر `|| self.most_stocked()` را به‌عنوان آرگومان به `unwrap_or_else` مشخص می‌کنیم. این کلوژری است که هیچ پارامتری نمی‌گیرد (اگر کلوژر پارامتر داشت، آن‌ها بین دو خط عمودی ظاهر می‌شدند). بدنهٔ کلوژر `self.most_stocked()` را فراخوانی می‌کند. ما کلوژر را اینجا تعریف می‌کنیم و پیاده‌سازی `unwrap_or_else` کلوژر را بعداً، اگر نتیجه مورد نیاز باشد، ارزیابی خواهد کرد.
 
-Running this code prints the following:
+اجرای این کد چاپ می‌کند:
 
 ```console
 {{#include ../listings/ch13-functional-features/listing-13-01/output.txt}}
 ```
 
-One interesting aspect here is that we’ve passed a closure that calls
-`self.most_stocked()` on the current `Inventory` instance. The standard library
-didn’t need to know anything about the `Inventory` or `ShirtColor` types we
-defined, or the logic we want to use in this scenario. The closure captures an
-immutable reference to the `self` `Inventory` instance and passes it with the
-code we specify to the `unwrap_or_else` method. Functions, on the other hand,
-are not able to capture their environment in this way.
+یک جنبهٔ جالب اینجا این است که ما کلوژری پاس داده‌ایم که `self.most_stocked()` را روی نمونهٔ فعلی `Inventory` فراخوانی می‌کند. کتابخانهٔ استاندارد نیازی نداشت چیزی دربارهٔ انواع `Inventory` یا `ShirtColor` که ما تعریف کرده‌ایم، یا منطقی که در این سناریو می‌خواهیم استفاده کنیم بداند. کلوژر یک reference immutable به نمونهٔ `self` `Inventory` capture می‌کند و آن را همراه با کدی که مشخص می‌کنیم به متد `unwrap_or_else` پاس می‌دهد. توابع، از طرف دیگر، نمی‌توانند محیط خود را به این شکل capture کنند.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="closure-type-inference-and-annotation"></a>
 
-### Inferring and Annotating Closure Types
+### استنباط و annotation کردن نوع‌های کلوژر
 
-There are more differences between functions and closures. Closures don’t
-usually require you to annotate the types of the parameters or the return value
-like `fn` functions do. Type annotations are required on functions because the
-types are part of an explicit interface exposed to your users. Defining this
-interface rigidly is important for ensuring that everyone agrees on what types
-of values a function uses and returns. Closures, on the other hand, aren’t used
-in an exposed interface like this: They’re stored in variables, and they’re
-used without naming them and exposing them to users of our library.
+تفاوت‌های بیشتری بین توابع و کلوژرها وجود دارد. کلوژرها معمولاً نیازی ندارند که نوع پارامترها یا مقدار بازگشتی را مثل توابع `fn` annotate کنید. type annotationها روی توابع ضروری‌اند زیرا انواع بخشی از interface صریحی هستند که به کاربران شما expose می‌شوند. تعریف این interface به‌صورت rigid برای اطمینان از اینکه همه دربارهٔ انواع مقادیری که یک تابع استفاده می‌کند و برمی‌گرداند توافق دارند مهم است. کلوژرها، از طرف دیگر، در interface exposeشدهای مثل این استفاده نمی‌شوند: آن‌ها در متغیرها ذخیره می‌شوند و بدون نام‌گذاری و expose کردن آن‌ها به کاربران کتابخانهٔ ما استفاده می‌شوند.
 
-Closures are typically short and relevant only within a narrow context rather
-than in any arbitrary scenario. Within these limited contexts, the compiler can
-infer the types of the parameters and the return type, similar to how it’s able
-to infer the types of most variables (there are rare cases where the compiler
-needs closure type annotations too).
+کلوژرها معمولاً کوتاه هستند و تنها در context محدودی مرتبط‌اند نه در هر سناریوی دلخواه. در این contextهای محدود، کامپایلر می‌تواند انواع پارامترها و نوع بازگشتی را استنباط کند، شبیه به اینکه چگونه می‌تواند انواع بیشتر متغیرها را استنباط کند (caseهای نادری وجود دارند که کامپایلر به type annotation کلوژر نیز نیاز دارد).
 
-As with variables, we can add type annotations if we want to increase
-explicitness and clarity at the cost of being more verbose than is strictly
-necessary. Annotating the types for a closure would look like the definition
-shown in Listing 13-2. In this example, we’re defining a closure and storing it
-in a variable rather than defining the closure in the spot we pass it as an
-argument, as we did in Listing 13-1.
+همانند متغیرها، می‌توانیم type annotation اضافه کنیم اگر بخواهیم explicitness و clarity را به هزینهٔ verboseتر بودن از آنچه که کاملاً ضروری است افزایش دهیم. annotate کردن انواع برای یک کلوژر به شکل تعریف نشان داده‌شده در Listing 13-2 خواهد بود. در این مثال، ما کلوژری تعریف و در متغیری ذخیره می‌کنیم به جای اینکه کلوژر را در جایی که به‌عنوان آرگومان پاس می‌دهیم تعریف کنیم، همان‌طور که در Listing 13-1 انجام دادیم.
 
 <Listing number="13-2" file-name="src/main.rs" caption="Adding optional type annotations of the parameter and return value types in the closure">
 
@@ -121,12 +62,7 @@ argument, as we did in Listing 13-1.
 
 </Listing>
 
-With type annotations added, the syntax of closures looks more similar to the
-syntax of functions. Here, we define a function that adds 1 to its parameter and
-a closure that has the same behavior, for comparison. We’ve added some spaces
-to line up the relevant parts. This illustrates how closure syntax is similar
-to function syntax except for the use of pipes and the amount of syntax that is
-optional:
+با افزودن type annotationها، syntax کلوژرها بیشتر شبیه syntax توابع می‌شود. در اینجا، ما تابعی تعریف می‌کنیم که ۱ به پارامتر خود اضافه می‌کند و کلوژری که behavior یکسانی دارد، برای مقایسه. ما چند فاصله اضافه کرده‌ایم تا بخش‌های مرتبط را تراز کنیم. این نشان می‌دهد که syntax کلوژر چگونه شبیه syntax تابع است به‌جز استفاده از pipeها و مقدار syntaxای که optional است:
 
 ```rust,ignore
 fn  add_one_v1   (x: u32) -> u32 { x + 1 }
@@ -135,24 +71,9 @@ let add_one_v3 = |x|             { x + 1 };
 let add_one_v4 = |x|               x + 1  ;
 ```
 
-The first line shows a function definition and the second line shows a fully
-annotated closure definition. In the third line, we remove the type annotations
-from the closure definition. In the fourth line, we remove the brackets, which
-are optional because the closure body has only one expression. These are all
-valid definitions that will produce the same behavior when they’re called. The
-`add_one_v3` and `add_one_v4` lines require the closures to be evaluated to be
-able to compile because the types will be inferred from their usage. This is
-similar to `let v = Vec::new();` needing either type annotations or values of
-some type to be inserted into the `Vec` for Rust to be able to infer the type.
+خط اول تعریف تابع و خط دوم تعریف کلوژر کاملاً annotateشده را نشان می‌دهد. در خط سوم، ما type annotationها را از تعریف کلوژر حذف می‌کنیم. در خط چهارم، ما bracketها را حذف می‌کنیم که optional هستند زیرا بدنهٔ کلوژر تنها یک expression دارد. همهٔ این‌ها تعریف‌های معتبری هستند که هنگام فراخوانی behavior یکسانی تولید می‌کنند. خطوط `add_one_v3` و `add_one_v4` نیاز دارند کلوژرها برای compile شدن ارزیابی شوند زیرا انواع از usage آن‌ها استنباط خواهند شد. این شبیه به `let v = Vec::new();` است که نیاز به type annotation یا مقادیری از نوعی دارد که در `Vec` درج شوند تا راست بتواند نوع را استنباط کند.
 
-For closure definitions, the compiler will infer one concrete type for each of
-their parameters and for their return value. For instance, Listing 13-3 shows
-the definition of a short closure that just returns the value it receives as a
-parameter. This closure isn’t very useful except for the purposes of this
-example. Note that we haven’t added any type annotations to the definition.
-Because there are no type annotations, we can call the closure with any type,
-which we’ve done here with `String` the first time. If we then try to call
-`example_closure` with an integer, we’ll get an error.
+برای تعریف‌های کلوژر، کامپایلر یک نوع concrete برای هر کدام از پارامترهای آن‌ها و برای مقدار بازگشتی آن‌ها استنباط می‌کند. برای مثال، Listing 13-3 تعریف یک کلوژر کوتاه را نشان می‌دهد که تنها مقداری که دریافت می‌کند را برمی‌گرداند. این کلوژر به‌جز برای اهداف این مثال چندان مفید نیست. توجه کنید که ما هیچ type annotation به تعریف اضافه نکرده‌ایم. چون type annotation وجود ندارد، می‌توانیم کلوژر را با هر نوعی فراخوانی کنیم، که اینجا اولین بار با `String` انجام داده‌ایم. اگر سپس بخواهیم `example_closure` را با یک integer فراخوانی کنیم، خطا می‌گیریم.
 
 <Listing number="13-3" file-name="src/main.rs" caption="Attempting to call a closure whose types are inferred with two different types">
 
@@ -162,28 +83,19 @@ which we’ve done here with `String` the first time. If we then try to call
 
 </Listing>
 
-The compiler gives us this error:
+کامپایلر این خطا را به ما می‌دهد:
 
 ```console
 {{#include ../listings/ch13-functional-features/listing-13-03/output.txt}}
 ```
 
-The first time we call `example_closure` with the `String` value, the compiler
-infers the type of `x` and the return type of the closure to be `String`. Those
-types are then locked into the closure in `example_closure`, and we get a type
-error when we next try to use a different type with the same closure.
+اولین بار که `example_closure` را با مقدار `String` فراخوانی می‌کنیم، کامپایلر نوع `x` و نوع بازگشتی کلوژر را `String` استنباط می‌کند. آن انواع سپس در کلوژر در `example_closure` قفل می‌شوند و وقتی دفعهٔ بعد بخواهیم از نوع متفاوتی با همان کلوژر استفاده کنیم خطای نوع می‌گیریم.
 
-### Capturing References or Moving Ownership
+### Capture کردن referenceها یا move کردن ownership
 
-Closures can capture values from their environment in three ways, which
-directly map to the three ways a function can take a parameter: borrowing
-immutably, borrowing mutably, and taking ownership. The closure will decide
-which of these to use based on what the body of the function does with the
-captured values.
+کلوژرها می‌توانند مقادیر را از محیط خود به سه روش capture کنند که مستقیماً به سه روشی که یک تابع می‌تواند پارامتر بگیرد map می‌شوند: borrowing immutable، borrowing mutable و taking ownership. کلوژر تصمیم می‌گیرد کدام را استفاده کند بر اساس اینکه بدنهٔ تابع با مقادیر captureشده چه کاری انجام می‌دهد.
 
-In Listing 13-4, we define a closure that captures an immutable reference to
-the vector named `list` because it only needs an immutable reference to print
-the value.
+در Listing 13-4، ما کلوژری تعریف می‌کنیم که یک reference immutable به vector به نام `list` capture می‌کند زیرا تنها به یک reference immutable برای چاپ مقدار نیاز دارد.
 
 <Listing number="13-4" file-name="src/main.rs" caption="Defining and calling a closure that captures an immutable reference">
 
@@ -193,21 +105,15 @@ the value.
 
 </Listing>
 
-This example also illustrates that a variable can bind to a closure definition,
-and we can later call the closure by using the variable name and parentheses as
-if the variable name were a function name.
+این مثال همچنین نشان می‌دهد که یک متغیر می‌تواند به تعریف کلوژر bind شود و ما بعداً می‌توانیم کلوژر را با استفاده از نام متغیر و پرانتزها فراخوانی کنیم گویی نام متغیر نام تابع است.
 
-Because we can have multiple immutable references to `list` at the same time,
-`list` is still accessible from the code before the closure definition, after
-the closure definition but before the closure is called, and after the closure
-is called. This code compiles, runs, and prints:
+چون می‌توانیم چندین reference immutable به `list` در یک زمان داشته باشیم، `list` هنوز از کد قبل از تعریف کلوژر، بعد از تعریف کلوژر اما قبل از فراخوانی کلوژر و بعد از فراخوانی کلوژر قابل دسترسی است. این کد compile می‌شود، اجرا می‌شود و چاپ می‌کند:
 
 ```console
 {{#include ../listings/ch13-functional-features/listing-13-04/output.txt}}
 ```
 
-Next, in Listing 13-5, we change the closure body so that it adds an element to
-the `list` vector. The closure now captures a mutable reference.
+سپس، در Listing 13-5، ما بدنهٔ کلوژر را تغییر می‌دهیم تا عنصری به vector `list` اضافه کند. کلوژر اکنون یک reference mutable capture می‌کند.
 
 <Listing number="13-5" file-name="src/main.rs" caption="Defining and calling a closure that captures a mutable reference">
 
@@ -217,30 +123,17 @@ the `list` vector. The closure now captures a mutable reference.
 
 </Listing>
 
-This code compiles, runs, and prints:
+این کد compile می‌شود، اجرا می‌شود و چاپ می‌کند:
 
 ```console
 {{#include ../listings/ch13-functional-features/listing-13-05/output.txt}}
 ```
 
-Note that there’s no longer a `println!` between the definition and the call of
-the `borrows_mutably` closure: When `borrows_mutably` is defined, it captures a
-mutable reference to `list`. We don’t use the closure again after the closure
-is called, so the mutable borrow ends. Between the closure definition and the
-closure call, an immutable borrow to print isn’t allowed, because no other
-borrows are allowed when there’s a mutable borrow. Try adding a `println!`
-there to see what error message you get!
+توجه کنید که دیگر هیچ `println!` بین تعریف و فراخوانی کلوژر `borrows_mutably` وجود ندارد: وقتی `borrows_mutably` تعریف می‌شود، reference mutable به `list` را capture می‌کند. ما بعد از فراخوانی کلوژر دوباره از کلوژر استفاده نمی‌کنیم، پس mutable borrow پایان می‌یابد. بین تعریف کلوژر و فراخوانی کلوژر، یک borrow immutable برای چاپ مجاز نیست، زیرا وقتی mutable borrow وجود دارد هیچ borrow دیگری مجاز نیست. برای دیدن اینکه چه پیام خطایی می‌گیرید، سعی کنید آنجا یک `println!` اضافه کنید!
 
-If you want to force the closure to take ownership of the values it uses in the
-environment even though the body of the closure doesn’t strictly need
-ownership, you can use the `move` keyword before the parameter list.
+اگر بخواهید کلوژر را مجبور کنید ownership مقادیری که در محیط استفاده می‌کند را بگیرد حتی اگر بدنهٔ کلوژر به‌طور strict به ownership نیاز نداشته باشد، می‌توانید از کلیدواژهٔ `move` قبل از parameter list استفاده کنید.
 
-This technique is mostly useful when passing a closure to a new thread to move
-the data so that it’s owned by the new thread. We’ll discuss threads and why
-you would want to use them in detail in Chapter 16 when we talk about
-concurrency, but for now, let’s briefly explore spawning a new thread using a
-closure that needs the `move` keyword. Listing 13-6 shows Listing 13-4 modified
-to print the vector in a new thread rather than in the main thread.
+این تکنیک بیشتر وقتی مفید است که کلوژر را به thread جدیدی پاس می‌دهید تا داده‌ها move شوند تا متعلق به thread جدید باشند. ما در فصل ۱۶ وقتی دربارهٔ concurrency صحبت می‌کنیم threadها و اینکه چرا می‌خواهید از آن‌ها استفاده کنید را به تفصیل بررسی خواهیم کرد، اما فعلاً، بیایید به‌طور مختصر explore کنیم که چگونه thread جدیدی با استفاده از کلوژری که به کلیدواژهٔ `move` نیاز دارد spawn کنیم. Listing 13-6 Listing 13-4 را تغییر داده است تا vector را در thread جدید به جای thread اصلی چاپ کند.
 
 <Listing number="13-6" file-name="src/main.rs" caption="Using `move` to force the closure for the thread to take ownership of `list`">
 
@@ -250,21 +143,7 @@ to print the vector in a new thread rather than in the main thread.
 
 </Listing>
 
-We spawn a new thread, giving the thread a closure to run as an argument. The
-closure body prints out the list. In Listing 13-4, the closure only captured
-`list` using an immutable reference because that's the least amount of access
-to `list` needed to print it. In this example, even though the closure body
-still only needs an immutable reference, we need to specify that `list` should
-be moved into the closure by putting the `move` keyword at the beginning of the
-closure definition. If the main thread performed more operations before calling
-`join` on the new thread, the new thread might finish before the rest of the
-main thread finishes, or the main thread might finish first. If the main thread
-maintained ownership of `list` but ended before the new thread and drops
-`list`, the immutable reference in the thread would be invalid. Therefore, the
-compiler requires that `list` be moved into the closure given to the new thread
-so that the reference will be valid. Try removing the `move` keyword or using
-`list` in the main thread after the closure is defined to see what compiler
-errors you get!
+ما thread جدیدی spawn می‌کنیم و کلوژری را به‌عنوان آرگومان به thread برای اجرا می‌دهیم. بدنهٔ کلوژر list را چاپ می‌کند. در Listing 13-4، کلوژر تنها `list` را با استفاده از یک reference immutable capture می‌کرد زیرا آن کمترین میزان دسترسی به `list` بود که برای چاپ آن نیاز داشت. در این مثال، حتی اگر بدنهٔ کلوژر هنوز تنها به یک reference immutable نیاز دارد، باید مشخص کنیم که `list` باید با قرار دادن کلیدواژهٔ `move` در ابتدای تعریف کلوژر به کلوژر move شود. اگر thread اصلی عملیات بیشتری قبل از فراخوانی `join` روی thread جدید انجام دهد، thread جدید ممکن است قبل از بقیهٔ thread اصلی تمام شود، یا thread اصلی ممکن است اول تمام شود. اگر thread اصلی ownership `list` را حفظ کند اما قبل از thread جدید تمام شود و `list` را drop کند، reference immutable در thread نامعتبر خواهد بود. بنابراین، کامپایلر نیاز دارد که `list` به کلوژر داده‌شده به thread جدید move شود تا reference معتبر باشد. برای دیدن خطاهای کامپایلری که می‌گیرید، سعی کنید کلیدواژهٔ `move` را حذف کنید یا `list` را در thread اصلی بعد از تعریف کلوژر استفاده کنید!
 
 <!-- Old headings. Do not remove or links may break. -->
 
@@ -273,38 +152,19 @@ errors you get!
 <a id="moving-captured-values-out-of-the-closure-and-the-fn-traits"></a>
 <a id="moving-captured-values-out-of-closures-and-the-fn-traits"></a>
 
-### Moving Captured Values Out of Closures
+### Move کردن مقادیر capture شده از کلوژرها
 
-Once a closure has captured a reference or captured ownership of a value from
-the environment where the closure is defined (thus affecting what, if anything,
-is moved _into_ the closure), the code in the body of the closure defines what
-happens to the references or values when the closure is evaluated later (thus
-affecting what, if anything, is moved _out of_ the closure).
+وقتی کلوژری referenceای را capture کرده یا ownership مقداری را از محیطی که کلوژر در آن تعریف شده گرفته است (بنابراین روی اینکه چه چیزی، اگر هر چیزی، _به_ کلوژر move شده تأثیر می‌گذارد)، کد در بدنهٔ کلوژر تعریف می‌کند که وقتی کلوژر بعداً ارزیابی می‌شود با referenceها یا مقادیر چه اتفاقی می‌افتد (بنابراین روی اینکه چه چیزی، اگر هر چیزی، _از_ کلوژر move شده تأثیر می‌گذارد).
 
-A closure body can do any of the following: Move a captured value out of the
-closure, mutate the captured value, neither move nor mutate the value, or
-capture nothing from the environment to begin with.
+بدنهٔ کلوژر می‌تواند هر یک از این کارها را انجام دهد: یک مقدار captureشده را از کلوژر move کند، مقدار captureشده را mutate کند، نه move و نه mutate کند، یا از ابتدا چیزی از محیط capture نکند.
 
-The way a closure captures and handles values from the environment affects
-which traits the closure implements, and traits are how functions and structs
-can specify what kinds of closures they can use. Closures will automatically
-implement one, two, or all three of these `Fn` traits, in an additive fashion,
-depending on how the closure’s body handles the values:
+روشی که کلوژر مقادیر را از محیط capture و handle می‌کند بر traitهایی که کلوژر پیاده‌سازی می‌کند تأثیر می‌گذارد و traitها چگونه توابع و structها می‌توانند مشخص کنند که چه kinds of کلوژرها می‌توانند استفاده کنند را تعریف می‌کنند. کلوژرها به‌طور خودکار یک، دو یا هر سه از این traitهای `Fn` را، به‌صورت additive، بسته به اینکه بدنهٔ کلوژر با مقادیر چگونه رفتار می‌کند پیاده‌سازی می‌کنند:
 
-* `FnOnce` applies to closures that can be called once. All closures implement
-  at least this trait because all closures can be called. A closure that moves
-  captured values out of its body will only implement `FnOnce` and none of the
-  other `Fn` traits because it can only be called once.
-* `FnMut` applies to closures that don’t move captured values out of their body
-  but might mutate the captured values. These closures can be called more than
-  once.
-* `Fn` applies to closures that don’t move captured values out of their body
-  and don’t mutate captured values, as well as closures that capture nothing
-  from their environment. These closures can be called more than once without
-  mutating their environment, which is important in cases such as calling a closure multiple times concurrently.
+* `FnOnce` برای کلوژرهایی اعمال می‌شود که یک بار می‌توانند فراخوانی شوند. همهٔ کلوژرها حداقل این trait را پیاده‌سازی می‌کنند زیرا همهٔ کلوژرها قابل فراخوانی‌اند. کلوژری که مقادیر captureشده را از بدنهٔ خود move می‌کند تنها `FnOnce` و هیچ‌یک از دیگر traitهای `Fn` را پیاده‌سازی خواهد کرد زیرا تنها یک بار قابل فراخوانی است.
+* `FnMut` برای کلوژرهایی اعمال می‌شود که مقادیر captureشده را از بدنهٔ خود move نمی‌کنند اما ممکن است مقادیر captureشده را mutate کنند. این کلوژرها می‌توانند بیش از یک بار فراخوانی شوند.
+* `Fn` برای کلوژرهایی اعمال می‌شود که مقادیر captureشده را از بدنهٔ خود move نمی‌کنند و مقادیر captureشده را mutate نمی‌کنند، و همچنین کلوژرهایی که چیزی از محیط خود capture نمی‌کنند. این کلوژرها می‌توانند بیش از یک بار بدون mutate کردن محیط خود فراخوانی شوند، که در caseهایی مثل فراخوانی یک کلوژر چند بار به‌طور concurrent مهم است.
 
-Let’s look at the definition of the `unwrap_or_else` method on `Option<T>` that
-we used in Listing 13-1:
+بیایید تعریف متد `unwrap_or_else` روی `Option<T>` که در Listing 13-1 استفاده کردیم را بررسی کنیم:
 
 ```rust,ignore
 impl<T> Option<T> {
@@ -320,40 +180,15 @@ impl<T> Option<T> {
 }
 ```
 
-Recall that `T` is the generic type representing the type of the value in the
-`Some` variant of an `Option`. That type `T` is also the return type of the
-`unwrap_or_else` function: Code that calls `unwrap_or_else` on an
-`Option<String>`, for example, will get a `String`.
+یادآوری کنید که `T` نوع جنریکی است که نمایندهٔ نوع مقدار در variant `Some` از `Option` است. آن نوع `T` همچنین return type تابع `unwrap_or_else` است: کدی که `unwrap_or_else` را روی `Option<String>` فراخوانی می‌کند `String` خواهد گرفت.
 
-Next, notice that the `unwrap_or_else` function has the additional generic type
-parameter `F`. The `F` type is the type of the parameter named `f`, which is
-the closure we provide when calling `unwrap_or_else`.
+سپس، توجه کنید که تابع `unwrap_or_else` type parameter جنریک اضافی `F` دارد. نوع `F` نوع پارامتر نام‌گذاری‌شده `f` است که کلوژری است که ما هنگام فراخوانی `unwrap_or_else` فراهم می‌کنیم.
 
-The trait bound specified on the generic type `F` is `FnOnce() -> T`, which
-means `F` must be able to be called once, take no arguments, and return a `T`.
-Using `FnOnce` in the trait bound expresses the constraint that
-`unwrap_or_else` will not call `f` more than once. In the body of
-`unwrap_or_else`, we can see that if the `Option` is `Some`, `f` won’t be
-called. If the `Option` is `None`, `f` will be called once. Because all
-closures implement `FnOnce`, `unwrap_or_else` accepts all three kinds of
-closures and is as flexible as it can be.
+trait bound مشخص‌شده روی نوع جنریک `F` عبارت است از `FnOnce() -> T` که یعنی `F` باید بتواند یک بار فراخوانی شود، هیچ آرگومانی نگیرد و `T` برگرداند. استفاده از `FnOnce` در trait bound constraintای را بیان می‌کند که `unwrap_or_else` `f` را بیش از یک بار فراخوانی نخواهد کرد. در بدنهٔ `unwrap_or_else` می‌توانیم ببینیم که اگر `Option` برابر `Some` باشد، `f` فراخوانی نخواهد شد. اگر `Option` برابر `None` باشد، `f` یک بار فراخوانی خواهد شد. چون همهٔ کلوژرها `FnOnce` را پیاده‌سازی می‌کنند، `unwrap_or_else` هر سه kinds کلوژر را می‌پذیرد و تا جایی که می‌تواند flexible است.
 
-> Note: If what we want to do doesn’t require capturing a value from the
-> environment, we can use the name of a function rather than a closure where we
-> need something that implements one of the `Fn` traits. For example, on an
-> `Option<Vec<T>>` value, we could call `unwrap_or_else(Vec::new)` to get a
-> new, empty vector if the value is `None`. The compiler automatically
-> implements whichever of the `Fn` traits is applicable for a function
-> definition.
+> نکته: اگر کاری که می‌خواهیم انجام دهیم نیازی به capture کردن مقداری از محیط نداشته باشد، می‌توانیم نام یک تابع را به جای کلوژر جایی که چیزی که یکی از traitهای `Fn` را پیاده‌سازی می‌کند نیاز داریم استفاده کنیم. برای مثال، روی مقدار `Option<Vec<T>>`، می‌توانیم `unwrap_or_else(Vec::new)` را فراخوانی کنیم تا اگر مقدار `None` باشد vector جدید و خالی بگیریم. کامپایلر به‌طور خودکار whichever از traitهای `Fn` را که برای تعریف تابع قابل اعمال باشد پیاده‌سازی می‌کند.
 
-Now let’s look at the standard library method `sort_by_key`, defined on slices,
-to see how that differs from `unwrap_or_else` and why `sort_by_key` uses
-`FnMut` instead of `FnOnce` for the trait bound. The closure gets one argument
-in the form of a reference to the current item in the slice being considered,
-and it returns a value of type `K` that can be ordered. This function is useful
-when you want to sort a slice by a particular attribute of each item. In
-Listing 13-7, we have a list of `Rectangle` instances, and we use `sort_by_key`
-to order them by their `width` attribute from low to high.
+حالا بیایید متد کتابخانهٔ استاندارد `sort_by_key` را که روی sliceها تعریف شده بررسی کنیم تا ببینیم چگونه با `unwrap_or_else` متفاوت است و چرا `sort_by_key` به جای `FnOnce` از `FnMut` برای trait bound استفاده می‌کند. کلوژر یک آرگومان به شکل reference به item فعلی در slice که در حال بررسی است می‌گیرد و مقداری از نوع `K` که قابل مرتب‌سازی است برمی‌گرداند. این تابع وقتی مفید است که بخواهید slice را بر اساس attribute خاصی از هر item مرتب کنید. در Listing 13-7، ما listی از نمونه‌های `Rectangle` داریم و از `sort_by_key` استفاده می‌کنیم تا آن‌ها را بر اساس attribute `width` شان از کم به زیاد مرتب کنیم.
 
 <Listing number="13-7" file-name="src/main.rs" caption="Using `sort_by_key` to order rectangles by width">
 
@@ -363,20 +198,15 @@ to order them by their `width` attribute from low to high.
 
 </Listing>
 
-This code prints:
+این کد چاپ می‌کند:
 
 ```console
 {{#include ../listings/ch13-functional-features/listing-13-07/output.txt}}
 ```
 
-The reason `sort_by_key` is defined to take an `FnMut` closure is that it calls
-the closure multiple times: once for each item in the slice. The closure `|r|
-r.width` doesn’t capture, mutate, or move anything out from its environment, so
-it meets the trait bound requirements.
+دلیل اینکه `sort_by_key` برای گرفتن یک کلوژر `FnMut` تعریف شده این است که کلوژر را چند بار فراخوانی می‌کند: یک بار برای هر item در slice. کلوژر `|r| r.width` چیزی را capture، mutate یا move نمی‌کند از محیط خود، پس الزامات trait bound را برآورده می‌کند.
 
-In contrast, Listing 13-8 shows an example of a closure that implements just
-the `FnOnce` trait, because it moves a value out of the environment. The
-compiler won’t let us use this closure with `sort_by_key`.
+در contrast، Listing 13-8 مثالی از کلوژری را نشان می‌دهد که تنها trait `FnOnce` را پیاده‌سازی می‌کند، زیرا مقداری را از محیط move می‌کند. کامپایلر به ما اجازهٔ استفاده از این کلوژر با `sort_by_key` نمی‌دهد.
 
 <Listing number="13-8" file-name="src/main.rs" caption="Attempting to use an `FnOnce` closure with `sort_by_key`">
 
@@ -386,29 +216,13 @@ compiler won’t let us use this closure with `sort_by_key`.
 
 </Listing>
 
-This is a contrived, convoluted way (that doesn’t work) to try to count the
-number of times `sort_by_key` calls the closure when sorting `list`. This code
-attempts to do this counting by pushing `value`—a `String` from the closure’s
-environment—into the `sort_operations` vector. The closure captures `value` and
-then moves `value` out of the closure by transferring ownership of `value` to
-the `sort_operations` vector. This closure can be called once; trying to call
-it a second time wouldn’t work, because `value` would no longer be in the
-environment to be pushed into `sort_operations` again! Therefore, this closure
-only implements `FnOnce`. When we try to compile this code, we get this error
-that `value` can’t be moved out of the closure because the closure must
-implement `FnMut`:
+این روشی contrived و convoluted (که کار نمی‌کند) برای تلاش به شمارش تعداد دفعاتی است که `sort_by_key` کلوژر را هنگام مرتب‌سازی `list` فراخوانی می‌کند. این کد تلاش می‌کند این شمارش را با push کردن `value`—یک `String` از محیط کلوژر—به vector `sort_operations` انجام دهد. کلوژر `value` را capture می‌کند و سپس `value` را از کلوژر با انتقال ownership `value` به vector `sort_operations` move می‌کند. این کلوژر می‌تواند یک بار فراخوانی شود؛ تلاش برای فراخوانی دوم آن کار نمی‌کرد، زیرا `value` دیگر در محیط برای push شدن به `sort_operations` دوباره نخواهد بود! بنابراین، این کلوژر تنها `FnOnce` را پیاده‌سازی می‌کند. وقتی تلاش می‌کنیم این کد را compile کنیم، این خطا را می‌گیریم که `value` نمی‌تواند از کلوژر move شود زیرا کلوژر باید `FnMut` را پیاده‌سازی کند:
 
 ```console
 {{#include ../listings/ch13-functional-features/listing-13-08/output.txt}}
 ```
 
-The error points to the line in the closure body that moves `value` out of the
-environment. To fix this, we need to change the closure body so that it doesn’t
-move values out of the environment. Keeping a counter in the environment and
-incrementing its value in the closure body is a more straightforward way to
-count the number of times the closure is called. The closure in Listing 13-9
-works with `sort_by_key` because it is only capturing a mutable reference to the
-`num_sort_operations` counter and can therefore be called more than once.
+خطا به خط در بدنهٔ کلوژر که `value` را از محیط move می‌کند اشاره می‌کند. برای fix کردن این، باید بدنهٔ کلوژر را تغییر دهیم تا مقادیر را از محیط move نکند. نگه داشتن counter در محیط و increment کردن مقدار آن در بدنهٔ کلوژر روش straightforwardتری برای شمارش تعداد دفعات فراخوانی کلوژر است. کلوژر در Listing 13-9 با `sort_by_key` کار می‌کند زیرا تنها یک reference mutable به counter `num_sort_operations` را capture می‌کند و بنابراین می‌تواند بیش از یک بار فراخوانی شود.
 
 <Listing number="13-9" file-name="src/main.rs" caption="Using an `FnMut` closure with `sort_by_key` is allowed.">
 
@@ -418,9 +232,6 @@ works with `sort_by_key` because it is only capturing a mutable reference to the
 
 </Listing>
 
-The `Fn` traits are important when defining or using functions or types that
-make use of closures. In the next section, we’ll discuss iterators. Many
-iterator methods take closure arguments, so keep these closure details in mind
-as we continue!
+traitهای `Fn` هنگام تعریف یا استفاده از توابع یا انواعی که از کلوژرها استفاده می‌کنند مهم‌اند. در بخش بعد، دربارهٔ ایتریتورها صحبت خواهیم کرد. بسیاری از متدهای ایتریتور آرگومان‌های کلوژر می‌گیرند، پس این جزئیات کلوژر را در نظر داشته باشید وقتی ادامه می‌دهیم!
 
 [unwrap-or-else]: ../std/option/enum.Option.html#method.unwrap_or_else

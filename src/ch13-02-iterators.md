@@ -1,15 +1,8 @@
-## Processing a Series of Items with Iterators
+## پردازش دنباله‌ای از آیتم‌ها با ایتریتورها
 
-The iterator pattern allows you to perform some task on a sequence of items in
-turn. An iterator is responsible for the logic of iterating over each item and
-determining when the sequence has finished. When you use iterators, you don’t
-have to reimplement that logic yourself.
+الگوی ایتریتور به شما امکان می‌دهد تکلیفی را به نوبت روی دنباله‌ای از آیتم‌ها انجام دهید. ایتریتور مسئول منطق پیمایش هر آیتم و تعیین این است که دنبالهٔ کی به پایان رسیده است. وقتی از ایتریتورها استفاده می‌کنید، نیازی نیست آن منطق را خودتان دوباره پیاده‌سازی کنید.
 
-In Rust, iterators are _lazy_, meaning they have no effect until you call
-methods that consume the iterator to use it up. For example, the code in
-Listing 13-10 creates an iterator over the items in the vector `v1` by calling
-the `iter` method defined on `Vec<T>`. This code by itself doesn’t do anything
-useful.
+در راست، ایتریتورها _تنبل_ هستند، به این معنی که تا وقتی متدهایی که ایتریتور را مصرف می‌کنند تا آن را تمام کنند فراخوانی نکنید هیچ تأثیری ندارند. برای مثال، کد در list 13-10 یک ایتریتور روی آیتم‌های vector `v1` با فراخوانی متد `iter` تعریف‌شده روی `Vec<T>` ایجاد می‌کند. این کد به‌تنهایی کار مفیدی انجام نمی‌دهد.
 
 <Listing number="13-10" file-name="src/main.rs" caption="Creating an iterator">
 
@@ -19,16 +12,9 @@ useful.
 
 </Listing>
 
-The iterator is stored in the `v1_iter` variable. Once we’ve created an
-iterator, we can use it in a variety of ways. In Listing 3-5, we iterated over
-an array using a `for` loop to execute some code on each of its items. Under
-the hood, this implicitly created and then consumed an iterator, but we glossed
-over how exactly that works until now.
+ایتریتور در متغیر `v1_iter` ذخیره می‌شود. پس از اینکه ایتریتوری ایجاد کردیم، می‌توانیم آن را به روش‌های مختلف استفاده کنیم. در list 3-5، با استفاده از حلقهٔ `for` روی یک array پیمایش کردیم تا کدی را روی هر یک از آیتم‌های آن اجرا کنیم. زیر کاپوت، این ضمناً یک ایتریتور ایجاد و سپس آن را مصرف کرد، اما تا حالا از اینکه دقیقاً چگونه کار می‌کند گذشتیم.
 
-In the example in Listing 13-11, we separate the creation of the iterator from
-the use of the iterator in the `for` loop. When the `for` loop is called using
-the iterator in `v1_iter`, each element in the iterator is used in one
-iteration of the loop, which prints out each value.
+در مثال در list 13-11، ایجاد ایتریتور را از استفادهٔ آن در حلقهٔ `for` جدا می‌کنیم. وقتی حلقهٔ `for` با استفاده از ایتریتور در `v1_iter` فراخوانی می‌شود، هر عنصر در ایتریتور در یک تکرار حلقه استفاده می‌شود که هر مقدار را چاپ می‌کند.
 
 <Listing number="13-11" file-name="src/main.rs" caption="Using an iterator in a `for` loop">
 
@@ -38,21 +24,13 @@ iteration of the loop, which prints out each value.
 
 </Listing>
 
-In languages that don’t have iterators provided by their standard libraries,
-you would likely write this same functionality by starting a variable at index
-0, using that variable to index into the vector to get a value, and
-incrementing the variable value in a loop until it reached the total number of
-items in the vector.
+در زبان‌هایی که ایتریتورها را از طریق کتابخانه‌های استاندارد خود فراهم نمی‌کنند، احتمالاً همین عملکرد را با شروع یک متغیر از index 0، استفاده از آن متغیر برای indexing در vector به‌دست آوردن یک مقدار، و افزایش مقدار متغیر در حلقه تا زمانی که به کل تعداد آیتم‌ها در vector برسد پیاده‌سازی می‌کردید.
 
-Iterators handle all of that logic for you, cutting down on repetitive code you
-could potentially mess up. Iterators give you more flexibility to use the same
-logic with many different kinds of sequences, not just data structures you can
-index into, like vectors. Let’s examine how iterators do that.
+ایتریتورها تمام آن منطق را برای شما انجام می‌دهند و از کد تکراری که ممکن است به‌اشتباه آن را خراب کنید می‌کاهند. ایتریتورها انعطاف‌پذیری بیشتری به شما می‌دهند تا همان منطق را با بسیاری از انواع دنباله‌های مختلف، نه فقط ساختارهای داده‌ای که می‌توانید در آن‌ها index کنید، مانند vectorها، استفاده کنید. بیایید بررسی کنیم ایتریتورها چگونه این کار را انجام می‌دهند.
 
-### The `Iterator` Trait and the `next` Method
+### تریت `Iterator` و متد `next`
 
-All iterators implement a trait named `Iterator` that is defined in the
-standard library. The definition of the trait looks like this:
+همهٔ ایتریتورها تریتی به نام `Iterator` را پیاده‌سازی می‌کنند که در کتابخانهٔ استاندارد تعریف شده است. تعریف تریت شبیه این است:
 
 ```rust
 pub trait Iterator {
@@ -64,21 +42,11 @@ pub trait Iterator {
 }
 ```
 
-Notice that this definition uses some new syntax: `type Item` and `Self::Item`,
-which are defining an associated type with this trait. We’ll talk about
-associated types in depth in Chapter 20. For now, all you need to know is that
-this code says implementing the `Iterator` trait requires that you also define
-an `Item` type, and this `Item` type is used in the return type of the `next`
-method. In other words, the `Item` type will be the type returned from the
-iterator.
+توجه کنید این تعریف از syntax جدیدی استفاده می‌کند: `type Item` و `Self::Item`، که یک associated type با این تریت تعریف می‌کنند. ما در فصل ۲۰ دربارهٔ associated typeها عمیق‌تر صحبت خواهیم کرد. فعلاً تنها باید بدانید این کد می‌گوید پیاده‌سازی تریت `Iterator` مستلزم تعریف یک نوع `Item` نیز هست، و این نوع `Item` در نوع بازگشتی متد `next` استفاده می‌شود. به عبارت دیگر، نوع `Item` نوعی خواهد بود که از ایتریتور برگردانده می‌شود.
 
-The `Iterator` trait only requires implementors to define one method: the
-`next` method, which returns one item of the iterator at a time, wrapped in
-`Some`, and, when iteration is over, returns `None`.
+تریت `Iterator` تنها از implementorها می‌خواهد یک متد تعریف کنند: متد `next`، که هر بار یک آیتم از ایتریتور را برمی‌گرداند، wrap شده در `Some`، و وقتی پیمایش به پایان رسید، `None` برمی‌گرداند.
 
-We can call the `next` method on iterators directly; Listing 13-12 demonstrates
-what values are returned from repeated calls to `next` on the iterator created
-from the vector.
+می‌توانیم متد `next` را مستقیماً روی ایتریتورها فراخوانی کنیم؛ list 13-12 نشان می‌دهد چه مقادیری از فراخوانی‌های مکرر `next` روی ایتریتور ایجادشده از vector برگردانده می‌شوند.
 
 <Listing number="13-12" file-name="src/lib.rs" caption="Calling the `next` method on an iterator">
 
@@ -88,35 +56,15 @@ from the vector.
 
 </Listing>
 
-Note that we needed to make `v1_iter` mutable: Calling the `next` method on an
-iterator changes internal state that the iterator uses to keep track of where
-it is in the sequence. In other words, this code _consumes_, or uses up, the
-iterator. Each call to `next` eats up an item from the iterator. We didn’t need
-to make `v1_iter` mutable when we used a `for` loop, because the loop took
-ownership of `v1_iter` and made it mutable behind the scenes.
+توجه کنید نیاز داشتیم `v1_iter` را mutable کنیم: فراخوانی متد `next` روی یک ایتریتور state داخلی‌ای را که ایتریتور برای پیگیری موقعیت خود در دنباله استفاده می‌کند تغییر می‌دهد. به عبارت دیگر، این کد ایتریتور را _مصرف_ می‌کند، یا آن را تمام می‌کند. هر فراخوانی `next` یک آیتم از ایتریتور را می‌خورد. وقتی از حلقهٔ `for` استفاده می‌کردیم نیاز نداشتیم `v1_iter` را mutable کنیم، زیرا حلقه مالکیت `v1_iter` را گرفت و آن را پشت پرده mutable کرد.
 
-Also note that the values we get from the calls to `next` are immutable
-references to the values in the vector. The `iter` method produces an iterator
-over immutable references. If we want to create an iterator that takes
-ownership of `v1` and returns owned values, we can call `into_iter` instead of
-`iter`. Similarly, if we want to iterate over mutable references, we can call
-`iter_mut` instead of `iter`.
+همچنین توجه کنید مقادیری که از فراخوانی‌های `next` می‌گیریم referenceهای immutable به مقادیر در vector هستند. متد `iter` ایتریتوری روی referenceهای immutable تولید می‌کند. اگر بخواهیم ایتریتوری ایجاد کنیم که مالکیت `v1` را بگیرد و مقدارهای owned برگرداند، می‌توانیم به جای `iter` متد `into_iter` را فراخوانی کنیم. به‌طور مشابه، اگر بخواهیم روی referenceهای mutable پیمایش کنیم، می‌توانیم به جای `iter` متد `iter_mut` را فراخوانی کنیم.
 
-### Methods That Consume the Iterator
+### متدهایی که ایتریتور را مصرف می‌کنند
 
-The `Iterator` trait has a number of different methods with default
-implementations provided by the standard library; you can find out about these
-methods by looking in the standard library API documentation for the `Iterator`
-trait. Some of these methods call the `next` method in their definition, which
-is why you’re required to implement the `next` method when implementing the
-`Iterator` trait.
+تریت `Iterator` تعدادی متد مختلف با پیاده‌سازی‌های پیش‌فرض فراهم‌شده توسط کتابخانهٔ استاندارد دارد؛ می‌توانید دربارهٔ این متدها با نگاه کردن به مستندات API کتابخانهٔ استاندارد برای تریت `Iterator` مطلع شوید. برخی از این متدها در تعریف خود متد `next` را فراخوانی می‌کنند، به همین دلیل است که هنگام پیاده‌سازی تریت `Iterator` ملزم به پیاده‌سازی متد `next` هستید.
 
-Methods that call `next` are called _consuming adapters_ because calling them
-uses up the iterator. One example is the `sum` method, which takes ownership of
-the iterator and iterates through the items by repeatedly calling `next`, thus
-consuming the iterator. As it iterates through, it adds each item to a running
-total and returns the total when iteration is complete. Listing 13-13 has a
-test illustrating a use of the `sum` method.
+متدهایی که `next` را فراخوانی می‌کنند _آداپتورهای مصرف‌کننده_ نامیده می‌شوند زیرا فراخوانی آن‌ها ایتریتور را استفاده می‌کند. یک مثال متد `sum` است که مالکیت ایتریتور را می‌گیرد و با فراخوانی مکرر `next` روی آیتم‌ها پیمایش می‌کند، بنابراین ایتریتور را مصرف می‌کند. هنگام پیمایش، هر آیتم را به یک مجموع در حال اجرا اضافه می‌کند و وقتی پیمایش کامل شد مجموع را برمی‌گرداند. list 13-13 تستی دارد که استفاده از متد `sum` را نشان می‌دهد.
 
 <Listing number="13-13" file-name="src/lib.rs" caption="Calling the `sum` method to get the total of all items in the iterator">
 
@@ -126,20 +74,13 @@ test illustrating a use of the `sum` method.
 
 </Listing>
 
-We aren’t allowed to use `v1_iter` after the call to `sum`, because `sum` takes
-ownership of the iterator we call it on.
+پس از فراخوانی `sum` اجازه نداریم از `v1_iter` استفاده کنیم، زیرا `sum` مالکیت ایتریتوری را که روی آن فراخوانی می‌شود می‌گیرد.
 
-### Methods That Produce Other Iterators
+### متدهایی که ایتریتورهای دیگر تولید می‌کنند
 
-_Iterator adapters_ are methods defined on the `Iterator` trait that don’t
-consume the iterator. Instead, they produce different iterators by changing
-some aspect of the original iterator.
+_آداپتورهای ایتریتور_ متدهایی تعریف‌شده روی تریت `Iterator` هستند که ایتریتور را مصرف نمی‌کنند. در عوض، با تغییر جنبه‌ای از ایتریتور اصلی، ایتریتورهای متفاوتی تولید می‌کنند.
 
-Listing 13-14 shows an example of calling the iterator adapter method `map`,
-which takes a closure to call on each item as the items are iterated through.
-The `map` method returns a new iterator that produces the modified items. The
-closure here creates a new iterator in which each item from the vector will be
-incremented by 1.
+list 13-14 مثالی از فراخوانی متد آداپتور ایتریتور `map` را نشان می‌دهد که یک کلوژر می‌گیرد تا روی هر آیتم هنگام پیمایش آیتم‌ها فراخوانی شود. متد `map` ایتریتور جدیدی برمی‌گرداند که آیتم‌های تغییریافته را تولید می‌کند. کلوژر اینجا ایتریتور جدیدی ایجاد می‌کند که در آن هر آیتم از vector به اندازهٔ 1 افزایش می‌یابد.
 
 <Listing number="13-14" file-name="src/main.rs" caption="Calling the iterator adapter `map` to create a new iterator">
 
@@ -149,23 +90,17 @@ incremented by 1.
 
 </Listing>
 
-However, this code produces a warning:
+با این حال، این کد یک هشدار تولید می‌کند:
 
 ```console
 {{#include ../listings/ch13-functional-features/listing-13-14/output.txt}}
 ```
 
-The code in Listing 13-14 doesn’t do anything; the closure we’ve specified
-never gets called. The warning reminds us why: Iterator adapters are lazy, and
-we need to consume the iterator here.
+کد در list 13-14 هیچ کاری انجام نمی‌دهد؛ کلوژری که مشخص کرده‌ایم هرگز فراخوانی نمی‌شود. هشدار به ما یادآوری می‌کند چرا: آداپتورهای ایتریتور تنبل هستند و باید ایتریتور را اینجا مصرف کنیم.
 
-To fix this warning and consume the iterator, we’ll use the `collect` method,
-which we used with `env::args` in Listing 12-1. This method consumes the
-iterator and collects the resultant values into a collection data type.
+برای رفع این هشدار و مصرف ایتریتور، از متد `collect` استفاده می‌کنیم که قبلاً در list 12-1 با `env::args` استفاده کردیم. این متد ایتریتور را مصرف می‌کند و مقادیر حاصل را در یک نوع دادهٔ کالکشن جمع‌آوری می‌کند.
 
-In Listing 13-15, we collect the results of iterating over the iterator that’s
-returned from the call to `map` into a vector. This vector will end up
-containing each item from the original vector, incremented by 1.
+در list 13-15، نتایج پیمایش روی ایتریتوری که از فراخوانی `map` برگردانده می‌شود را در یک vector جمع‌آوری می‌کنیم. این vector در نهایت حاوی هر آیتم از vector اصلی خواهد بود که به اندازهٔ 1 افزایش یافته است.
 
 <Listing number="13-15" file-name="src/main.rs" caption="Calling the `map` method to create a new iterator, and then calling the `collect` method to consume the new iterator and create a vector">
 
@@ -175,33 +110,21 @@ containing each item from the original vector, incremented by 1.
 
 </Listing>
 
-Because `map` takes a closure, we can specify any operation we want to perform
-on each item. This is a great example of how closures let you customize some
-behavior while reusing the iteration behavior that the `Iterator` trait
-provides.
+از آنجا که `map` یک کلوژر می‌گیرد، می‌توانیم هر عملیاتی را که می‌خواهیم روی هر آیتم انجام دهیم مشخص کنیم. این مثال عالی‌ای از این است که کلوژرها چگونه به شما امکان می‌دهند رفتاری را سفارشی کنید در حالی که رفتار پیمایش فراهم‌شده توسط تریت `Iterator` را دوباره استفاده می‌کنید.
 
-You can chain multiple calls to iterator adapters to perform complex actions in
-a readable way. But because all iterators are lazy, you have to call one of the
-consuming adapter methods to get results from calls to iterator adapters.
+می‌توانید فراخوانی‌های متعدد به آداپتورهای ایتریتور را برای انجام اقدامات پیچیده به شیوه‌ای خوانا زنجیره کنید. اما از آنجا که همهٔ ایتریتورها تنبل هستند، باید یکی از متدهای آداپتور مصرف‌کننده را برای گرفتن نتیجه از فراخوانی‌های آداپتورهای ایتریتور فراخوانی کنید.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="using-closures-that-capture-their-environment"></a>
 
-### Closures That Capture Their Environment
+### کلوژرهایی که محیط خود را capture می‌کنند
 
-Many iterator adapters take closures as arguments, and commonly the closures
-we’ll specify as arguments to iterator adapters will be closures that capture
-their environment.
+بسیاری از آداپتورهای ایتریتور کلوژرها را به‌عنوان آرگومان می‌گیرند و معمولاً کلوژرهایی که به‌عنوان آرگومان به آداپتورهای ایتریتور مشخص می‌کنیم کلوژرهایی هستند که محیط خود را capture می‌کنند.
 
-For this example, we’ll use the `filter` method that takes a closure. The
-closure gets an item from the iterator and returns a `bool`. If the closure
-returns `true`, the value will be included in the iterator produced by
-`filter`. If the closure returns `false`, the value won’t be included.
+برای این مثال، از متد `filter` استفاده می‌کنیم که یک کلوژر می‌گیرد. کلوژر یک آیتم از ایتریتور می‌گیرد و `bool` برمی‌گرداند. اگر کلوژر `true` برگرداند، مقدار در ایتریتور تولیدشده توسط `filter` شامل می‌شود. اگر کلوژر `false` برگرداند، مقدار شامل نمی‌شود.
 
-In Listing 13-16, we use `filter` with a closure that captures the `shoe_size`
-variable from its environment to iterate over a collection of `Shoe` struct
-instances. It will return only shoes that are the specified size.
+در list 13-16، از `filter` با کلوژری استفاده می‌کنیم که متغیر `shoe_size` را از محیط خود capture می‌کند تا روی کالکشنی از نمونه‌های struct `Shoe` پیمایش کند. تنها کفش‌هایی را که اندازهٔ مشخص‌شده را دارند برمی‌گرداند.
 
 <Listing number="13-16" file-name="src/lib.rs" caption="Using the `filter` method with a closure that captures `shoe_size`">
 
@@ -211,19 +134,10 @@ instances. It will return only shoes that are the specified size.
 
 </Listing>
 
-The `shoes_in_size` function takes ownership of a vector of shoes and a shoe
-size as parameters. It returns a vector containing only shoes of the specified
-size.
+تابع `shoes_in_size` مالکیت یک vector از کفش‌ها و یک اندازهٔ کفش را به‌عنوان پارامترها می‌گیرد. vectorی برمی‌گرداند که تنها کفش‌های اندازهٔ مشخص‌شده را در خود دارد.
 
-In the body of `shoes_in_size`, we call `into_iter` to create an iterator that
-takes ownership of the vector. Then, we call `filter` to adapt that iterator
-into a new iterator that only contains elements for which the closure returns
-`true`.
+در بدنهٔ `shoes_in_size`، `into_iter` را برای ایجاد ایتریتوری که مالکیت vector را می‌گیرد فراخوانی می‌کنیم. سپس `filter` را برای تطبیق آن ایتریتور به ایتریتور جدیدی که تنها عناصری را در خود دارد که کلوژر برای آن‌ها `true` برمی‌گرداند فراخوانی می‌کنیم.
 
-The closure captures the `shoe_size` parameter from the environment and
-compares the value with each shoe’s size, keeping only shoes of the size
-specified. Finally, calling `collect` gathers the values returned by the
-adapted iterator into a vector that’s returned by the function.
+کلوژر پارامتر `shoe_size` را از محیط capture می‌کند و مقدار را با اندازهٔ هر کفش مقایسه می‌کند و تنها کفش‌های اندازهٔ مشخص‌شده را نگه می‌دارد. در نهایت، فراخوانی `collect` مقادیر برگردانده‌شده توسط ایتریتور تطبیق‌یافته را در vectorی که توسط تابع برگردانده می‌شود جمع‌آوری می‌کند.
 
-The test shows that when we call `shoes_in_size`, we get back only shoes that
-have the same size as the value we specified.
+تست نشان می‌دهد که وقتی `shoes_in_size` را فراخوانی می‌کنیم، تنها کفش‌هایی را برمی‌گردانیم که اندازه‌شان با مقداری که مشخص کردیم یکسان است.
