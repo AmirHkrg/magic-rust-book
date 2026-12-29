@@ -1,34 +1,17 @@
-## Cargo Workspaces
+## فضاهای کاری Cargo
 
-In Chapter 12, we built a package that included a binary crate and a library
-crate. As your project develops, you might find that the library crate
-continues to get bigger and you want to split your package further into
-multiple library crates. Cargo offers a feature called _workspaces_ that can
-help manage multiple related packages that are developed in tandem.
+در فصل ۱۲، بسته‌ای ساختیم که شامل یک کریت باینری و یک کریت کتابخانه‌ای بود. با توسعهٔ پروژهٔ شما، ممکن است متوجه شوید کریت کتابخانه‌ای همچنان بزرگ‌تر می‌شود و بخواهید بستهٔ خود را بیشتر به چند کریت کتابخانه‌ای تقسیم کنید. Cargo قابلیتی به نام _workspace_ (فضای کاری) ارائه می‌دهد که می‌تواند مدیریت چندین بستهٔ مرتبط را که هم‌زمان توسعه می‌یابند تسهیل کند.
 
-### Creating a Workspace
+### ساختن یک فضای کاری
 
-A _workspace_ is a set of packages that share the same _Cargo.lock_ and output
-directory. Let’s make a project using a workspace—we’ll use trivial code so
-that we can concentrate on the structure of the workspace. There are multiple
-ways to structure a workspace, so we'll just show one common way. We’ll have a
-workspace containing a binary and two libraries. The binary, which will provide
-the main functionality, will depend on the two libraries. One library will
-provide an `add_one` function and the other library an `add_two` function.
-These three crates will be part of the same workspace. We’ll start by creating
-a new directory for the workspace:
+یک _workspace_ (فضای کاری) مجموعه‌ای از بسته‌هاست که _Cargo.lock_ و دایرکتوری خروجی را به اشتراک می‌گذارند. بیایید پروژه‌ای با استفاده از یک فضای کاری بسازیم—کدی ساده استفاده می‌کنیم تا بتوانیم روی ساختار فضای کاری تمرکز کنیم. ساختاردهی یک فضای کاری روش‌های گوناگونی دارد، بنابراین فقط یکی از روش‌های رایج را نشان می‌دهیم. فضای کاری ما شامل یک باینری و دو کتابخانه خواهد بود. باینری، که قابلیت اصلی را فراهم می‌کند، به دو کتابخانه وابسته خواهد بود. یک کتابخانه تابع `add_one` و دیگری تابع `add_two` را فراهم می‌کند. این سه کریت بخشی از یک فضای کاری واحد خواهند بود. با ایجاد دایرکتوری جدیدی برای فضای کاری شروع می‌کنیم:
 
 ```console
 $ mkdir add
 $ cd add
 ```
 
-Next, in the _add_ directory, we create the _Cargo.toml_ file that will
-configure the entire workspace. This file won’t have a `[package]` section.
-Instead, it will start with a `[workspace]` section that will allow us to add
-members to the workspace. We also make a point to use the latest and greatest
-version of Cargo’s resolver algorithm in our workspace by setting the
-`resolver` value to `"3"`:
+سپس، در دایرکتوری _add_، فایل _Cargo.toml_ را ایجاد می‌کنیم که کل فضای کاری را پیکربندی می‌کند. این فایل بخش `[package]` نخواهد داشت. در عوض، با بخش `[workspace]` آغاز می‌شود که به ما اجازه می‌دهد اعضا را به فضای کاری اضافه کنیم. همچنین تأکید می‌کنیم از جدیدترین و بهترین الگوریتم resolver Cargo در فضای کاری خود استفاده کنیم با تنظیم مقدار `resolver` به `"3"`:
 
 <span class="filename">Filename: Cargo.toml</span>
 
@@ -36,8 +19,7 @@ version of Cargo’s resolver algorithm in our workspace by setting the
 {{#include ../listings/ch14-more-about-cargo/no-listing-01-workspace/add/Cargo.toml}}
 ```
 
-Next, we’ll create the `adder` binary crate by running `cargo new` within the
-_add_ directory:
+سپس، کریت باینری `adder` را با اجرای `cargo new` در داخل دایرکتوری _add_ ایجاد می‌کنیم:
 
 <!-- manual-regeneration
 cd listings/ch14-more-about-cargo/output-only-01-adder-crate/add
@@ -53,16 +35,13 @@ $ cargo new adder
       Adding `adder` as member of workspace at `file:///projects/add`
 ```
 
-Running `cargo new` inside a workspace also automatically adds the newly created
-package to the `members` key in the `[workspace]` definition in the workspace
-_Cargo.toml_, like this:
+اجرای `cargo new` داخل یک فضای کاری، بستهٔ تازه ایجادشده را به‌طور خودکار به کلید `members` در تعریف `[workspace]` در فایل _Cargo.toml_ فضای کاری اضافه می‌کند، مانند این:
 
 ```toml
 {{#include ../listings/ch14-more-about-cargo/output-only-01-adder-crate/add/Cargo.toml}}
 ```
 
-At this point, we can build the workspace by running `cargo build`. The files
-in your _add_ directory should look like this:
+در این مرحله، می‌توانیم فضای کاری را با اجرای `cargo build` بسازیم. فایل‌های در دایرکتوری _add_ شما باید چنین باشند:
 
 ```text
 ├── Cargo.lock
@@ -74,21 +53,11 @@ in your _add_ directory should look like this:
 └── target
 ```
 
-The workspace has one _target_ directory at the top level that the compiled
-artifacts will be placed into; the `adder` package doesn’t have its own
-_target_ directory. Even if we were to run `cargo build` from inside the
-_adder_ directory, the compiled artifacts would still end up in _add/target_
-rather than _add/adder/target_. Cargo structures the _target_ directory in a
-workspace like this because the crates in a workspace are meant to depend on
-each other. If each crate had its own _target_ directory, each crate would have
-to recompile each of the other crates in the workspace to place the artifacts
-in its own _target_ directory. By sharing one _target_ directory, the crates
-can avoid unnecessary rebuilding.
+فضای کاری یک دایرکتوری _target_ در بالاترین سطح دارد که artifactهای کامپایل‌شده در آن قرار می‌گیرند؛ بستهٔ `adder` دایرکتوری _target_ مخصوص خود را ندارد. حتی اگر `cargo build` را از داخل دایرکتوری _adder_ اجرا کنیم، artifactهای کامپایل‌شده همچنان در _add/target_ قرار می‌گیرند نه _add/adder/target_. Cargo دایرکتوری _target_ را در یک فضای کاری به این شکل ساختار می‌دهد زیرا کریت‌های یک فضای کاری قرار است به یکدیگر وابسته باشند. اگر هر کریت دایرکتوری _target_ خود را داشت، هر کریت باید هر یک از دیگر کریت‌های فضای کاری را بازکامپایل می‌کرد تا artifactها را در دایرکتوری _target_ خود قرار دهد. با اشتراک‌گذاری یک دایرکتوری _target_ واحد، کریت‌ها می‌توانند از بازساخت‌های غیرضروری اجتناب کنند.
 
-### Creating the Second Package in the Workspace
+### ساختن دومین بسته در فضای کاری
 
-Next, let’s create another member package in the workspace and call it
-`add_one`. Generate a new library crate named `add_one`:
+سپس، بیایید یک بستهٔ عضو دیگر در فضای کاری ایجاد کنیم و آن را `add_one` بنامیم. یک کریت کتابخانه‌ای جدید به نام `add_one` تولید کنید:
 
 <!-- manual-regeneration
 cd listings/ch14-more-about-cargo/output-only-02-add-one/add
@@ -104,8 +73,7 @@ $ cargo new add_one --lib
       Adding `add_one` as member of workspace at `file:///projects/add`
 ```
 
-The top-level _Cargo.toml_ will now include the _add_one_ path in the `members`
-list:
+فایل _Cargo.toml_ بالاترین سطح اکنون مسیر _add_one_ را در فهرست `members` شامل می‌شود:
 
 <span class="filename">Filename: Cargo.toml</span>
 
@@ -113,7 +81,7 @@ list:
 {{#include ../listings/ch14-more-about-cargo/no-listing-02-workspace-with-two-crates/add/Cargo.toml}}
 ```
 
-Your _add_ directory should now have these directories and files:
+دایرکتوری _add_ شما اکنون باید این دایرکتوری‌ها و فایل‌ها را داشته باشد:
 
 ```text
 ├── Cargo.lock
@@ -129,7 +97,7 @@ Your _add_ directory should now have these directories and files:
 └── target
 ```
 
-In the _add_one/src/lib.rs_ file, let’s add an `add_one` function:
+در فایل _add_one/src/lib.rs_، بیایید تابع `add_one` را اضافه کنیم:
 
 <span class="filename">Filename: add_one/src/lib.rs</span>
 
@@ -137,9 +105,7 @@ In the _add_one/src/lib.rs_ file, let’s add an `add_one` function:
 {{#rustdoc_include ../listings/ch14-more-about-cargo/no-listing-02-workspace-with-two-crates/add/add_one/src/lib.rs}}
 ```
 
-Now we can have the `adder` package with our binary depend on the `add_one`
-package that has our library. First, we’ll need to add a path dependency on
-`add_one` to _adder/Cargo.toml_.
+اکنون می‌توانیم بستهٔ `adder` همراه باینری خود را به بستهٔ `add_one` که کتابخانهٔ ما را دارد وابسته کنیم. ابتدا باید یک وابستگی مسیری (path dependency) به `add_one` به فایل _adder/Cargo.toml_ اضافه کنیم.
 
 <span class="filename">Filename: adder/Cargo.toml</span>
 
@@ -147,14 +113,11 @@ package that has our library. First, we’ll need to add a path dependency on
 {{#include ../listings/ch14-more-about-cargo/no-listing-02-workspace-with-two-crates/add/adder/Cargo.toml:6:7}}
 ```
 
-Cargo doesn’t assume that crates in a workspace will depend on each other, so
-we need to be explicit about the dependency relationships.
+Cargo فرض نمی‌کند کریت‌های یک فضای کاری به یکدیگر وابسته‌اند، بنابراین باید روابط وابستگی را به‌صراحت مشخص کنیم.
 
-Next, let’s use the `add_one` function (from the `add_one` crate) in the
-`adder` crate. Open the _adder/src/main.rs_ file and change the `main`
-function to call the `add_one` function, as in Listing 14-7.
+سپس، بیایید از تابع `add_one` (از کریت `add_one`) در کریت `adder` استفاده کنیم. فایل _adder/src/main.rs_ را باز کنید و تابع `main` را تغییر دهید تا تابع `add_one` را فراخوانی کند، همان‌طور که در Listing 14-7 آمده است.
 
-<Listing number="14-7" file-name="adder/src/main.rs" caption="Using the `add_one` library crate from the `adder` crate">
+<Listing number="14-7" file-name="adder/src/main.rs" caption="استفاده از کریت کتابخانه‌ای `add_one` از کریت `adder`">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch14-more-about-cargo/listing-14-07/add/adder/src/main.rs}}
@@ -162,8 +125,7 @@ function to call the `add_one` function, as in Listing 14-7.
 
 </Listing>
 
-Let’s build the workspace by running `cargo build` in the top-level _add_
-directory!
+بیایید فضای کاری را با اجرای `cargo build` در دایرکتوری بالاترین سطح _add_ بسازیم!
 
 <!-- manual-regeneration
 cd listings/ch14-more-about-cargo/listing-14-07/add
@@ -178,9 +140,7 @@ $ cargo build
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s
 ```
 
-To run the binary crate from the _add_ directory, we can specify which package
-in the workspace we want to run by using the `-p` argument and the package name
-with `cargo run`:
+برای اجرای کریت باینری از دایرکتوری _add_، می‌توانیم با استفاده از آرگومان `-p` و نام بسته همراه `cargo run` مشخص کنیم کدام بسته از فضای کاری را اجرا کنیم:
 
 <!-- manual-regeneration
 cd listings/ch14-more-about-cargo/listing-14-07/add
@@ -195,23 +155,15 @@ $ cargo run -p adder
 Hello, world! 10 plus one is 11!
 ```
 
-This runs the code in _adder/src/main.rs_, which depends on the `add_one` crate.
+این کد در _adder/src/main.rs_ را اجرا می‌کند که به کریت `add_one` وابسته است.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="depending-on-an-external-package-in-a-workspace"></a>
 
-### Depending on an External Package
+### وابستگی به یک بستهٔ خارجی
 
-Notice that the workspace has only one _Cargo.lock_ file at the top level,
-rather than having a _Cargo.lock_ in each crate’s directory. This ensures that
-all crates are using the same version of all dependencies. If we add the `rand`
-package to the _adder/Cargo.toml_ and _add_one/Cargo.toml_ files, Cargo will
-resolve both of those to one version of `rand` and record that in the one
-_Cargo.lock_. Making all crates in the workspace use the same dependencies
-means the crates will always be compatible with each other. Let’s add the
-`rand` crate to the `[dependencies]` section in the _add_one/Cargo.toml_ file
-so that we can use the `rand` crate in the `add_one` crate:
+توجه کنید فضای کاری تنها یک فایل _Cargo.lock_ در بالاترین سطح دارد، به جای داشتن یک _Cargo.lock_ در دایرکتوری هر کریت. این تضمین می‌کند همهٔ کریت‌ها از یک نسخه از همهٔ وابستگی‌ها استفاده می‌کنند. اگر بستهٔ `rand` را به فایل‌های _adder/Cargo.toml_ و _add_one/Cargo.toml_ اضافه کنیم، Cargo هر دو را به یک نسخه از `rand` تبدیل می‌کند و آن را در _Cargo.lock_ یکتا ثبت می‌کند. اینکه همهٔ کریت‌های فضای کاری از وابستگی‌های یکسان استفاده کنند یعنی کریت‌ها همیشه با یکدیگر سازگار خواهند بود. بیایید بستهٔ `rand` را به بخش `[dependencies]` در فایل _add_one/Cargo.toml_ اضافه کنیم تا بتوانیم از کریت `rand` در کریت `add_one` استفاده کنیم:
 
 <!-- When updating the version of `rand` used, also update the version of
 `rand` used in these files so they all match:
@@ -227,10 +179,7 @@ so that we can use the `rand` crate in the `add_one` crate:
 {{#include ../listings/ch14-more-about-cargo/no-listing-03-workspace-with-external-dependency/add/add_one/Cargo.toml:6:7}}
 ```
 
-We can now add `use rand;` to the _add_one/src/lib.rs_ file, and building the
-whole workspace by running `cargo build` in the _add_ directory will bring in
-and compile the `rand` crate. We will get one warning because we aren’t
-referring to the `rand` we brought into scope:
+اکنون می‌توانیم `use rand;` را به فایل _add_one/src/lib.rs_ اضافه کنیم، و ساخت کل فضای کاری با اجرای `cargo build` در دایرکتوری _add_ کریت `rand` را واکشی و کامپایل می‌کند. یک هشدار دریافت خواهیم کرد زیرا به `rand` که به scope آوردیم ارجاعی نمی‌دهیم:
 
 <!-- manual-regeneration
 cd listings/ch14-more-about-cargo/no-listing-03-workspace-with-external-dependency/add
@@ -258,11 +207,7 @@ warning: `add_one` (lib) generated 1 warning (run `cargo fix --lib -p add_one` t
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.95s
 ```
 
-The top-level _Cargo.lock_ now contains information about the dependency of
-`add_one` on `rand`. However, even though `rand` is used somewhere in the
-workspace, we can’t use it in other crates in the workspace unless we add
-`rand` to their _Cargo.toml_ files as well. For example, if we add `use rand;`
-to the _adder/src/main.rs_ file for the `adder` package, we’ll get an error:
+فایل _Cargo.lock_ بالاترین سطح اکنون اطلاعاتی دربارهٔ وابستگی `add_one` به `rand` دارد. با این حال، حتی اگر `rand` جایی در فضای کاری استفاده شده باشد، نمی‌توانیم در دیگر کریت‌های فضای کاری از آن استفاده کنیم مگر اینکه `rand` را به فایل‌های _Cargo.toml_ آن‌ها نیز اضافه کنیم. برای مثال، اگر `use rand;` را به فایل _adder/src/main.rs_ برای بستهٔ `adder` اضافه کنیم، خطایی دریافت می‌کنیم:
 
 <!-- manual-regeneration
 cd listings/ch14-more-about-cargo/output-only-03-use-rand/add
@@ -281,23 +226,13 @@ error[E0432]: unresolved import `rand`
   |     ^^^^ no external crate `rand`
 ```
 
-To fix this, edit the _Cargo.toml_ file for the `adder` package and indicate
-that `rand` is a dependency for it as well. Building the `adder` package will
-add `rand` to the list of dependencies for `adder` in _Cargo.lock_, but no
-additional copies of `rand` will be downloaded. Cargo will ensure that every
-crate in every package in the workspace using the `rand` package will use the
-same version as long as they specify compatible versions of `rand`, saving us
-space and ensuring that the crates in the workspace will be compatible with
-each other.
+برای رفع این مشکل، فایل _Cargo.toml_ بستهٔ `adder` را ویرایش کنید و نشان دهید `rand` وابستگی آن نیز هست. ساخت بستهٔ `adder`، `rand` را به فهرست وابستگی‌های `adder` در _Cargo.lock_ اضافه می‌کند، اما هیچ نسخهٔ اضافی از `rand` دانلود نمی‌شود. Cargo تضمین می‌کند هر کریت در هر بستهٔ فضای کاری که از بستهٔ `rand` استفاده می‌کند، همان نسخه را استفاده کند تا زمانی که نسخه‌های سازگاری از `rand` را مشخص کنند، که در فضا صرفه‌جویی می‌کند و تضمین می‌کند کریت‌های فضای کاری با یکدیگر سازگار باشند.
 
-If crates in the workspace specify incompatible versions of the same
-dependency, Cargo will resolve each of them but will still try to resolve as
-few versions as possible.
+اگر کریت‌های فضای کاری نسخه‌های ناسازگاری از یک وابستگی یکسان را مشخص کنند، Cargo هر یک را تبدیل می‌کند اما همچنان سعی می‌کند کمترین تعداد نسخه‌ها را تبدیل کند.
 
-### Adding a Test to a Workspace
+### افزودن یک آزمون به یک فضای کاری
 
-For another enhancement, let’s add a test of the `add_one::add_one` function
-within the `add_one` crate:
+برای بهبودی دیگر، بیایید آزمونی برای تابع `add_one::add_one` در داخل کریت `add_one` اضافه کنیم:
 
 <span class="filename">Filename: add_one/src/lib.rs</span>
 
@@ -305,9 +240,7 @@ within the `add_one` crate:
 {{#rustdoc_include ../listings/ch14-more-about-cargo/no-listing-04-workspace-with-tests/add/add_one/src/lib.rs}}
 ```
 
-Now run `cargo test` in the top-level _add_ directory. Running `cargo test` in
-a workspace structured like this one will run the tests for all the crates in
-the workspace:
+اکنون `cargo test` را در دایرکتوری بالاترین سطح _add_ اجرا کنید. اجرای `cargo test` در یک فضای کاری با این ساختار، آزمون‌های همهٔ کریت‌های فضای کاری را اجرا می‌کند:
 
 <!-- manual-regeneration
 cd listings/ch14-more-about-cargo/no-listing-04-workspace-with-tests/add
@@ -341,14 +274,9 @@ running 0 tests
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 ```
 
-The first section of the output shows that the `it_works` test in the `add_one`
-crate passed. The next section shows that zero tests were found in the `adder`
-crate, and then the last section shows that zero documentation tests were found
-in the `add_one` crate.
+اولین بخش خروجی نشان می‌دهد آزمون `it_works` در کریت `add_one` پاس شد. بخش بعدی نشان می‌دهد صفر آزمون در کریت `adder` یافت شد، و سپس آخرین بخش نشان می‌دهد صفر آزمون مستندات در کریت `add_one` یافت شد.
 
-We can also run tests for one particular crate in a workspace from the
-top-level directory by using the `-p` flag and specifying the name of the crate
-we want to test:
+همچنین می‌توانیم آزمون‌های یک کریت خاص را در یک فضای کاری از دایرکتوری بالاترین سطح با استفاده از فلگ `-p` و مشخص کردن نام کریتی که می‌خواهیم آزمایش کنیم اجرا کنیم:
 
 <!-- manual-regeneration
 cd listings/ch14-more-about-cargo/no-listing-04-workspace-with-tests/add
@@ -373,19 +301,10 @@ running 0 tests
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 ```
 
-This output shows `cargo test` only ran the tests for the `add_one` crate and
-didn’t run the `adder` crate tests.
+این خروجی نشان می‌دهد `cargo test` تنها آزمون‌های کریت `add_one` را اجرا کرد و آزمون‌های کریت `adder` را اجرا نکرد.
 
-If you publish the crates in the workspace to
-[crates.io](https://crates.io/)<!-- ignore -->, each crate in the workspace
-will need to be published separately. Like `cargo test`, we can publish a
-particular crate in our workspace by using the `-p` flag and specifying the
-name of the crate we want to publish.
+اگر کریت‌های فضای کاری را در [crates.io](https://crates.io/)<!-- ignore --> منتشر کنید، هر کریت در فضای کاری باید به‌طور جداگانه منتشر شود. مانند `cargo test`، می‌توانیم یک کریت خاص را در فضای کاری خود با استفاده از فلگ `-p` و مشخص کردن نام کریتی که می‌خواهیم منتشر کنیم منتشر کنیم.
 
-For additional practice, add an `add_two` crate to this workspace in a similar
-way as the `add_one` crate!
+برای تمرین بیشتر، یک کریت `add_two` را به این فضای کاری به شکلی مشابه کریت `add_one` اضافه کنید!
 
-As your project grows, consider using a workspace: It enables you to work with
-smaller, easier-to-understand components than one big blob of code.
-Furthermore, keeping the crates in a workspace can make coordination between
-crates easier if they are often changed at the same time.
+با رشد پروژهٔ شما، استفاده از یک فضای کاری را در نظر بگیرید: این امکان را فراهم می‌کند که با مؤلفه‌های کوچک‌تر و قابل‌درک‌تر کار کنید تا یک تودهٔ بزرگ کد. علاوه بر این، نگه‌داشتن کریت‌ها در یک فضای کاری می‌تواند هماهنگی بین کریت‌ها را آسان‌تر کند اگر اغلب هم‌زمان تغییر می‌کنند.

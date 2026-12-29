@@ -1,16 +1,10 @@
-## Customizing Builds with Release Profiles
+## سفارشی کردن ساخت‌ها با پروفایل‌های انتشار
 
-In Rust, _release profiles_ are predefined, customizable profiles with
-different configurations that allow a programmer to have more control over
-various options for compiling code. Each profile is configured independently of
-the others.
+در راست، پروفایل‌های انتشار پروفایل‌های از پیش تعریف‌شده و سفارشی‌سازی‌پذیری با پیکربندی‌های متفاوت هستند که به برنامه‌نویس امکان کنترل بیشتری بر گزینه‌های گوناگون کامپایل کد می‌دهند. هر پروفایل مستقل از دیگری پیکربندی می‌شود.
 
-Cargo has two main profiles: the `dev` profile Cargo uses when you run `cargo
-build`, and the `release` profile Cargo uses when you run `cargo build
---release`. The `dev` profile is defined with good defaults for development,
-and the `release` profile has good defaults for release builds.
+Cargo دو پروفایل اصلی دارد: پروفایل `dev` که Cargo هنگام اجرای `cargo build` استفاده می‌کند، و پروفایل `release` که هنگام اجرای `cargo build --release` استفاده می‌کند. پروفایل `dev` با پیش‌فرض‌های خوب برای توسعه تعریف شده است و پروفایل `release` پیش‌فرض‌های خوبی برای ساخت‌های انتشار دارد.
 
-These profile names might be familiar from the output of your builds:
+این نام‌های پروفایل ممکن است از خروجی ساخت‌های شما آشنا باشند:
 
 <!-- manual-regeneration
 anywhere, run:
@@ -26,13 +20,9 @@ $ cargo build --release
     Finished `release` profile [optimized] target(s) in 0.32s
 ```
 
-The `dev` and `release` are these different profiles used by the compiler.
+`dev` و `release` همین پروفایل‌های متفاوتی هستند که کامپایلر استفاده می‌کند.
 
-Cargo has default settings for each of the profiles that apply when you haven't
-explicitly added any `[profile.*]` sections in the project’s _Cargo.toml_ file.
-By adding `[profile.*]` sections for any profile you want to customize, you
-override any subset of the default settings. For example, here are the default
-values for the `opt-level` setting for the `dev` and `release` profiles:
+Cargo برای هر یک از پروفایل‌ها تنظیمات پیش‌فرضی دارد که وقتی هیچ بخش `[profile.*]` را به‌صراحت به فایل پروژهٔ _Cargo.toml_ اضافه نکرده باشید اعمال می‌شوند. با افزودن بخش‌های `[profile.*]` برای هر پروفایلی که می‌خواهید سفارشی کنید، زیرمجموعه‌ای از تنظیمات پیش‌فرض را بازنویسی می‌کنید. برای مثال، اینجا مقادیر پیش‌فرض تنظیم `opt-level` برای پروفایل‌های `dev` و `release` آمده است:
 
 <span class="filename">Filename: Cargo.toml</span>
 
@@ -44,20 +34,9 @@ opt-level = 0
 opt-level = 3
 ```
 
-The `opt-level` setting controls the number of optimizations Rust will apply to
-your code, with a range of 0 to 3. Applying more optimizations extends
-compiling time, so if you’re in development and compiling your code often,
-you’ll want fewer optimizations to compile faster even if the resultant code
-runs slower. The default `opt-level` for `dev` is therefore `0`. When you’re
-ready to release your code, it’s best to spend more time compiling. You’ll only
-compile in release mode once, but you’ll run the compiled program many times,
-so release mode trades longer compile time for code that runs faster. That is
-why the default `opt-level` for the `release` profile is `3`.
+تنظیم `opt-level` تعداد بهینه‌سازی‌هایی را که راست روی کد شما اعمال می‌کند کنترل می‌کند، با بازهٔ 0 تا 3. اعمال بهینه‌سازی بیشتر زمان کامپایل را افزایش می‌دهد، بنابراین اگر در مرحلهٔ توسعه هستید و کد خود را اغلب کامپایل می‌کنید، برای کامپایل سریع‌تر بهینه‌سازی کمتری می‌خواهید حتی اگر کد حاصل کندتر اجرا شود. بنابراین پیش‌فرض `opt-level` برای `dev` برابر `0` است. وقتی آمادهٔ انتشار کد خود هستید، بهتر است زمان بیشتری صرف کامپایل کنید. شما تنها یک بار در حالت انتشار کامپایل می‌کنید، اما برنامهٔ کامپایل‌شده را بارها اجرا می‌کنید، بنابراین حالت انتشار زمان کامپایل طولانی‌تر را با کدی که سریع‌تر اجرا می‌شود معاوضه می‌کند. به همین دلیل پیش‌فرض `opt-level` برای پروفایل `release` برابر `3` است.
 
-You can override a default setting by adding a different value for it in
-_Cargo.toml_. For example, if we want to use optimization level 1 in the
-development profile, we can add these two lines to our project’s _Cargo.toml_
-file:
+می‌توانید یک تنظیم پیش‌فرض را با افزودن مقداری متفاوت برای آن در _Cargo.toml_ بازنویسی کنید. برای مثال، اگر بخواهیم در پروفایل توسعه از سطح بهینه‌سازی 1 استفاده کنیم، می‌توانیم این دو خط را به فایل _Cargo.toml_ پروژهٔ خود اضافه کنیم:
 
 <span class="filename">Filename: Cargo.toml</span>
 
@@ -66,10 +45,6 @@ file:
 opt-level = 1
 ```
 
-This code overrides the default setting of `0`. Now when we run `cargo build`,
-Cargo will use the defaults for the `dev` profile plus our customization to
-`opt-level`. Because we set `opt-level` to `1`, Cargo will apply more
-optimizations than the default, but not as many as in a release build.
+این کد تنظیم پیش‌فرض `0` را بازنویسی می‌کند. اکنون هنگام اجرای `cargo build`، Cargo از پیش‌فرض‌های پروفایل `dev` به‌علاوهٔ سفارشی‌سازی ما بر `opt-level` استفاده می‌کند. چون `opt-level` را برابر `1` قرار دادیم، Cargo بهینه‌سازی‌های بیشتری نسبت به پیش‌فرض اعمال می‌کند، اما نه به اندازهٔ یک ساخت انتشار.
 
-For the full list of configuration options and defaults for each profile, see
-[Cargo’s documentation](https://doc.rust-lang.org/cargo/reference/profiles.html).
+برای فهرست کامل گزینه‌های پیکربندی و پیش‌فرض‌های هر پروفایل، به [مستندات Cargo](https://doc.rust-lang.org/cargo/reference/profiles.html) مراجعه کنید.

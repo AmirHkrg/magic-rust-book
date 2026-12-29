@@ -1,32 +1,16 @@
-## Publishing a Crate to Crates.io
+## انتشار یک کریت در Crates.io
 
-We’ve used packages from [crates.io](https://crates.io/)<!-- ignore --> as
-dependencies of our project, but you can also share your code with other people
-by publishing your own packages. The crate registry at
-[crates.io](https://crates.io/)<!-- ignore --> distributes the source code of
-your packages, so it primarily hosts code that is open source.
+ما بسته‌ها را از [crates.io](https://crates.io/)<!-- ignore --> به‌عنوان وابستگی‌های پروژهٔ خود استفاده کرده‌ایم، اما می‌توانید با انتشار بسته‌های خود نیز کد خود را با دیگران به اشتراک بگذارید. رجیستری کریت در [crates.io](https://crates.io/)<!-- ignore --> کد منبع بسته‌های شما را توزیع می‌کند، بنابراین بیشتر میزبان کدهایی است که متن‌باز هستند.
 
-Rust and Cargo have features that make your published package easier for people
-to find and use. We’ll talk about some of these features next and then explain
-how to publish a package.
+راست و Cargo ویژگی‌هایی دارند که انتشار بستهٔ شما را برای دیگران آسان‌تر می‌کنند تا آن را بیابند و استفاده کنند. ما برخی از این ویژگی‌ها را در ادامه بررسی می‌کنیم و سپس توضیح می‌دهیم چگونه یک بسته را منتشر کنید.
 
-### Making Useful Documentation Comments
+### نوشتن documentation commentهای مفید
 
-Accurately documenting your packages will help other users know how and when to
-use them, so it’s worth investing the time to write documentation. In Chapter
-3, we discussed how to comment Rust code using two slashes, `//`. Rust also has
-a particular kind of comment for documentation, known conveniently as a
-_documentation comment_, that will generate HTML documentation. The HTML
-displays the contents of documentation comments for public API items intended
-for programmers interested in knowing how to _use_ your crate as opposed to how
-your crate is _implemented_.
+مستندسازی دقیق بسته‌های شما به دیگر کاربران کمک می‌کند بدانند چگونه و چه زمانی از آن‌ها استفاده کنند، بنابراین ارزش دارد زمانی صرف نوشتن مستندات کنید. در فصل ۳، بحث کردیم چگونه با استفاده از دو slash، `//`، کد راست را کامنت کنیم. راست همچنین نوع خاصی از کامنت برای مستندسازی دارد، که به‌طور مناسب _documentation comment_ نامیده می‌شود و مستندات HTML تولید می‌کند. HTML محتوای documentation commentها را برای آیتم‌های public API نمایش می‌دهد که برای برنامه‌نویسانی که می‌خواهند بدانند چگونه از کریت شما _استفاده_ کنند در نظر گرفته شده است، نه اینکه کریت شما چگونه _پیاده‌سازی_ شده است.
 
-Documentation comments use three slashes, `///`, instead of two and support
-Markdown notation for formatting the text. Place documentation comments just
-before the item they’re documenting. Listing 14-1 shows documentation comments
-for an `add_one` function in a crate named `my_crate`.
+documentation commentها از سه slash، `///`، به جای دو slash استفاده می‌کنند و از notation Markdown برای فرمت‌دهی متن پشتیبانی می‌کنند. documentation commentها را دقیقاً قبل از آیتمی که مستند می‌کنند قرار دهید. Listing 14-1 documentation commentهایی برای تابع `add_one` در کریتی به نام `my_crate` نشان می‌دهد.
 
-<Listing number="14-1" file-name="src/lib.rs" caption="A documentation comment for a function">
+<Listing number="14-1" file-name="src/lib.rs" caption="یک documentation comment برای یک تابع">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch14-more-about-cargo/listing-14-01/src/lib.rs}}
@@ -34,54 +18,27 @@ for an `add_one` function in a crate named `my_crate`.
 
 </Listing>
 
-Here, we give a description of what the `add_one` function does, start a
-section with the heading `Examples`, and then provide code that demonstrates
-how to use the `add_one` function. We can generate the HTML documentation from
-this documentation comment by running `cargo doc`. This command runs the
-`rustdoc` tool distributed with Rust and puts the generated HTML documentation
-in the _target/doc_ directory.
+در اینجا، توضیحی دربارهٔ آنچه تابع `add_one` انجام می‌دهد می‌دهیم، بخشی را با عنوان `Examples` شروع می‌کنیم و سپس کدی فراهم می‌کنیم که نشان می‌دهد چگونه از تابع `add_one` استفاده کنید. می‌توانیم مستندات HTML را از این documentation comment با اجرای `cargo doc` تولید کنیم. این دستور ابزار `rustdoc` را که همراه با راست توزیع می‌شود اجرا می‌کند و مستندات HTML تولیدشده را در پوشهٔ _target/doc_ قرار می‌دهد.
 
-For convenience, running `cargo doc --open` will build the HTML for your
-current crate’s documentation (as well as the documentation for all of your
-crate’s dependencies) and open the result in a web browser. Navigate to the
-`add_one` function and you’ll see how the text in the documentation comments is
-rendered, as shown in Figure 14-1.
+برای راحتی، اجرای `cargo doc --open` مستندات HTML برای کریت فعلی شما (و همچنین مستندات تمام وابستگی‌های کریت شما) را build می‌کند و نتیجه را در مرورگر وب باز می‌کند. به تابع `add_one` navigate کنید و خواهید دید متن در documentation commentها چگونه render می‌شود، همان‌طور که در شکل 14-1 نشان داده شده است.
 
 <img alt="Rendered HTML documentation for the `add_one` function of `my_crate`" src="img/trpl14-01.png" class="center" />
 
-<span class="caption">Figure 14-1: The HTML documentation for the `add_one`
-function</span>
+<span class="caption">شکل 14-1: مستندات HTML برای تابع `add_one`</span>
 
-#### Commonly Used Sections
+#### بخش‌های رایج استفاده‌شده
 
-We used the `# Examples` Markdown heading in Listing 14-1 to create a section
-in the HTML with the title “Examples.” Here are some other sections that crate
-authors commonly use in their documentation:
+ما از عنوان Markdown `# Examples` در Listing 14-1 استفاده کردیم تا بخشی در HTML با عنوان “Examples” ایجاد کنیم. در اینجا برخی دیگر از بخش‌هایی که نویسندگان کریت معمولاً در مستندات خود استفاده می‌کنند آمده است:
 
-- **Panics**: These are the scenarios in which the function being documented
-  could panic. Callers of the function who don’t want their programs to panic
-  should make sure they don’t call the function in these situations.
-- **Errors**: If the function returns a `Result`, describing the kinds of
-  errors that might occur and what conditions might cause those errors to be
-  returned can be helpful to callers so that they can write code to handle the
-  different kinds of errors in different ways.
-- **Safety**: If the function is `unsafe` to call (we discuss unsafety in
-  Chapter 20), there should be a section explaining why the function is unsafe
-  and covering the invariants that the function expects callers to uphold.
+- **Panics**: این‌ها سناریوهایی هستند که در آن‌ها تابع مستندشده ممکن است panic کند. فراخوانندگان تابع که نمی‌خواهند برنامه‌هایشان panic کند باید اطمینان حاصل کنند که تابع را در این situationها فراخوانی نمی‌کنند.
+- **Errors**: اگر تابع `Result` برمی‌گرداند، توضیح دادن kindهای خطاهایی که ممکن است رخ دهند و conditionهایی که ممکن است باعث برگرداندن آن خطاها شوند می‌تواند برای فراخوانندگان مفید باشد تا بتوانند کدی بنویسند که kindهای مختلف خطا را به شیوه‌های متفاوت مدیریت کند.
+- **Safety**: اگر تابع `unsafe` است که فراخوانی شود (ما در فصل ۲۰ دربارهٔ unsafety بحث می‌کنیم)، باید بخشی وجود داشته باشد که توضیح دهد چرا تابع unsafe است و invariantهایی را که تابع انتظار دارد فراخوانندگان رعایت کنند پوشش دهد.
 
-Most documentation comments don’t need all of these sections, but this is a
-good checklist to remind you of the aspects of your code users will be
-interested in knowing about.
+بیشتر documentation commentها نیازی به همهٔ این بخش‌ها ندارند، اما این یک checklist خوب است تا شما را به یاد aspectsهایی از کد شما بیندازد که کاربران علاقه‌مند خواهند بود بدانند.
 
 #### Documentation Comments as Tests
 
-Adding example code blocks in your documentation comments can help demonstrate
-how to use your library and has an additional bonus: Running `cargo test` will
-run the code examples in your documentation as tests! Nothing is better than
-documentation with examples. But nothing is worse than examples that don’t work
-because the code has changed since the documentation was written. If we run
-`cargo test` with the documentation for the `add_one` function from Listing
-14-1, we will see a section in the test results that looks like this:
+افزودن code blockهای example در documentation commentهای شما می‌تواند نحوهٔ استفاده از library شما را نشان دهد و یک bonus اضافی نیز دارد: اجرای `cargo test` code exampleهای در مستندات شما را به‌عنوان تست اجرا می‌کند! چیزی بهتر از مستندات با exampleها وجود ندارد. اما چیزی بدتر از exampleهایی که کار نمی‌کنند وجود ندارد زیرا کد از زمان نوشتن مستندات تغییر کرده است. اگر `cargo test` را با مستندات تابع `add_one` از Listing 14-1 اجرا کنیم، بخشی در نتایج تست خواهیم دید که به این شکل است:
 
 <!-- manual-regeneration
 cd listings/ch14-more-about-cargo/listing-14-01/
@@ -98,9 +55,7 @@ test src/lib.rs - add_one (line 5) ... ok
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
 ```
 
-Now, if we change either the function or the example so that the `assert_eq!`
-in the example panics, and run `cargo test` again, we’ll see that the doc tests
-catch that the example and the code are out of sync with each other!
+حال، اگر یا تابع یا example را تغییر دهیم به گونه‌ای که `assert_eq!` در example panic کند و `cargo test` را دوباره اجرا کنیم، خواهیم دید که doc testها تشخیص می‌دهند example و کد از هم out of sync هستند!
 
 <!-- Old headings. Do not remove or links may break. -->
 
@@ -108,17 +63,11 @@ catch that the example and the code are out of sync with each other!
 
 #### Contained Item Comments
 
-The style of doc comment `//!` adds documentation to the item that *contains*
-the comments rather than to the items *following* the comments. We typically
-use these doc comments inside the crate root file (_src/lib.rs_ by convention)
-or inside a module to document the crate or the module as a whole.
+سبک doc comment `//!` مستندات را به آیتمی که *حاوی* کامنت‌ها است اضافه می‌کند به جای آیتم‌هایی که *دنبال* کامنت‌ها می‌آیند. ما معمولاً از این doc commentها داخل فایل ریشهٔ کریت (_src/lib.rs_ به‌طور قراردادی) یا داخل یک ماژول برای مستندسازی کل کریت یا ماژول استفاده می‌کنیم.
 
-For example, to add documentation that describes the purpose of the `my_crate`
-crate that contains the `add_one` function, we add documentation comments that
-start with `//!` to the beginning of the _src/lib.rs_ file, as shown in Listing
-14-2.
+برای مثال، برای افزودن مستنداتی که هدف کریت `my_crate` که حاوی تابع `add_one` است را توضیح می‌دهد، documentation commentهایی که با `//!` شروع می‌شوند به ابتدای فایل _src/lib.rs_ اضافه می‌کنیم، همان‌طور که در Listing 14-2 نشان داده شده است.
 
-<Listing number="14-2" file-name="src/lib.rs" caption="The documentation for the `my_crate` crate as a whole">
+<Listing number="14-2" file-name="src/lib.rs" caption="مستندات کل کریت `my_crate`">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch14-more-about-cargo/listing-14-02/src/lib.rs:here}}
@@ -126,59 +75,31 @@ start with `//!` to the beginning of the _src/lib.rs_ file, as shown in Listing
 
 </Listing>
 
-Notice there isn’t any code after the last line that begins with `//!`. Because
-we started the comments with `//!` instead of `///`, we’re documenting the item
-that contains this comment rather than an item that follows this comment. In
-this case, that item is the _src/lib.rs_ file, which is the crate root. These
-comments describe the entire crate.
+توجه کنید هیچ کدی پس از آخرین خطی که با `//!` شروع می‌شود وجود ندارد. چون کامنت‌ها را با `//!` به جای `///` شروع کردیم، ما در حال مستندسازی آیتمی هستیم که این کامنت را *حاوی* می‌کند به جای آیتمی که *دنبال* این کامنت می‌آید. در این مورد، آن آیتم فایل _src/lib.rs_ است که ریشهٔ کریت است. این کامنت‌ها کل کریت را توضیح می‌دهند.
 
-When we run `cargo doc --open`, these comments will display on the front page
-of the documentation for `my_crate` above the list of public items in the
-crate, as shown in Figure 14-2.
+وقتی `cargo doc --open` را اجرا می‌کنیم، این کامنت‌ها در صفحهٔ اول مستندات `my_crate` بالای فهرست آیتم‌های public کریت نمایش داده می‌شوند، همان‌طور که در شکل 14-2 نشان داده شده است.
 
-Documentation comments within items are useful for describing crates and
-modules especially. Use them to explain the overall purpose of the container to
-help your users understand the crate’s organization.
+documentation commentهای داخل آیتم‌ها برای توضیح کریت‌ها و ماژول‌ها به‌ویژه مفید هستند. از آن‌ها برای توضیح هدف کلی container استفاده کنید تا به کاربران خود کمک کنید سازمان‌دهی کریت را بفهمند.
 
 <img alt="Rendered HTML documentation with a comment for the crate as a whole" src="img/trpl14-02.png" class="center" />
 
-<span class="caption">Figure 14-2: The rendered documentation for `my_crate`,
-including the comment describing the crate as a whole</span>
+<span class="caption">شکل 14-2: مستندات renderشدهٔ `my_crate`، شامل کامنتی که کل کریت را توضیح می‌دهد</span>
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="exporting-a-convenient-public-api-with-pub-use"></a>
 
-### Exporting a Convenient Public API
+### Export کردن public API راحت
 
-The structure of your public API is a major consideration when publishing a
-crate. People who use your crate are less familiar with the structure than you
-are and might have difficulty finding the pieces they want to use if your crate
-has a large module hierarchy.
+ساختار public API شما یکی از ملاحظات اصلی هنگام انتشار یک کریت است. افرادی که از کریت شما استفاده می‌کنند با ساختار آن به اندازهٔ شما آشنا نیستند و اگر کریت شما hierarchy ماژول بزرگی داشته باشد ممکن است در یافتن بخش‌هایی که می‌خواهند استفاده کنند دچار مشکل شوند.
 
-In Chapter 7, we covered how to make items public using the `pub` keyword, and
-how to bring items into a scope with the `use` keyword. However, the structure
-that makes sense to you while you’re developing a crate might not be very
-convenient for your users. You might want to organize your structs in a
-hierarchy containing multiple levels, but then people who want to use a type
-you’ve defined deep in the hierarchy might have trouble finding out that type
-exists. They might also be annoyed at having to enter `use
-my_crate::some_module::another_module::UsefulType;` rather than `use
-my_crate::UsefulType;`.
+در فصل ۷، بحث کردیم چگونه با استفاده از کلیدواژهٔ `pub` آیتم‌ها را public کنیم و چگونه با کلیدواژهٔ `use` آیتم‌ها را به scope بیاوریم. با این حال، ساختاری که هنگام توسعهٔ یک کریت برای شما منطقی است ممکن است برای کاربران شما خیلی راحت نباشد. ممکن است بخواهید structهای خود را در hierarchyای با چند سطح سازمان‌دهی کنید، اما سپس افرادی که می‌خواهند از typeای که deep در hierarchy تعریف کرده‌اید استفاده کنند ممکن است در یافتن اینکه آن type وجود دارد دچار مشکل شوند. آن‌ها ممکن است همچنین از اینکه باید `use my_crate::some_module::another_module::UsefulType;` وارد کنند به جای `use my_crate::UsefulType;` annoyed شوند.
 
-The good news is that if the structure _isn’t_ convenient for others to use
-from another library, you don’t have to rearrange your internal organization:
-Instead, you can re-export items to make a public structure that’s different
-from your private structure by using `pub use`. *Re-exporting* takes a public
-item in one location and makes it public in another location, as if it were
-defined in the other location instead.
+خبر خوب این است که اگر ساختار _راحت_ نباشد برای دیگران که از library دیگری استفاده می‌کنند، نیازی نیست سازمان‌دهی داخلی خود را rearrange کنید: در عوض، می‌توانید با استفاده از `pub use` آیتم‌ها را re-export کنید تا ساختار publicای ایجاد کنید که با ساختار private شما متفاوت است. *Re-export کردن* یک آیتم public را از یک location می‌گیرد و آن را در location دیگری public می‌کند، گویی در آن location دیگر تعریف شده است.
 
-For example, say we made a library named `art` for modeling artistic concepts.
-Within this library are two modules: a `kinds` module containing two enums
-named `PrimaryColor` and `SecondaryColor` and a `utils` module containing a
-function named `mix`, as shown in Listing 14-3.
+برای مثال، فرض کنید libraryای به نام `art` برای مدل‌سازی مفاهیم artistic ساخته‌ایم. درون این library دو ماژول وجود دارد: یک ماژول `kinds` که حاوی دو enum به نام‌های `PrimaryColor` و `SecondaryColor` است و یک ماژول `utils` که حاوی تابعی به نام `mix` است، همان‌طور که در Listing 14-3 نشان داده شده است.
 
-<Listing number="14-3" file-name="src/lib.rs" caption="An `art` library with items organized into `kinds` and `utils` modules">
+<Listing number="14-3" file-name="src/lib.rs" caption="یک library `art` با آیتم‌های سازمان‌دهی‌شده در ماژول‌های `kinds` و `utils`">
 
 ```rust,noplayground,test_harness
 {{#rustdoc_include ../listings/ch14-more-about-cargo/listing-14-03/src/lib.rs:here}}
@@ -186,24 +107,17 @@ function named `mix`, as shown in Listing 14-3.
 
 </Listing>
 
-Figure 14-3 shows what the front page of the documentation for this crate
-generated by `cargo doc` would look like.
+شکل 14-3 نشان می‌دهد صفحهٔ اول مستندات این کریت که توسط `cargo doc` تولید شده چگونه به نظر می‌رسد.
 
 <img alt="Rendered documentation for the `art` crate that lists the `kinds` and `utils` modules" src="img/trpl14-03.png" class="center" />
 
-<span class="caption">Figure 14-3: The front page of the documentation for `art`
-that lists the `kinds` and `utils` modules</span>
+<span class="caption">شکل 14-3: صفحهٔ اول مستندات کریت `art` که ماژول‌های `kinds` و `utils` را فهرست می‌کند</span>
 
-Note that the `PrimaryColor` and `SecondaryColor` types aren’t listed on the
-front page, nor is the `mix` function. We have to click `kinds` and `utils` to
-see them.
+توجه کنید typeهای `PrimaryColor` و `SecondaryColor` در صفحهٔ اول فهرست نشده‌اند، و همچنین تابع `mix`. باید روی `kinds` و `utils` کلیک کنیم تا آن‌ها را ببینیم.
 
-Another crate that depends on this library would need `use` statements that
-bring the items from `art` into scope, specifying the module structure that’s
-currently defined. Listing 14-4 shows an example of a crate that uses the
-`PrimaryColor` and `mix` items from the `art` crate.
+کریت دیگری که به این library وابسته است نیاز به `use` statementهایی دارد که آیتم‌ها را از `art` به scope می‌آورند و ساختار ماژولی که در حال حاضر تعریف شده را مشخص می‌کند. Listing 14-4 مثالی از کریتی که از آیتم‌های `PrimaryColor` و `mix` از کریت `art` استفاده می‌کند نشان می‌دهد.
 
-<Listing number="14-4" file-name="src/main.rs" caption="A crate using the `art` crate’s items with its internal structure exported">
+<Listing number="14-4" file-name="src/main.rs" caption="یک کریت که از آیتم‌های کریت `art` استفاده می‌کند با ساختار داخلی آن exportشده">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch14-more-about-cargo/listing-14-04/src/main.rs}}
@@ -211,20 +125,11 @@ currently defined. Listing 14-4 shows an example of a crate that uses the
 
 </Listing>
 
-The author of the code in Listing 14-4, which uses the `art` crate, had to
-figure out that `PrimaryColor` is in the `kinds` module and `mix` is in the
-`utils` module. The module structure of the `art` crate is more relevant to
-developers working on the `art` crate than to those using it. The internal
-structure doesn’t contain any useful information for someone trying to
-understand how to use the `art` crate, but rather causes confusion because
-developers who use it have to figure out where to look, and must specify the
-module names in the `use` statements.
+نویسندهٔ کد در Listing 14-4 که از کریت `art` استفاده می‌کند باید می‌فهمید که `PrimaryColor` در ماژول `kinds` و `mix` در ماژول `utils` است. ساختار ماژول کریت `art` برای توسعه‌دهندگانی که روی کریت `art` کار می‌کنند بیشتر relevant است تا کسانی که از آن استفاده می‌کنند. ساختار داخلی هیچ اطلاعات مفیدی برای کسی که می‌خواهد بفهمد چگونه از کریت `art` استفاده کند فراهم نمی‌کند، بلکه باعث confusion می‌شود زیرا توسعه‌دهندگانی که از آن استفاده می‌کنند باید بفهمند کجا باید look کنند و باید نام ماژول‌ها را در `use` statementها مشخص کنند.
 
-To remove the internal organization from the public API, we can modify the
-`art` crate code in Listing 14-3 to add `pub use` statements to re-export the
-items at the top level, as shown in Listing 14-5.
+برای حذف سازمان‌دهی داخلی از public API، می‌توانیم کد کریت `art` در Listing 14-3 را تغییر دهیم تا `pub use` statementهایی برای re-export کردن آیتم‌ها در سطح بالا اضافه کنیم، همان‌طور که در Listing 14-5 نشان داده شده است.
 
-<Listing number="14-5" file-name="src/lib.rs" caption="Adding `pub use` statements to re-export items">
+<Listing number="14-5" file-name="src/lib.rs" caption="افزودن `pub use` statementها برای re-export کردن آیتم‌ها">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch14-more-about-cargo/listing-14-05/src/lib.rs:here}}
@@ -232,20 +137,15 @@ items at the top level, as shown in Listing 14-5.
 
 </Listing>
 
-The API documentation that `cargo doc` generates for this crate will now list
-and link re-exports on the front page, as shown in Figure 14-4, making the
-`PrimaryColor` and `SecondaryColor` types and the `mix` function easier to find.
+مستندات API که `cargo doc` برای این کریت تولید می‌کند اکنون re-exportها را در صفحهٔ اول فهرست و link می‌کند، همان‌طور که در شکل 14-4 نشان داده شده است و typeهای `PrimaryColor` و `SecondaryColor` و تابع `mix` را راحت‌تر می‌یابید.
 
 <img alt="Rendered documentation for the `art` crate with the re-exports on the front page" src="img/trpl14-04.png" class="center" />
 
-<span class="caption">Figure 14-4: The front page of the documentation for `art`
-that lists the re-exports</span>
+<span class="caption">شکل 14-4: صفحهٔ اول مستندات کریت `art` که re-exportها را فهرست می‌کند</span>
 
-The `art` crate users can still see and use the internal structure from Listing
-14-3 as demonstrated in Listing 14-4, or they can use the more convenient
-structure in Listing 14-5, as shown in Listing 14-6.
+کاربران کریت `art` همچنان می‌توانند ساختار داخلی از Listing 14-3 را ببینند و استفاده کنند همان‌طور که در Listing 14-4 نشان داده شد، یا می‌توانند از ساختار راحت‌تر در Listing 14-5 استفاده کنند، همان‌طور که در Listing 14-6 نشان داده شده است.
 
-<Listing number="14-6" file-name="src/main.rs" caption="A program using the re-exported items from the `art` crate">
+<Listing number="14-6" file-name="src/main.rs" caption="یک برنامه که از آیتم‌های re-exportشده از کریت `art` استفاده می‌کند">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch14-more-about-cargo/listing-14-06/src/main.rs:here}}
@@ -253,55 +153,26 @@ structure in Listing 14-5, as shown in Listing 14-6.
 
 </Listing>
 
-In cases where there are many nested modules, re-exporting the types at the top
-level with `pub use` can make a significant difference in the experience of
-people who use the crate. Another common use of `pub use` is to re-export
-definitions of a dependency in the current crate to make that crate's
-definitions part of your crate’s public API.
+در مواردی که چندین ماژول تو در تو وجود دارد، re-export کردن typeها در سطح بالا با `pub use` می‌تواند تفاوت قابل توجهی در تجربهٔ افرادی که از کریت استفاده می‌کنند ایجاد کند. یکی دیگر از کاربردهای رایج `pub use` re-export کردن definitionهای یک وابستگی در کریت فعلی است تا آن definitionها بخشی از public API کریت شما شوند.
 
-Creating a useful public API structure is more an art than a science, and you
-can iterate to find the API that works best for your users. Choosing `pub use`
-gives you flexibility in how you structure your crate internally and decouples
-that internal structure from what you present to your users. Look at some of
-the code of crates you’ve installed to see if their internal structure differs
-from their public API.
+ایجاد یک ساختار public API مفید بیشتر هنر است تا علم، و می‌توانید iterate کنید تا APIای که برای کاربران شما بهترین کار می‌کند را بیابید. انتخاب `pub use` به شما flexibility در نحوهٔ سازمان‌دهی داخلی کریت خود می‌دهد و آن ساختار داخلی را از آنچه به کاربران خود present می‌کنید decouple می‌کند. کد برخی از کریت‌هایی که نصب کرده‌اید را ببینید تا ببینید آیا ساختار داخلی آن‌ها با public API آن‌ها متفاوت است یا نه.
 
-### Setting Up a Crates.io Account
+### راه‌اندازی یک حساب Crates.io
 
-Before you can publish any crates, you need to create an account on
-[crates.io](https://crates.io/)<!-- ignore --> and get an API token. To do so,
-visit the home page at [crates.io](https://crates.io/)<!-- ignore --> and log
-in via a GitHub account. (The GitHub account is currently a requirement, but
-the site might support other ways of creating an account in the future.) Once
-you’re logged in, visit your account settings at
-[https://crates.io/me/](https://crates.io/me/)<!-- ignore --> and retrieve your
-API key. Then, run the `cargo login` command and paste your API key when prompted, like this:
+پیش از اینکه هر کریتی را منتشر کنید، باید یک حساب در [crates.io](https://crates.io/)<!-- ignore --> ایجاد کنید و یک API token بگیرید. برای این کار، به صفحهٔ اصلی [crates.io](https://crates.io/)<!-- ignore --> بروید و از طریق حساب GitHub لاگین کنید. (حساب GitHub در حال حاضر یک requirement است، اما سایت ممکن است در آینده روش‌های دیگری برای ایجاد حساب پشتیبانی کند.) پس از لاگین، به تنظیمات حساب خود در [https://crates.io/me/](https://crates.io/me/)<!-- ignore --> بروید و API key خود را دریافت کنید. سپس، دستور `cargo login` را اجرا کنید و API key خود را هنگام prompt شدن paste کنید، مانند این:
 
 ```console
 $ cargo login
 abcdefghijklmnopqrstuvwxyz012345
 ```
 
-This command will inform Cargo of your API token and store it locally in
-_~/.cargo/credentials.toml_. Note that this token is a secret: Do not share
-it with anyone else. If you do share it with anyone for any reason, you should
-revoke it and generate a new token on [crates.io](https://crates.io/)<!-- ignore
--->.
+این دستور به Cargo اطلاع می‌دهد که API token شما چیست و آن را به‌طور محلی در _~/.cargo/credentials.toml_ ذخیره می‌کند. توجه کنید این token یک secret است: آن را با هیچ‌کس دیگری share نکنید. اگر به هر دلیلی آن را با کسی share کردید، باید آن را revoke کنید و token جدیدی در [crates.io](https://crates.io/)<!-- ignore --> تولید کنید.
 
-### Adding Metadata to a New Crate
+### افزودن Metadata به یک کریت جدید
 
-Let’s say you have a crate you want to publish. Before publishing, you’ll need
-to add some metadata in the `[package]` section of the crate’s _Cargo.toml_
-file.
+فرض کنید کریتی دارید که می‌خواهید آن را منتشر کنید. پیش از انتشار، باید برخی metadata را در بخش `[package]` فایل _Cargo.toml_ کریت خود اضافه کنید.
 
-Your crate will need a unique name. While you’re working on a crate locally,
-you can name a crate whatever you’d like. However, crate names on
-[crates.io](https://crates.io/)<!-- ignore --> are allocated on a first-come,
-first-served basis. Once a crate name is taken, no one else can publish a crate
-with that name. Before attempting to publish a crate, search for the name you
-want to use. If the name has been used, you will need to find another name and
-edit the `name` field in the _Cargo.toml_ file under the `[package]` section to
-use the new name for publishing, like so:
+کریت شما به یک نام unique نیاز دارد. هنگامی که روی یک کریت به‌طور محلی کار می‌کنید، می‌توانید کریت را هر چه می‌خواهید نام‌گذاری کنید. با این حال، نام‌های کریت در [crates.io](https://crates.io/)<!-- ignore --> بر اساس اولویت first-come, first-served تخصیص داده می‌شوند. وقتی نام یک کریت گرفته شد، هیچ‌کس دیگری نمی‌تواند کریتی با آن نام منتشر کند. پیش از تلاش برای انتشار یک کریت، نامی را که می‌خواهید استفاده کنید search کنید. اگر نام استفاده شده باشد، باید نام دیگری بیابید و field `name` را در فایل _Cargo.toml_ زیر بخش `[package]` ویرایش کنید تا از نام جدید برای انتشار استفاده کنید، مانند این:
 
 <span class="filename">Filename: Cargo.toml</span>
 
@@ -310,8 +181,7 @@ use the new name for publishing, like so:
 name = "guessing_game"
 ```
 
-Even if you’ve chosen a unique name, when you run `cargo publish` to publish
-the crate at this point, you’ll get a warning and then an error:
+حتی اگر نام uniqueای انتخاب کرده باشید، وقتی `cargo publish` را برای انتشار کریت در این نقطه اجرا کنید، یک warning و سپس یک error دریافت خواهید کرد:
 
 <!-- manual-regeneration
 Create a new package with an unregistered name, making no further modifications
@@ -332,14 +202,7 @@ Caused by:
   the remote server responded with an error (status 400 Bad Request): missing or empty metadata fields: description, license. Please see https://doc.rust-lang.org/cargo/reference/manifest.html for more information on configuring these fields
 ```
 
-This results in an error because you’re missing some crucial information: A
-description and license are required so that people will know what your crate
-does and under what terms they can use it. In _Cargo.toml_, add a description
-that's just a sentence or two, because it will appear with your crate in search
-results. For the `license` field, you need to give a _license identifier
-value_. The [Linux Foundation’s Software Package Data Exchange (SPDX)][spdx]
-lists the identifiers you can use for this value. For example, to specify that
-you’ve licensed your crate using the MIT License, add the `MIT` identifier:
+این نتیجهٔ یک error است زیرا برخی اطلاعات حیاتی را کم دارید: یک description و license ضروری هستند تا افراد بدانند کریت شما چه کاری انجام می‌دهد و تحت چه termsای می‌توانند از آن استفاده کنند. در _Cargo.toml_، descriptionای اضافه کنید که فقط یک یا دو جمله باشد، زیرا همراه با کریت شما در نتایج search ظاهر خواهد شد. برای field `license`، باید یک _license identifier value_ بدهید. [Linux Foundation’s Software Package Data Exchange (SPDX)][spdx] identifierهایی که می‌توانید برای این مقدار استفاده کنید را فهرست می‌کند. برای مثال، برای مشخص کردن اینکه کریت خود را تحت MIT License منتشر کرده‌اید، identifier `MIT` را اضافه کنید:
 
 <span class="filename">Filename: Cargo.toml</span>
 
@@ -349,19 +212,11 @@ name = "guessing_game"
 license = "MIT"
 ```
 
-If you want to use a license that doesn’t appear in the SPDX, you need to place
-the text of that license in a file, include the file in your project, and then
-use `license-file` to specify the name of that file instead of using the
-`license` key.
+اگر می‌خواهید از licenseای استفاده کنید که در SPDX ظاهر نمی‌شود، باید متن آن license را در یک فایل قرار دهید، فایل را در پروژهٔ خود include کنید و سپس از `license-file` برای مشخص کردن نام آن فایل به جای استفاده از کلید `license` استفاده کنید.
 
-Guidance on which license is appropriate for your project is beyond the scope
-of this book. Many people in the Rust community license their projects in the
-same way as Rust by using a dual license of `MIT OR Apache-2.0`. This practice
-demonstrates that you can also specify multiple license identifiers separated
-by `OR` to have multiple licenses for your project.
+راهنمایی دربارهٔ اینکه کدام license برای پروژهٔ شما appropriate است خارج از scope این کتاب است. بسیاری از افراد در جامعهٔ راست پروژه‌های خود را مانند راست تحت dual license `MIT OR Apache-2.0` منتشر می‌کنند. این practice نشان می‌دهد می‌توانید همچنین چند license identifier را که با `OR` جدا شده‌اند مشخص کنید تا چند license برای پروژهٔ خود داشته باشید.
 
-With a unique name, the version, your description, and a license added, the
-_Cargo.toml_ file for a project that is ready to publish might look like this:
+با یک نام unique، version، description و license اضافه‌شده، فایل _Cargo.toml_ برای پروژه‌ای که آمادهٔ انتشار است ممکن است به این شکل باشد:
 
 <span class="filename">Filename: Cargo.toml</span>
 
@@ -376,26 +231,15 @@ license = "MIT OR Apache-2.0"
 [dependencies]
 ```
 
-[Cargo’s documentation](https://doc.rust-lang.org/cargo/) describes other
-metadata you can specify to ensure that others can discover and use your crate
-more easily.
+[مستندات Cargo](https://doc.rust-lang.org/cargo/) metadataهای دیگری که می‌توانید مشخص کنید را توضیح می‌دهد تا دیگران بتوانند کریت شما را راحت‌تر بیابند و استفاده کنند.
 
-### Publishing to Crates.io
+### انتشار در Crates.io
 
-Now that you’ve created an account, saved your API token, chosen a name for
-your crate, and specified the required metadata, you’re ready to publish!
-Publishing a crate uploads a specific version to
-[crates.io](https://crates.io/)<!-- ignore --> for others to use.
+اکنون که یک حساب ایجاد کرده‌اید، API token خود را ذخیره کرده‌اید، نامی برای کریت خود انتخاب کرده‌اید و metadata ضروری را مشخص کرده‌اید، آمادهٔ انتشار هستید! انتشار یک کریت یک version خاص را در [crates.io](https://crates.io/)<!-- ignore --> بارگذاری می‌کند تا دیگران بتوانند از آن استفاده کنند.
 
-Be careful, because a publish is _permanent_. The version can never be
-overwritten, and the code cannot be deleted except in certain circumstances.
-One major goal of Crates.io is to act as a permanent archive of code so that
-builds of all projects that depend on crates from
-[crates.io](https://crates.io/)<!-- ignore --> will continue to work. Allowing
-version deletions would make fulfilling that goal impossible. However, there is
-no limit to the number of crate versions you can publish.
+مراقب باشید، زیرا یک publish _دائمی_ است. version هرگز نمی‌تواند overwrite شود و کد نمی‌تواند حذف شود مگر در circumstances خاص. یکی از اهداف اصلی Crates.io این است که به‌عنوان یک archive دائمی از کد عمل کند تا build تمام پروژه‌هایی که به کریت‌های crates.io وابسته هستند کار کند. اجازه دادن به حذف versionها fulfillment آن هدف را impossible می‌کند. با این حال، هیچ محدودیتی در تعداد versionهای کریت که می‌توانید منتشر کنید وجود ندارد.
 
-Run the `cargo publish` command again. It should succeed now:
+دستور `cargo publish` را دوباره اجرا کنید. باید اکنون موفق شود:
 
 <!-- manual-regeneration
 go to some valid crate, publish a new version
@@ -407,52 +251,37 @@ copy just the relevant lines below
 $ cargo publish
     Updating crates.io index
    Packaging guessing_game v0.1.0 (file:///projects/guessing_game)
-    Packaged 6 files, 1.2KiB (895.0B compressed)
-   Verifying guessing_game v0.1.0 (file:///projects/guessing_game)
-   Compiling guessing_game v0.1.0
+     Packaged 6 files, 1.2KiB (895.0B compressed)
+    Verifying guessing_game v0.1.0 (file:///projects/guessing_game)
+    Compiling guessing_game v0.1.0
 (file:///projects/guessing_game/target/package/guessing_game-0.1.0)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.19s
-   Uploading guessing_game v0.1.0 (file:///projects/guessing_game)
-    Uploaded guessing_game v0.1.0 to registry `crates-io`
+     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.19s
+    Uploading guessing_game v0.1.0 (file:///projects/guessing_game)
+     Uploaded guessing_game v0.1.0 to registry `crates-io`
 note: waiting for `guessing_game v0.1.0` to be available at registry
 `crates-io`.
 You may press ctrl-c to skip waiting; the crate should be available shortly.
-   Published guessing_game v0.1.0 at registry `crates-io`
+    Published guessing_game v0.1.0 at registry `crates-io`
 ```
 
-Congratulations! You’ve now shared your code with the Rust community, and
-anyone can easily add your crate as a dependency of their project.
+تبریک! کد خود را با جامعهٔ راست به اشتراک گذاشته‌اید و هر کسی می‌تواند به‌راحتی کریت شما را به‌عنوان وابستگی پروژهٔ خود اضافه کند.
 
-### Publishing a New Version of an Existing Crate
+### انتشار یک version جدید از یک کریت موجود
 
-When you’ve made changes to your crate and are ready to release a new version,
-you change the `version` value specified in your _Cargo.toml_ file and
-republish. Use the [Semantic Versioning rules][semver] to decide what an
-appropriate next version number is, based on the kinds of changes you’ve made.
-Then, run `cargo publish` to upload the new version.
+وقتی تغییراتی در کریت خود داده‌اید و آمادهٔ release یک version جدید هستید، مقدار `version` مشخص‌شده در فایل _Cargo.toml_ خود را تغییر دهید و دوباره منتشر کنید. از [Semantic Versioning rules][semver] برای تصمیم‌گیری دربارهٔ version number بعدی appropriate، بر اساس kind تغییراتی که داده‌اید، استفاده کنید. سپس، `cargo publish` را اجرا کنید تا version جدید بارگذاری شود.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="removing-versions-from-cratesio-with-cargo-yank"></a>
 <a id="deprecating-versions-from-cratesio-with-cargo-yank"></a>
 
-### Deprecating Versions from Crates.io
+### Deprecating versionها از Crates.io
 
-Although you can’t remove previous versions of a crate, you can prevent any
-future projects from adding them as a new dependency. This is useful when a
-crate version is broken for one reason or another. In such situations, Cargo
-supports yanking a crate version.
+اگرچه نمی‌توانید versionهای قبلی یک کریت را حذف کنید، می‌توانید جلوی افزودن آن‌ها به‌عنوان وابستگی جدید در پروژه‌های آینده را بگیرید. این وقتی مفید است که یک version کریت به یک دلیل یا دلیل دیگری broken باشد. در چنین situationهایی، Cargo yank کردن یک version کریت را پشتیبانی می‌کند.
 
-_Yanking_ a version prevents new projects from depending on that version while
-allowing all existing projects that depend on it to continue. Essentially, a
-yank means that all projects with a _Cargo.lock_ will not break, and any future
-_Cargo.lock_ files generated will not use the yanked version.
+_Yanking_ یک version جلوی وابستگی پروژه‌های جدید به آن version را می‌گیرد در حالی که به تمام پروژه‌های موجودی که به آن وابسته هستند اجازه می‌دهد ادامه دهند. essentially، یک yank به این معنی است که تمام پروژه‌هایی که _Cargo.lock_ دارند نمی‌شکنند و هر _Cargo.lock_ فایلی که در آینده تولید شود از version yankedشده استفاده نخواهد کرد.
 
-To yank a version of a crate, in the directory of the crate that you’ve
-previously published, run `cargo yank` and specify which version you want to
-yank. For example, if we’ve published a crate named `guessing_game` version
-1.0.1 and we want to yank it, then we’d run the following in the project
-directory for `guessing_game`:
+برای yank کردن یک version از یک کریت، در پوشهٔ کریتی که پیش‌تر منتشر کرده‌اید، `cargo yank` را اجرا کنید و مشخص کنید کدام version را می‌خواهید yank کنید. برای مثال، اگر کریتی به نام `guessing_game` version 1.0.1 را منتشر کرده باشیم و بخواهیم آن را yank کنیم، در پوشهٔ پروژهٔ `guessing_game` موارد زیر را اجرا می‌کنیم:
 
 <!-- manual-regeneration:
 cargo yank carol-test --version 2.1.0
@@ -465,8 +294,7 @@ $ cargo yank --vers 1.0.1
         Yank guessing_game@1.0.1
 ```
 
-By adding `--undo` to the command, you can also undo a yank and allow projects
-to start depending on a version again:
+با افزودن `--undo` به دستور، می‌توانید یک yank را هم undo کنید و به پروژه‌ها اجازه دهید دوباره به یک version وابسته شوند:
 
 ```console
 $ cargo yank --vers 1.0.1 --undo
@@ -474,8 +302,7 @@ $ cargo yank --vers 1.0.1 --undo
       Unyank guessing_game@1.0.1
 ```
 
-A yank _does not_ delete any code. It cannot, for example, delete accidentally
-uploaded secrets. If that happens, you must reset those secrets immediately.
+یک yank کدی را _حذف نمی‌کند_. نمی‌تواند، برای مثال، secretهایی که accidental uploaded شده‌اند را حذف کند. اگر چنین اتفاقی افتاد، باید فوراً آن secretها را reset کنید.
 
 [spdx]: https://spdx.org/licenses/
 [semver]: https://semver.org/

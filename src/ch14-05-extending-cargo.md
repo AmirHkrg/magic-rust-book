@@ -1,17 +1,7 @@
-## Extending Cargo with Custom Commands
+## توسعهٔ Cargo با دستورهای سفارشی
 
-Cargo is designed so that you can extend it with new subcommands without having
-to modify it. If a binary in your `$PATH` is named `cargo-something`, you can
-run it as if it were a Cargo subcommand by running `cargo something`. Custom
-commands like this are also listed when you run `cargo --list`. Being able to
-use `cargo install` to install extensions and then run them just like the
-built-in Cargo tools is a super-convenient benefit of Cargo’s design!
+Cargo به‌گونه‌ای طراحی شده که بتوانید آن را با زیردستورهای جدید توسعه دهید بدون اینکه نیاز باشد خود Cargo را تغییر دهید. اگر یک binary در `$PATH` شما نامی مانند `cargo-something` داشته باشد، می‌توانید آن را با اجرای `cargo something` گویی یک زیردستور Cargo است اجرا کنید. دستورهای سفارشی از این دست همچنین هنگام اجرای `cargo --list` فهرست می‌شوند. اینکه بتوانید از `cargo install` برای نصب افزونه‌ها استفاده کنید و سپس آن‌ها را دقیقاً مانند ابزارهای داخلی Cargo اجرا کنید، یکی از مزایای بسیار کاربردی طراحی Cargo است!
 
-## Summary
+## خلاصه
 
-Sharing code with Cargo and [crates.io](https://crates.io/)<!-- ignore --> is
-part of what makes the Rust ecosystem useful for many different tasks. Rust’s
-standard library is small and stable, but crates are easy to share, use, and
-improve on a timeline different from that of the language. Don’t be shy about
-sharing code that’s useful to you on [crates.io](https://crates.io/)<!-- ignore
--->; it’s likely that it will be useful to someone else as well!
+اشتراک‌گذاری کد با Cargo و [crates.io](https://crates.io/)<!-- ignore --> بخشی از آن چیزی است که اکوسیستم راست را برای بسیاری از وظایف گوناگون مفید می‌سازد. کتابخانهٔ استاندارد راست کوچک و پایدار است، اما کریت‌ها به‌سادگی قابل اشتراک‌گذاری، استفاده و بهبود در جدول زمانی متفاوتی از خود زبان هستند. در اشتراک‌گذاری کدی که برای شما مفید است روی [crates.io](https://crates.io/)<!-- ignore --> خجالتی نباشید؛ احتمالاً برای دیگران هم مفید خواهد بود!

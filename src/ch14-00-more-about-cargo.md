@@ -1,14 +1,11 @@
-# More About Cargo and Crates.io
+# بیشتر دربارهٔ Cargo و Crates.io
 
-So far, we’ve used only the most basic features of Cargo to build, run, and
-test our code, but it can do a lot more. In this chapter, we’ll discuss some of
-its other, more advanced features to show you how to do the following:
+تا کنون، تنها از ساده‌ترین قابلیت‌های Cargo برای ساخت، اجرا و آزمایش کد خود استفاده کرده‌ایم، اما Cargo می‌تواند کارهای بسیار بیشتری انجام دهد. در این فصل، برخی از دیگر قابلیت‌های پیشرفته‌تر آن را بررسی می‌کنیم تا به شما نشان دهیم چگونه موارد زیر را انجام دهید:
 
-- Customize your build through release profiles.
-- Publish libraries on [crates.io](https://crates.io/)<!-- ignore -->.
-- Organize large projects with workspaces.
-- Install binaries from [crates.io](https://crates.io/)<!-- ignore -->.
-- Extend Cargo using custom commands.
+- ساخت خود را از طریق پروفایل‌های انتشار سفارشی کنید.
+- کتابخانه‌ها را در [crates.io](https://crates.io/)<!-- ignore --> منتشر کنید.
+- پروژه‌های بزرگ را با فضاهای کاری سازمان‌دهی کنید.
+- باینری‌ها را از [crates.io](https://crates.io/)<!-- ignore --> نصب کنید.
+- Cargo را با استفاده از دستورات سفارشی گسترش دهید.
 
-Cargo can do even more than the functionality we cover in this chapter, so for
-a full explanation of all its features, see [its documentation](https://doc.rust-lang.org/cargo/).
+Cargo می‌تواند کارهایی بسیار بیشتر از قابلیت‌های پوشش‌داده‌شده در این فصل انجام دهد، بنابراین برای توضیح کامل همهٔ قابلیت‌های آن، [مستندات آن](https://doc.rust-lang.org/cargo/) را ببینید.
