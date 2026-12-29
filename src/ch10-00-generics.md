@@ -1,48 +1,22 @@
-# Generic Types, Traits, and Lifetimes
+# انواع جنریک، صفت‌ها و طول عمرها
 
-Every programming language has tools for effectively handling the duplication
-of concepts. In Rust, one such tool is _generics_: abstract stand-ins for
-concrete types or other properties. We can express the behavior of generics or
-how they relate to other generics without knowing what will be in their place
-when compiling and running the code.
+هر زبان برنامه‌نویسی ابزارهایی برای مدیریت مؤثر تکرار مفاهیم دارد. در راست، یکی از این ابزارها _جنریک_ها هستند: جایگزین‌های انتزاعی برای انواع concrete یا دیگر ویژگی‌ها. می‌توانیم behavior جنریک‌ها یا چگونگی ارتباط آن‌ها با دیگر جنریک‌ها را بدون دانستن آنچه در جای آن‌ها هنگام کامپایل و اجرای کد قرار می‌گیرد بیان کنیم.
 
-Functions can take parameters of some generic type, instead of a concrete type
-like `i32` or `String`, in the same way they take parameters with unknown
-values to run the same code on multiple concrete values. In fact, we already
-used generics in Chapter 6 with `Option<T>`, in Chapter 8 with `Vec<T>` and
-`HashMap<K, V>`, and in Chapter 9 with `Result<T, E>`. In this chapter, you’ll
-explore how to define your own types, functions, and methods with generics!
+توابع می‌توانند پارامترهایی از نوع جنریک بگیرند، به جای نوع concrete مانند `i32` یا `String`، به همان شکلی که پارامترهایی با مقدار unknown برای اجرای همان کد روی چند مقدار concrete می‌گیرند. در واقع، ما قبلاً در فصل ۶ از جنریک‌ها با `Option<T>`، در فصل ۸ با `Vec<T>` و `HashMap<K, V>` و در فصل ۹ با `Result<T, E>` استفاده کرده‌ایم. در این فصل، چگونگی تعریف انواع، توابع و متدهای خود با جنریک‌ها را بررسی خواهید کرد!
 
-First, we’ll review how to extract a function to reduce code duplication. We’ll
-then use the same technique to make a generic function from two functions that
-differ only in the types of their parameters. We’ll also explain how to use
-generic types in struct and enum definitions.
+اول، مرور می‌کنیم چگونه با extract کردن تابع تکرار را حذف کنیم. سپس همان تکنیک را برای ساختن تابع جنریک از دو تابع که تنها در انواع پارامترهایشان متفاوت‌اند به کار می‌بریم. همچنین نحوهٔ استفاده از انواع جنریک در تعاریف struct و enum را توضیح می‌دهیم.
 
-Then, you’ll learn how to use traits to define behavior in a generic way. You
-can combine traits with generic types to constrain a generic type to accept
-only those types that have a particular behavior, as opposed to just any type.
+سپس یاد می‌گیرید چگونه از صفت‌ها (trait) برای تعریف behavior به شیوهٔ جنریک استفاده کنید. می‌توانید صفت‌ها را با انواع جنریک ترکیب کنید تا نوع جنریک را محدود کنید تا تنها انواعی را بپذیرد که behavior خاصی دارند، به جای هر نوعی.
 
-Finally, we’ll discuss _lifetimes_: a variety of generics that give the
-compiler information about how references relate to each other. Lifetimes allow
-us to give the compiler enough information about borrowed values so that it can
-ensure that references will be valid in more situations than it could without
-our help.
+در نهایت، _طول عمرها_ را بحث می‌کنیم: نوعی از جنریک‌ها که به کامپایلر اطلاعات دربارهٔ چگونگی ارتباط referenceها به یکدیگر می‌دهد. طول عمرها به ما امکان می‌دهند به کامپایلر اطلاعات کافی دربارهٔ مقادیر borrowed بدهیم تا تضمین کند referenceها در situationهای بیشتری نسبت به وقتی که بدون کمک ما عمل می‌کند valid خواهند بود.
 
-## Removing Duplication by Extracting a Function
+## حذف تکرار با extract کردن تابع
 
-Generics allow us to replace specific types with a placeholder that represents
-multiple types to remove code duplication. Before diving into generics syntax,
-let’s first look at how to remove duplication in a way that doesn’t involve
-generic types by extracting a function that replaces specific values with a
-placeholder that represents multiple values. Then, we’ll apply the same
-technique to extract a generic function! By looking at how to recognize
-duplicated code you can extract into a function, you’ll start to recognize
-duplicated code that can use generics.
+جنریک‌ها به ما امکان می‌دهند انواع خاص را با placeholderای که چند نوع را نمایندگی می‌کند جایگزین کنیم تا تکرار کد را حذف کنیم. پیش از پرداختن به syntax جنریک‌ها، بیایید اول نگاه کنیم چگونه تکرار را به شیوه‌ای که جنریک‌ها را درگیر نمی‌کند با extract کردن تابعی که مقادیر خاص را با placeholderای که چند مقدار را نمایندگی می‌کند جایگزین می‌کند حذف کنیم. سپس همان تکنیک را برای extract کردن تابع جنریک به کار می‌بریم! با نگاه کردن به چگونگی شناسایی کد تکراری که می‌توانید به تابع extract کنید، شروع به شناسایی کد تکراری که می‌تواند از جنریک‌ها استفاده کند خواهید کرد.
 
-We’ll begin with the short program in Listing 10-1 that finds the largest
-number in a list.
+با برنامهٔ کوتاه list 10-1 که بزرگ‌ترین عدد را در فهرستی از اعداد می‌یابد شروع می‌کنیم.
 
-<Listing number="10-1" file-name="src/main.rs" caption="Finding the largest number in a list of numbers">
+<Listing number="10-1" file-name="src/main.rs" caption="یافتن بزرگ‌ترین عدد در فهرستی از اعداد">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-01/src/main.rs:here}}
@@ -50,20 +24,11 @@ number in a list.
 
 </Listing>
 
-We store a list of integers in the variable `number_list` and place a reference
-to the first number in the list in a variable named `largest`. We then iterate
-through all the numbers in the list, and if the current number is greater than
-the number stored in `largest`, we replace the reference in that variable.
-However, if the current number is less than or equal to the largest number seen
-so far, the variable doesn’t change, and the code moves on to the next number
-in the list. After considering all the numbers in the list, `largest` should
-refer to the largest number, which in this case is 100.
+ما فهرستی از integerها را در متغیر `number_list` ذخیره می‌کنیم و reference به اولین عدد در فهرست را در متغیری به نام `largest` قرار می‌دهیم. سپس روی تمام اعداد در فهرست پیمایش می‌کنیم و اگر عدد فعلی بزرگ‌تر از عدد ذخیره‌شده در `largest` باشد، reference در آن متغیر را جایگزین می‌کنیم. با این حال، اگر عدد فعلی کمتر یا مساوی بزرگ‌ترین عدد دیده‌شده تا کنون باشد، متغیر تغییر نمی‌کند و کد به عدد بعدی در فهرست می‌رود. پس از بررسی تمام اعداد در فهرست، `largest` باید به بزرگ‌ترین عدد اشاره کند که در این مورد ۱۰۰ است.
 
-We’ve now been tasked with finding the largest number in two different lists of
-numbers. To do so, we can choose to duplicate the code in Listing 10-1 and use
-the same logic at two different places in the program, as shown in Listing 10-2.
+اکنون tasked شده‌ایم بزرگ‌ترین عدد را در دو فهرست متفاوت از اعداد بیابیم. برای انجام این کار، می‌توانیم کد list 10-1 را duplicate کنیم و همان منطق را در دو مکان متفاوت در برنامه استفاده کنیم، همان‌طور که در list 10-2 نشان داده شده.
 
-<Listing number="10-2" file-name="src/main.rs" caption="Code to find the largest number in *two* lists of numbers">
+<Listing number="10-2" file-name="src/main.rs" caption="کد برای یافتن بزرگ‌ترین عدد در *دو* فهرست اعداد">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-02/src/main.rs}}
@@ -71,21 +36,13 @@ the same logic at two different places in the program, as shown in Listing 10-2.
 
 </Listing>
 
-Although this code works, duplicating code is tedious and error-prone. We also
-have to remember to update the code in multiple places when we want to change
-it.
+اگرچه این کد کار می‌کند، duplicate کردن کد tedious و error-prone است. همچنین باید به یاد داشته باشیم کد را در مکان‌های متعدد به‌روزرسانی کنیم وقتی می‌خواهیم آن را تغییر دهیم.
 
-To eliminate this duplication, we’ll create an abstraction by defining a
-function that operates on any list of integers passed in as a parameter. This
-solution makes our code clearer and lets us express the concept of finding the
-largest number in a list abstractly.
+برای حذف این تکرار، abstractionی با تعریف تابعی که روی هر فهرستی از integerها که به‌عنوان پارامتر پاس داده می‌شود operate می‌کند ایجاد می‌کنیم. این راه‌حل کد ما را واضح‌تر می‌سازد و به ما امکان می‌دهد مفهوم یافتن بزرگ‌ترین عدد در فهرست را به‌طور abstract بیان کنیم.
 
-In Listing 10-3, we extract the code that finds the largest number into a
-function named `largest`. Then, we call the function to find the largest number
-in the two lists from Listing 10-2. We could also use the function on any other
-list of `i32` values we might have in the future.
+در list 10-3، کدی که بزرگ‌ترین عدد را می‌یابد را به تابعی به نام `largest` extract می‌کنیم. سپس تابع را برای یافتن بزرگ‌ترین عدد در دو فهرست list 10-2 فراخوانی می‌کنیم. می‌توانستیم تابع را روی هر فهرست دیگری از مقادیر `i32` که در آینده داشته باشیم نیز استفاده کنیم.
 
-<Listing number="10-3" file-name="src/main.rs" caption="Abstracted code to find the largest number in two lists">
+<Listing number="10-3" file-name="src/main.rs" caption="کد abstracted برای یافتن بزرگ‌ترین عدد در دو فهرست">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-03/src/main.rs:here}}
@@ -93,23 +50,14 @@ list of `i32` values we might have in the future.
 
 </Listing>
 
-The `largest` function has a parameter called `list`, which represents any
-concrete slice of `i32` values we might pass into the function. As a result,
-when we call the function, the code runs on the specific values that we pass
-in.
+تابع `largest` پارامتری به نام `list` دارد که هر concrete slice از مقادیر `i32` که ممکن است به تابع پاس دهیم را نمایندگی می‌کند. در نتیجه، وقتی تابع را فراخوانی می‌کنیم، کد روی مقادیر خاصی که پاس می‌دهیم اجرا می‌شود.
 
-In summary, here are the steps we took to change the code from Listing 10-2 to
-Listing 10-3:
+به‌طور خلاصه، این گام‌هایی بود که برای تغییر کد از list 10-2 به list 10-3 برداشتیم:
 
-1. Identify duplicate code.
-1. Extract the duplicate code into the body of the function, and specify the
-   inputs and return values of that code in the function signature.
-1. Update the two instances of duplicated code to call the function instead.
+1. کد تکراری را شناسایی کنید.
+1. کد تکراری را به بدنهٔ تابع extract کنید و inputها و return valueهای آن کد را در signature تابع مشخص کنید.
+1. دو نمونهٔ کد تکراری را به‌روزرسانی کنید تا به جای آن تابع را فراخوانی کنند.
 
-Next, we’ll use these same steps with generics to reduce code duplication. In
-the same way that the function body can operate on an abstract `list` instead
-of specific values, generics allow code to operate on abstract types.
+در ادامه، همین گام‌ها را با جنریک‌ها برای حذف تکرار کد به کار خواهیم برد. به همان شکلی که بدنهٔ تابع می‌تواند روی `list` abstract به جای مقادیر خاص operate کند، جنریک‌ها به کد امکان می‌دهند روی انواع abstract operate کند.
 
-For example, say we had two functions: one that finds the largest item in a
-slice of `i32` values and one that finds the largest item in a slice of `char`
-values. How would we eliminate that duplication? Let’s find out!
+برای مثال، فرض کنید دو تابع داشتیم: یکی که بزرگ‌ترین آیتم را در slice از مقادیر `i32` می‌یابد و یکی که بزرگ‌ترین آیتم را در slice از مقادیر `char` می‌یابد. چگونه آن تکرار را حذف می‌کنیم؟ بیایید بفهمیم!

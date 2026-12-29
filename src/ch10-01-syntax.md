@@ -1,22 +1,14 @@
-## Generic Data Types
+## انواع دادهٔ جنریک
 
-We use generics to create definitions for items like function signatures or
-structs, which we can then use with many different concrete data types. Let’s
-first look at how to define functions, structs, enums, and methods using
-generics. Then, we’ll discuss how generics affect code performance.
+ما از جنریک‌ها برای ایجاد تعاریف برای آیتم‌هایی مانند function signatureها یا structها استفاده می‌کنیم که سپس می‌توانیم با بسیاری از انواع دادهٔ concrete متفاوت استفاده کنیم. اول ببینیم چگونه توابع، structها، enumها و متدها را با استفاده از جنریک‌ها تعریف کنیم. سپس دربارهٔ تأثیر جنریک‌ها بر performance کد بحث خواهیم کرد.
 
-### In Function Definitions
+### در تعاریف تابع
 
-When defining a function that uses generics, we place the generics in the
-signature of the function where we would usually specify the data types of the
-parameters and return value. Doing so makes our code more flexible and provides
-more functionality to callers of our function while preventing code duplication.
+هنگام تعریف تابعی که از جنریک‌ها استفاده می‌کند، جنریک‌ها را در signature تابع قرار می‌دهیم جایی که معمولاً انواع دادهٔ پارامترها و return value را مشخص می‌کنیم. انجام این کار کد ما را flexibleتر می‌سازد و functionality بیشتری به callerهای تابع ما می‌دهد در حالی که تکرار کد را جلوگیری می‌کند.
 
-Continuing with our `largest` function, Listing 10-4 shows two functions that
-both find the largest value in a slice. We’ll then combine these into a single
-function that uses generics.
+ادامه با تابع `largest` ما، list 10-4 دو تابع نشان می‌دهد که هر دو بزرگ‌ترین مقدار را در slice می‌یابند. سپس این دو را به یک تابع واحد که از جنریک‌ها استفاده می‌کند ترکیب می‌کنیم.
 
-<Listing number="10-4" file-name="src/main.rs" caption="Two functions that differ only in their names and in the types in their signatures">
+<Listing number="10-4" file-name="src/main.rs" caption="دو تابع که تنها در نام‌هایشان و انواع در signatureهایشان متفاوت‌اند">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-04/src/main.rs:here}}
@@ -24,40 +16,21 @@ function that uses generics.
 
 </Listing>
 
-The `largest_i32` function is the one we extracted in Listing 10-3 that finds
-the largest `i32` in a slice. The `largest_char` function finds the largest
-`char` in a slice. The function bodies have the same code, so let’s eliminate
-the duplication by introducing a generic type parameter in a single function.
+تابع `largest_i32` همانی است که در list 10-3 extract کردیم که بزرگ‌ترین `i32` را در slice می‌یابد. تابع `largest_char` بزرگ‌ترین `char` را در slice می‌یابد. بدنهٔ توابع کد یکسانی دارد، بنابراین بیایید تکرار را با معرفی type parameter جنریک در یک تابع واحد حذف کنیم.
 
-To parameterize the types in a new single function, we need to name the type
-parameter, just as we do for the value parameters to a function. You can use
-any identifier as a type parameter name. But we’ll use `T` because, by
-convention, type parameter names in Rust are short, often just one letter, and
-Rust’s type-naming convention is UpperCamelCase. Short for _type_, `T` is the
-default choice of most Rust programmers.
+برای parameterize کردن انواع در یک تابع واحد جدید، باید type parameter را نام‌گذاری کنیم، دقیقاً مانند value parameterها برای تابع. می‌توانید از هر identifier به‌عنوان نام type parameter استفاده کنید. اما ما از `T` استفاده می‌کنیم زیرا طبق convention، نام‌های type parameter در راست کوتاه هستند، اغلب فقط یک حرف، و convention نام‌گذاری نوع راست UpperCamelCase است. `T` که کوتاه‌شدهٔ _type_ است، انتخاب پیش‌فرض بیشتر برنامه‌نویسان راست است.
 
-When we use a parameter in the body of the function, we have to declare the
-parameter name in the signature so that the compiler knows what that name
-means. Similarly, when we use a type parameter name in a function signature, we
-have to declare the type parameter name before we use it. To define the generic
-`largest` function, we place type name declarations inside angle brackets,
-`<>`, between the name of the function and the parameter list, like this:
+وقتی پارامتری را در بدنهٔ تابع استفاده می‌کنیم، باید نام پارامتر را در signature اعلان کنیم تا کامپایلر بداند آن نام چه معنی دارد. به‌طور مشابه، وقتی نام type parameter را در signature تابع استفاده می‌کنیم، باید type parameter name را پیش از استفاده از آن اعلان کنیم. برای تعریف تابع جنریک `largest`، type name declarationها را داخل angle bracketها، `<>`، بین نام تابع و parameter list قرار می‌دهیم، به این شکل:
 
 ```rust,ignore
 fn largest<T>(list: &[T]) -> &T {
 ```
 
-We read this definition as “The function `largest` is generic over some type
-`T`.” This function has one parameter named `list`, which is a slice of values
-of type `T`. The `largest` function will return a reference to a value of the
-same type `T`.
+این تعریف را به این شکل می‌خوانیم: «تابع `largest` جنریک روی نوعی به نام `T` است.» این تابع یک پارامتر به نام `list` دارد که sliceای از مقادیر نوع `T` است. تابع `largest` reference به مقداری از همان نوع `T` را برمی‌گرداند.
 
-Listing 10-5 shows the combined `largest` function definition using the generic
-data type in its signature. The listing also shows how we can call the function
-with either a slice of `i32` values or `char` values. Note that this code won’t
-compile yet.
+list 10-5 تعریف تابع `largest` ترکیب‌شده با استفاده از نوع دادهٔ جنریک در signature آن را نشان می‌دهد. listing همچنین نشان می‌دهد چگونه می‌توانیم تابع را با slice مقادیر `i32` یا `char` فراخوانی کنیم. توجه کنید این کد هنوز کامپایل نمی‌شود.
 
-<Listing number="10-5" file-name="src/main.rs" caption="The `largest` function using generic type parameters; this doesn’t compile yet">
+<Listing number="10-5" file-name="src/main.rs" caption="تابع `largest` با استفاده از type parameterهای جنریک؛ هنوز کامپایل نمی‌شود">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-05/src/main.rs}}
@@ -65,30 +38,19 @@ compile yet.
 
 </Listing>
 
-If we compile this code right now, we’ll get this error:
+اگر این کد را right now کامپایل کنیم، این خطا را می‌گیریم:
 
 ```console
 {{#include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-05/output.txt}}
 ```
 
-The help text mentions `std::cmp::PartialOrd`, which is a trait, and we’re
-going to talk about traits in the next section. For now, know that this error
-states that the body of `largest` won’t work for all possible types that `T`
-could be. Because we want to compare values of type `T` in the body, we can
-only use types whose values can be ordered. To enable comparisons, the standard
-library has the `std::cmp::PartialOrd` trait that you can implement on types
-(see Appendix C for more on this trait). To fix Listing 10-5, we can follow the
-help text’s suggestion and restrict the types valid for `T` to only those that
-implement `PartialOrd`. The listing will then compile, because the standard
-library implements `PartialOrd` on both `i32` and `char`.
+help text به `std::cmp::PartialOrd`، که صفت است، اشاره می‌کند و ما در بخش بعدی دربارهٔ صفت‌ها صحبت خواهیم کرد. فعلاً بدانید این خطا بیان می‌کند بدنهٔ `largest` برای همهٔ نوع‌های ممکنی که `T` می‌تواند باشد کار نمی‌کند. چون می‌خواهیم مقادیر نوع `T` را در بدنه مقایسه کنیم، تنها می‌توانیم از نوع‌هایی استفاده کنیم که مقادیرشان قابل sort هستند. برای فعال کردن comparisons، کتابخانهٔ استاندارد صفت `std::cmp::PartialOrd` را دارد که می‌توانید روی انواع پیاده‌سازی کنید (برای اطلاعات بیشتر دربارهٔ این صفت پیوست C را ببینید). برای رفع list 10-5، می‌توانیم suggestion help text را دنبال کنیم و انواع valid برای `T` را تنها به آن‌هایی که `PartialOrd` را پیاده‌سازی می‌کنند محدود کنیم. آنگاه listing کامپایل می‌شود، زیرا کتابخانهٔ استاندارد `PartialOrd` را هم روی `i32` و هم روی `char` پیاده‌سازی می‌کند.
 
-### In Struct Definitions
+### در تعاریف struct
 
-We can also define structs to use a generic type parameter in one or more
-fields using the `<>` syntax. Listing 10-6 defines a `Point<T>` struct to hold
-`x` and `y` coordinate values of any type.
+همچنین می‌توانیم structها را تعریف کنیم تا از type parameter جنریک در یک یا چند field با استفاده از syntax `<>` استفاده کنند. list 10-6 struct `Point<T>` را برای نگه‌داری مقادیر coordinate `x` و `y` از هر نوع تعریف می‌کند.
 
-<Listing number="10-6" file-name="src/main.rs" caption="A `Point<T>` struct that holds `x` and `y` values of type `T`">
+<Listing number="10-6" file-name="src/main.rs" caption="struct `Point<T>` که مقادیر `x` و `y` از نوع `T` را نگه می‌دارد">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-06/src/main.rs}}
@@ -96,18 +58,11 @@ fields using the `<>` syntax. Listing 10-6 defines a `Point<T>` struct to hold
 
 </Listing>
 
-The syntax for using generics in struct definitions is similar to that used in
-function definitions. First, we declare the name of the type parameter inside
-angle brackets just after the name of the struct. Then, we use the generic type
-in the struct definition where we would otherwise specify concrete data types.
+syntax برای استفاده از جنریک‌ها در تعاریف struct شبیه syntax استفاده‌شده در تعاریف تابع است. اول، نام type parameter را داخل angle bracketها just after نام struct اعلان می‌کنیم. سپس از نوع جنریک در تعریف struct جایی که معمولاً انواع دادهٔ concrete را مشخص می‌کنیم استفاده می‌کنیم.
 
-Note that because we’ve used only one generic type to define `Point<T>`, this
-definition says that the `Point<T>` struct is generic over some type `T`, and
-the fields `x` and `y` are _both_ that same type, whatever that type may be. If
-we create an instance of a `Point<T>` that has values of different types, as in
-Listing 10-7, our code won’t compile.
+توجه کنید چون فقط از یک نوع جنریک برای تعریف `Point<T>` استفاده کرده‌ایم، این تعریف بیان می‌کند که struct `Point<T>` جنریک روی نوعی به نام `T` است و fieldهای `x` و `y` _هر دو_ همان نوع هستند، هر چه آن نوع باشد. اگر نمونه‌ای از `Point<T>` با مقادیر انواع متفاوت ایجاد کنیم، همان‌طور که در list 10-7، کد ما کامپایل نخواهد شد.
 
-<Listing number="10-7" file-name="src/main.rs" caption="The fields `x` and `y` must be the same type because both have the same generic data type `T`.">
+<Listing number="10-7" file-name="src/main.rs" caption="fieldهای `x` و `y` باید همان نوع باشند زیرا هر دو type data جنریک یکسان `T` دارند.">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-07/src/main.rs}}
@@ -115,21 +70,15 @@ Listing 10-7, our code won’t compile.
 
 </Listing>
 
-In this example, when we assign the integer value `5` to `x`, we let the
-compiler know that the generic type `T` will be an integer for this instance of
-`Point<T>`. Then, when we specify `4.0` for `y`, which we’ve defined to have
-the same type as `x`, we’ll get a type mismatch error like this:
+در این مثال، وقتی مقدار integer `5` را به `x` assign می‌کنیم، به کامپایلر می‌فهمانیم که type جنریک `T` برای این نمونهٔ `Point<T>` integer خواهد بود. سپس وقتی `4.0` را برای `y` مشخص می‌کنیم که تعریف کرده‌ایم همان نوع `x` را داشته باشد، خطای type mismatch مانند این می‌گیریم:
 
 ```console
 {{#include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-07/output.txt}}
 ```
 
-To define a `Point` struct where `x` and `y` are both generics but could have
-different types, we can use multiple generic type parameters. For example, in
-Listing 10-8, we change the definition of `Point` to be generic over types `T`
-and `U` where `x` is of type `T` and `y` is of type `U`.
+برای تعریف struct `Point` که `x` و `y` هر دو جنریک‌اند اما می‌توانند انواع متفاوت داشته باشند، می‌توانیم از چند type parameter جنریک استفاده کنیم. برای مثال، در list 10-8، تعریف `Point` را تغییر می‌دهیم تا جنریک روی انواع `T` و `U` باشد که `x` از نوع `T` و `y` از نوع `U` است.
 
-<Listing number="10-8" file-name="src/main.rs" caption="A `Point<T, U>` generic over two types so that `x` and `y` can be values of different types">
+<Listing number="10-8" file-name="src/main.rs" caption="`Point<T, U>` جنریک روی دو نوع تا `x` و `y` بتوانند مقادیر انواع متفاوت باشند">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-08/src/main.rs}}
@@ -137,17 +86,11 @@ and `U` where `x` is of type `T` and `y` is of type `U`.
 
 </Listing>
 
-Now all the instances of `Point` shown are allowed! You can use as many generic
-type parameters in a definition as you want, but using more than a few makes
-your code hard to read. If you’re finding you need lots of generic types in
-your code, it could indicate that your code needs restructuring into smaller
-pieces.
+حال تمام نمونه‌های `Point` نشان داده‌شده مجازند! می‌توانید به تعداد دلخواه type parameter جنریک در تعریف استفاده کنید، اما استفاده از بیش از چند تا کد را سخت‌خوان می‌کند. اگر بیابید به جنریک‌های بسیاری در کد خود نیاز دارید، ممکن است نشانهٔ این باشد که کد شما نیاز به بازسازی به بخش‌های کوچک‌تر دارد.
 
-### In Enum Definitions
+### در تعاریف enum
 
-As we did with structs, we can define enums to hold generic data types in their
-variants. Let’s take another look at the `Option<T>` enum that the standard
-library provides, which we used in Chapter 6:
+مانند آنچه با structها انجام دادیم، می‌توانیم enumها را تعریف کنیم تا انواع دادهٔ جنریک را در variantهایشان نگه‌دارند. بیایید دوباره به enum `Option<T>` که کتابخانهٔ استاندارد فراهم می‌کند و در فصل ۶ استفاده کردیم نگاه کنیم:
 
 ```rust
 enum Option<T> {
@@ -156,15 +99,9 @@ enum Option<T> {
 }
 ```
 
-This definition should now make more sense to you. As you can see, the
-`Option<T>` enum is generic over type `T` and has two variants: `Some`, which
-holds one value of type `T`, and a `None` variant that doesn’t hold any value.
-By using the `Option<T>` enum, we can express the abstract concept of an
-optional value, and because `Option<T>` is generic, we can use this abstraction
-no matter what the type of the optional value is.
+این تعریف اکنون باید برای شما معنی‌دارتر باشد. همان‌طور که می‌بینید، enum `Option<T>` جنریک روی نوع `T` است و دو variant دارد: `Some` که یک مقدار از نوع `T` را نگه می‌دارد و variant `None` که هیچ مقداری نگه نمی‌دارد. با استفاده از enum `Option<T>`، می‌توانیم مفهوم انتزاعی مقدار optional را بیان کنیم و چون `Option<T>` جنریک است، می‌توانیم این abstraction را بدون توجه به نوع مقدار optional استفاده کنیم.
 
-Enums can use multiple generic types as well. The definition of the `Result`
-enum that we used in Chapter 9 is one example:
+enumها همچنین می‌توانند از چند نوع جنریک استفاده کنند. تعریف enum `Result` که در فصل ۹ استفاده کردیم یک مثال است:
 
 ```rust
 enum Result<T, E> {
@@ -173,26 +110,15 @@ enum Result<T, E> {
 }
 ```
 
-The `Result` enum is generic over two types, `T` and `E`, and has two variants:
-`Ok`, which holds a value of type `T`, and `Err`, which holds a value of type
-`E`. This definition makes it convenient to use the `Result` enum anywhere we
-have an operation that might succeed (return a value of some type `T`) or fail
-(return an error of some type `E`). In fact, this is what we used to open a
-file in Listing 9-3, where `T` was filled in with the type `std::fs::File` when
-the file was opened successfully and `E` was filled in with the type
-`std::io::Error` when there were problems opening the file.
+enum `Result` جنریک روی دو نوع، `T` و `E`، است و دو variant دارد: `Ok` که مقداری از نوع `T` را نگه می‌دارد و `Err` که مقداری از نوع `E` را نگه می‌دارد. این تعریف استفاده از enum `Result` را در هر جایی که عملیاتی داریم که ممکن است succeed شود (مقداری از نوع `T` را برگرداند) یا شکست بخورد (خطایی از نوع `E` را برگرداند) راحت می‌سازد. در واقع، این همان چیزی است که در list 9-3 برای باز کردن فایل استفاده کردیم، که `T` با نوع `std::fs::File` پر شد وقتی فایل با موفقیت باز شد و `E` با نوع `std::io::Error` پر شد وقتی مشکلاتی در باز کردن فایل بود.
 
-When you recognize situations in your code with multiple struct or enum
-definitions that differ only in the types of the values they hold, you can
-avoid duplication by using generic types instead.
+وقتی situationهایی را در کد خود با چند تعریف struct یا enum که تنها در انواع مقادیری که نگه می‌دارند متفاوت‌اند شناسایی می‌کنید، می‌توانید با استفاده از انواع جنریک به جای آن‌ها از تکرار جلوگیری کنید.
 
-### In Method Definitions
+### در تعاریف متد
 
-We can implement methods on structs and enums (as we did in Chapter 5) and use
-generic types in their definitions too. Listing 10-9 shows the `Point<T>`
-struct we defined in Listing 10-6 with a method named `x` implemented on it.
+می‌توانیم متدها را روی structها و enumها پیاده‌سازی کنیم (همان‌طور که در فصل ۵ انجام دادیم) و از انواع جنریک در تعاریف آن‌ها نیز استفاده کنیم. list 10-9 struct `Point<T>` را که در list 10-6 تعریف کردیم با متدی به نام `x` پیاده‌سازی‌شده روی آن نشان می‌دهد.
 
-<Listing number="10-9" file-name="src/main.rs" caption="Implementing a method named `x` on the `Point<T>` struct that will return a reference to the `x` field of type `T`">
+<Listing number="10-9" file-name="src/main.rs" caption="پیاده‌سازی متدی به نام `x` روی struct `Point<T>` که reference به field `x` از نوع `T` را برمی‌گرداند">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-09/src/main.rs}}
@@ -200,25 +126,13 @@ struct we defined in Listing 10-6 with a method named `x` implemented on it.
 
 </Listing>
 
-Here, we’ve defined a method named `x` on `Point<T>` that returns a reference
-to the data in the field `x`.
+در اینجا، ما متدی به نام `x` روی `Point<T>` تعریف کرده‌ایم که reference به داده در field `x` را برمی‌گرداند.
 
-Note that we have to declare `T` just after `impl` so that we can use `T` to
-specify that we’re implementing methods on the type `Point<T>`. By declaring
-`T` as a generic type after `impl`, Rust can identify that the type in the
-angle brackets in `Point` is a generic type rather than a concrete type. We
-could have chosen a different name for this generic parameter than the generic
-parameter declared in the struct definition, but using the same name is
-conventional. If you write a method within an `impl` that declares a generic
-type, that method will be defined on any instance of the type, no matter what
-concrete type ends up substituting for the generic type.
+توجه کنید باید `T` را just after `impl` اعلان کنیم تا بتوانیم از `T` برای مشخص کردن اینکه متدها را روی نوع `Point<T>` پیاده‌سازی می‌کنیم استفاده کنیم. با اعلان `T` به‌عنوان نوع جنریک after `impl`، راست می‌تواند تشخیص دهد که نوع در angle bracketها در `Point` نوع جنریک است نه نوع concrete. می‌توانستیم نام متفاوتی برای این type parameter جنریک از type parameter اعلان‌شده در تعریف struct انتخاب کنیم، اما استفاده از همان نام convention است. اگر متدی درون `impl` که نوع جنریک اعلان می‌کند بنویسید، آن متد روی هر نمونهٔ نوع، بدون توجه به اینکه چه نوع concrete جایگزین جنریک می‌شود، تعریف خواهد شد.
 
-We can also specify constraints on generic types when defining methods on the
-type. We could, for example, implement methods only on `Point<f32>` instances
-rather than on `Point<T>` instances with any generic type. In Listing 10-10, we
-use the concrete type `f32`, meaning we don’t declare any types after `impl`.
+همچنین می‌توانیم constraintهایی روی انواع جنریک هنگام تعریف متدها روی نوع مشخص کنیم. می‌توانستیم، برای مثال، متدها را تنها روی نمونه‌های `Point<f32>` پیاده‌سازی کنیم به جای نمونه‌های `Point<T>` با هر نوع جنریک. در list 10-10، از نوع concrete `f32` استفاده می‌کنیم، به این معنی که هیچ نوعی after `impl` اعلان نمی‌کنیم.
 
-<Listing number="10-10" file-name="src/main.rs" caption="An `impl` block that only applies to a struct with a particular concrete type for the generic type parameter `T`">
+<Listing number="10-10" file-name="src/main.rs" caption="بلوک `impl` که تنها روی struct با نوع concrete خاص برای type parameter جنریک `T` اعمال می‌شود">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-10/src/main.rs:here}}
@@ -226,20 +140,11 @@ use the concrete type `f32`, meaning we don’t declare any types after `impl`.
 
 </Listing>
 
-This code means the type `Point<f32>` will have a `distance_from_origin`
-method; other instances of `Point<T>` where `T` is not of type `f32` will not
-have this method defined. The method measures how far our point is from the
-point at coordinates (0.0, 0.0) and uses mathematical operations that are
-available only for floating-point types.
+این کد به این معنی است که نوع `Point<f32>` متد `distance_from_origin` را خواهد داشت؛ دیگر نمونه‌های `Point<T>` که `T` از نوع `f32` نیست این متد را تعریف‌شده نخواهند داشت. متد فاصلهٔ نقطهٔ ما را از نقطهٔ مختصات (0.0, 0.0) اندازه می‌گیرد و از عملیات ریاضی استفاده می‌کند که تنها برای انواع floating-point در دسترس هستند.
 
-Generic type parameters in a struct definition aren’t always the same as those
-you use in that same struct’s method signatures. Listing 10-11 uses the generic
-types `X1` and `Y1` for the `Point` struct and `X2` and `Y2` for the `mixup`
-method signature to make the example clearer. The method creates a new `Point`
-instance with the `x` value from the `self` `Point` (of type `X1`) and the `y`
-value from the passed-in `Point` (of type `Y2`).
+Type parameterهای جنریک در تعریف struct همیشه همان‌هایی نیستند که در signatureهای متدهای همان struct استفاده می‌کنید. list 10-11 از انواع جنریک `X1` و `Y1` برای struct `Point` و `X2` و `Y2` برای signature متد `mixup` استفاده می‌کند تا مثال clearتر شود. متد نمونهٔ `Point` جدیدی با مقدار `x` از `self` `Point` (از نوع `X1`) و مقدار `y` از `Point` پاس‌داده‌شده (از نوع `Y2`) ایجاد می‌کند.
 
-<Listing number="10-11" file-name="src/main.rs" caption="A method that uses generic types that are different from its struct’s definition">
+<Listing number="10-11" file-name="src/main.rs" caption="متدی که از انواع جنریک استفاده می‌کند که با تعریف struct آن متفاوت‌اند">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-11/src/main.rs}}
@@ -247,52 +152,26 @@ value from the passed-in `Point` (of type `Y2`).
 
 </Listing>
 
-In `main`, we’ve defined a `Point` that has an `i32` for `x` (with value `5`)
-and an `f64` for `y` (with value `10.4`). The `p2` variable is a `Point` struct
-that has a string slice for `x` (with value `"Hello"`) and a `char` for `y`
-(with value `c`). Calling `mixup` on `p1` with the argument `p2` gives us `p3`,
-which will have an `i32` for `x` because `x` came from `p1`. The `p3` variable
-will have a `char` for `y` because `y` came from `p2`. The `println!` macro
-call will print `p3.x = 5, p3.y = c`.
+در `main`، `Point`ای تعریف کرده‌ایم که `i32` برای `x` (با مقدار `5`) و `f64` برای `y` (با مقدار `10.4`) دارد. متغیر `p2` struct `Point`ای است که string slice برای `x` (با مقدار `"Hello"`) و `char` برای `y` (با مقدار `c`) دارد. فراخوانی `mixup` روی `p1` با آرگومان `p2` به ما `p3` می‌دهد که `i32` برای `x` خواهد داشت زیرا `x` از `p1` آمد. متغیر `p3` `char` برای `y` خواهد داشت زیرا `y` از `p2` آمد. فراخوانی ماکرو `println!` `p3.x = 5, p3.y = c` را چاپ می‌کند.
 
-The purpose of this example is to demonstrate a situation in which some generic
-parameters are declared with `impl` and some are declared with the method
-definition. Here, the generic parameters `X1` and `Y1` are declared after
-`impl` because they go with the struct definition. The generic parameters `X2`
-and `Y2` are declared after `fn mixup` because they’re only relevant to the
-method.
+purpose این مثال نشان دادن situationی است که برخی type parameterهای جنریک با `impl` و برخی با تعریف متد اعلان می‌شوند. در اینجا، type parameterهای جنریک `X1` و `Y1` after `impl` اعلان می‌شوند زیرا با تعریف struct می‌روند. type parameterهای جنریک `X2` و `Y2` after `fn mixup` اعلان می‌شوند زیرا تنها برای متد relevant هستند.
 
-### Performance of Code Using Generics
+### performance کد با استفاده از جنریک‌ها
 
-You might be wondering whether there is a runtime cost when using generic type
-parameters. The good news is that using generic types won’t make your program
-run any slower than it would with concrete types.
+ممکن است تعجب کنید آیا هنگام استفاده از type parameterهای جنریک هزینهٔ runtime وجود دارد. خبر خوب این است که استفاده از انواع جنریک باعث نمی‌شود برنامهٔ شما کندتر از وقتی که با انواع concrete اجرا می‌شود کار کند.
 
-Rust accomplishes this by performing monomorphization of the code using
-generics at compile time. _Monomorphization_ is the process of turning generic
-code into specific code by filling in the concrete types that are used when
-compiled. In this process, the compiler does the opposite of the steps we used
-to create the generic function in Listing 10-5: The compiler looks at all the
-places where generic code is called and generates code for the concrete types
-the generic code is called with.
+راست این کار را با انجام monomorphization کد با استفاده از جنریک‌ها در زمان کامپایل انجام می‌دهد. _monomorphization_ فرآیند تبدیل کد جنریک به کد خاص با پر کردن انواع concreteای که هنگام کامپایل استفاده می‌شوند است. در این فرآیند، کامپایلر reverse گام‌هایی را که برای ایجاد تابع جنریک در list 10-5 استفاده کردیم انجام می‌دهد: کامپایلر تمام مکان‌هایی که کد جنریک فراخوانی می‌شود را بررسی می‌کند و کد برای انواع concreteای که کد جنریک با آن‌ها فراخوانی می‌شود تولید می‌کند.
 
-Let’s look at how this works by using the standard library’s generic
-`Option<T>` enum:
+بیایید نگاه کنیم این چگونه با استفاده از enum جنریک `Option<T>` کتابخانهٔ استاندارد کار می‌کند:
 
 ```rust
 let integer = Some(5);
 let float = Some(5.0);
 ```
 
-When Rust compiles this code, it performs monomorphization. During that
-process, the compiler reads the values that have been used in `Option<T>`
-instances and identifies two kinds of `Option<T>`: One is `i32` and the other
-is `f64`. As such, it expands the generic definition of `Option<T>` into two
-definitions specialized to `i32` and `f64`, thereby replacing the generic
-definition with the specific ones.
+وقتی راست این کد را کامپایل می‌کند، monomorphization انجام می‌دهد. در طول آن فرآیند، کامپایلر مقادیر استفاده‌شده در نمونه‌های `Option<T>` را می‌خواند و دو kind از `Option<T>` را شناسایی می‌کند: یکی `i32` و دیگری `f64`. بر این اساس، تعریف جنریک `Option<T>` را به دو تعریف specialize‌شده به `i32` و `f64` expand می‌کند، thereby تعریف جنریک را با انواع خاص جایگزین می‌کند.
 
-The monomorphized version of the code looks similar to the following (the
-compiler uses different names than what we’re using here for illustration):
+نسخهٔ monomorphized کد شبیه موارد زیر است (کامپایلر نام‌های متفاوتی از آنچه اینجا برای illustration استفاده می‌کنیم به کار می‌برد):
 
 <Listing file-name="src/main.rs">
 
@@ -315,9 +194,4 @@ fn main() {
 
 </Listing>
 
-The generic `Option<T>` is replaced with the specific definitions created by
-the compiler. Because Rust compiles generic code into code that specifies the
-type in each instance, we pay no runtime cost for using generics. When the code
-runs, it performs just as it would if we had duplicated each definition by
-hand. The process of monomorphization makes Rust’s generics extremely efficient
-at runtime.
+جنریک `Option<T>` با تعاریف خاص ایجادشده توسط کامپایلر جایگزین می‌شود. چون راست کد جنریک را به کدی که نوع را در هر نمونه مشخص می‌کند کامپایل می‌کند، هیچ هزینهٔ runtime برای استفاده از جنریک‌ها پرداخت نمی‌کنیم. وقتی کد اجرا می‌شود، دقیقاً مانند وقتی که هر تعریف را به‌طور دستی duplicate کرده بودیم عمل می‌کند. فرآیند monomorphization جنریک‌های راست را در runtime بسیار کارآمد می‌سازد.
