@@ -1,17 +1,12 @@
-## Storing Lists of Values with Vectors
+## ذخیرهٔ فهرستی از مقادیر با vectorها
 
-The first collection type we’ll look at is `Vec<T>`, also known as a vector.
-Vectors allow you to store more than one value in a single data structure that
-puts all the values next to each other in memory. Vectors can only store values
-of the same type. They are useful when you have a list of items, such as the
-lines of text in a file or the prices of items in a shopping cart.
+اولین نوع کالکشن که بررسی می‌کنیم `Vec<T>` است که به نام vector نیز شناخته می‌شود. vectorها به شما امکان می‌دهند بیش از یک مقدار را در یک ساختار دادهٔ واحد ذخیره کنید که تمام مقادیر را کنار هم در حافظه می‌گذارد. vectorها تنها می‌توانند مقادیری از یک نوع را ذخیره کنند. وقتی فهرستی از آیتم‌ها دارید مفیدند، مانند خطوط متن در یک فایل یا قیمت‌های آیتم‌ها در سبد خرید.
 
-### Creating a New Vector
+### ایجاد یک vector جدید
 
-To create a new, empty vector, we call the `Vec::new` function, as shown in
-Listing 8-1.
+برای ایجاد یک vector جدید و خالی، تابع `Vec::new` را فراخوانی می‌کنیم، همان‌طور که در list 8-1 نشان داده شده.
 
-<Listing number="8-1" caption="Creating a new, empty vector to hold values of type `i32`">
+<Listing number="8-1" caption="ایجاد یک vector جدید و خالی برای نگه‌داری مقادیر از نوع `i32`">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-01/src/main.rs:here}}
@@ -19,24 +14,11 @@ Listing 8-1.
 
 </Listing>
 
-Note that we added a type annotation here. Because we aren’t inserting any
-values into this vector, Rust doesn’t know what kind of elements we intend to
-store. This is an important point. Vectors are implemented using generics;
-we’ll cover how to use generics with your own types in Chapter 10. For now,
-know that the `Vec<T>` type provided by the standard library can hold any type.
-When we create a vector to hold a specific type, we can specify the type within
-angle brackets. In Listing 8-1, we’ve told Rust that the `Vec<T>` in `v` will
-hold elements of the `i32` type.
+توجه کنید که ما اینجا یک type annotation اضافه کردیم. از آنجا که هیچ مقداری در این vector insert نمی‌کنیم، راست نمی‌داند چه نوع عنصری قصد داریم ذخیره کنیم. این نکتهٔ مهمی است. vectorها با استفاده از generics پیاده‌سازی می‌شوند؛ در فصل ۱۰ پوشش می‌دهیم چگونه از generics با انواع خود استفاده کنید. فعلاً بدانید که نوع `Vec<T>` فراهم‌شده توسط کتابخانهٔ استاندارد می‌تواند هر نوعی را نگه‌دارد. هنگامی که vectorی برای نگه‌داری نوع خاصی می‌سازیم، می‌توانیم نوع را درون angle bracketها مشخص کنیم. در list 8-1، به راست گفتیم که `Vec<T>` در `v` عناصر از نوع `i32` را نگه خواهد داشت.
 
-More often, you’ll create a `Vec<T>` with initial values, and Rust will infer
-the type of value you want to store, so you rarely need to do this type
-annotation. Rust conveniently provides the `vec!` macro, which will create a
-new vector that holds the values you give it. Listing 8-2 creates a new
-`Vec<i32>` that holds the values `1`, `2`, and `3`. The integer type is `i32`
-because that’s the default integer type, as we discussed in the [“Data
-Types”][data-types]<!-- ignore --> section of Chapter 3.
+بیشتر اوقات، `Vec<T>` را با مقادیر اولیه ایجاد می‌کنید و راست نوع مقداری را که می‌خواهید ذخیره کنید استنباط می‌کند، بنابراین به ندرت نیاز به این type annotation دارید. راست به‌طور راحت ماکرو `vec!` را فراهم می‌کند که vector جدیدی ایجاد می‌کند که مقادیری را که به آن می‌دهید نگه می‌دارد. list 8-2 vector جدید `Vec<i32>` را ایجاد می‌کند که مقادیر `1`، `2` و `3` را نگه می‌دارد. نوع integer `i32` است زیرا آن integer type پیش‌فرض است، همان‌طور که در بخش [«انواع داده»][data-types]<!-- ignore --> فصل ۳ بحث کردیم.
 
-<Listing number="8-2" caption="Creating a new vector containing values">
+<Listing number="8-2" caption="ایجاد یک vector جدید حاوی مقادیر">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-02/src/main.rs:here}}
@@ -44,16 +26,13 @@ Types”][data-types]<!-- ignore --> section of Chapter 3.
 
 </Listing>
 
-Because we’ve given initial `i32` values, Rust can infer that the type of `v`
-is `Vec<i32>`, and the type annotation isn’t necessary. Next, we’ll look at how
-to modify a vector.
+چون مقادیر اولیهٔ `i32` داده‌ایم، راست می‌تواند استنباط کند که نوع `v` `Vec<i32>` است و type annotation ضروری نیست. در ادامه، نگاه می‌کنیم چگونه vector را تغییر دهیم.
 
-### Updating a Vector
+### به‌روزرسانی یک vector
 
-To create a vector and then add elements to it, we can use the `push` method,
-as shown in Listing 8-3.
+برای ایجاد vector و سپس افزودن عناصر به آن، می‌توانیم از متد `push` استفاده کنیم، همان‌طور که در list 8-3 نشان داده شده.
 
-<Listing number="8-3" caption="Using the `push` method to add values to a vector">
+<Listing number="8-3" caption="استفاده از متد `push` برای افزودن مقادیر به vector">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-03/src/main.rs:here}}
@@ -61,21 +40,15 @@ as shown in Listing 8-3.
 
 </Listing>
 
-As with any variable, if we want to be able to change its value, we need to
-make it mutable using the `mut` keyword, as discussed in Chapter 3. The numbers
-we place inside are all of type `i32`, and Rust infers this from the data, so
-we don’t need the `Vec<i32>` annotation.
+مانند هر متغیر دیگری، اگر بخواهیم بتوانیم مقدار آن را تغییر دهیم، باید آن را با کلیدواژهٔ `mut` تغییرپذیر کنیم، همان‌طور که در فصل ۳ بحث شد. اعدادی که داخل قرار می‌دهیم همگی از نوع `i32` هستند و راست این را از داده استنباط می‌کند، بنابراین نیازی به type annotation `Vec<i32>` نداریم.
 
-### Reading Elements of Vectors
+### خواندن عناصر vectorها
 
-There are two ways to reference a value stored in a vector: via indexing or by
-using the `get` method. In the following examples, we’ve annotated the types of
-the values that are returned from these functions for extra clarity.
+دو راه برای اشاره به مقدار ذخیره‌شده در vector وجود دارد: از طریق indexing یا با استفاده از متد `get`. در مثال‌های زیر، ما انواع مقادیر برگشتی از این توابع را برای وضوح بیشتر annotate کرده‌ایم.
 
-Listing 8-4 shows both methods of accessing a value in a vector, with indexing
-syntax and the `get` method.
+list 8-4 هر دو روش دسترسی به مقدار در vector، با syntax indexing و متد `get` را نشان می‌دهد.
 
-<Listing number="8-4" caption="Using indexing syntax and using the `get` method to access an item in a vector">
+<Listing number="8-4" caption="استفاده از syntax indexing و استفاده از متد `get` برای دسترسی به یک آیتم در vector">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-04/src/main.rs:here}}
@@ -83,19 +56,11 @@ syntax and the `get` method.
 
 </Listing>
 
-Note a few details here. We use the index value of `2` to get the third element
-because vectors are indexed by number, starting at zero. Using `&` and `[]`
-gives us a reference to the element at the index value. When we use the `get`
-method with the index passed as an argument, we get an `Option<&T>` that we can
-use with `match`.
+به چند جزئیات توجه کنید. ما از مقدار index `2` برای گرفتن عنصر سوم استفاده می‌کنیم زیرا vectorها با عدد، شروع از صفر، index می‌شوند. استفاده از `&` و `[]` به ما reference به عنصر در مقدار index می‌دهد. هنگامی که از متد `get` با index به‌عنوان آرگومان استفاده می‌کنیم، `Option<&T>` می‌گیریم که می‌توانیم با `match` استفاده کنیم.
 
-Rust provides these two ways to reference an element so that you can choose how
-the program behaves when you try to use an index value outside the range of
-existing elements. As an example, let’s see what happens when we have a vector
-of five elements and then we try to access an element at index 100 with each
-technique, as shown in Listing 8-5.
+راست این دو راه را برای اشاره به عنصر فراهم می‌کند تا بتوانید انتخاب کنید برنامه هنگام تلاش برای استفاده از مقدار index خارج از محدودهٔ عناصر موجود چگونه رفتار کند. برای مثال، ببینیم وقتی vectorی با پنج عنصر داریم و سپس تلاش می‌کنیم به عنصر در index 100 با هر تکنیک دسترسی پیدا کنیم چه اتفاقی می‌افتد، همان‌طور که در list 8-5 نشان داده شده.
 
-<Listing number="8-5" caption="Attempting to access the element at index 100 in a vector containing five elements">
+<Listing number="8-5" caption="تلاش برای دسترسی به عنصر در index 100 در vectorی حاوی پنج عنصر">
 
 ```rust,should_panic,panics
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-05/src/main.rs:here}}
@@ -103,32 +68,13 @@ technique, as shown in Listing 8-5.
 
 </Listing>
 
-When we run this code, the first `[]` method will cause the program to panic
-because it references a nonexistent element. This method is best used when you
-want your program to crash if there’s an attempt to access an element past the
-end of the vector.
+هنگام اجرای این کد، اولین متد `[]` باعث می‌شود برنامه panic کند زیرا به عنصری nonexistent اشاره می‌کند. این متد بهترین استفاده را دارد وقتی می‌خواهید برنامهٔ شما crash کند اگر تلاشی برای دسترسی به عنصری فراتر از پایان vector باشد.
 
-When the `get` method is passed an index that is outside the vector, it returns
-`None` without panicking. You would use this method if accessing an element
-beyond the range of the vector may happen occasionally under normal
-circumstances. Your code will then have logic to handle having either
-`Some(&element)` or `None`, as discussed in Chapter 6. For example, the index
-could be coming from a person entering a number. If they accidentally enter a
-number that’s too large and the program gets a `None` value, you could tell the
-user how many items are in the current vector and give them another chance to
-enter a valid value. That would be more user-friendly than crashing the program
-due to a typo!
+هنگامی که به متد `get` indexای پاس داده می‌شود که خارج از vector است، بدون panic کردن `None` برمی‌گرداند. این متد را وقتی استفاده می‌کنید که دسترسی به عنصری فراتر از محدودهٔ vector ممکن است تحت شرایط عادی گه‌گاه رخ دهد. کد شما سپس منطقی برای مدیریت داشتن `Some(&element)` یا `None` خواهد داشت، همان‌طور که در فصل ۶ بحث شد. برای مثال، index ممکن است از یک شخص که عددی وارد می‌کند بیاید. اگر آن‌ها به‌طور تصادفی عددی خیلی بزرگ وارد کنند و برنامه مقدار `None` بگیرد، می‌توانید به کاربر بگویید چند آیتم در vector فعلی وجود دارد و شانس دیگری برای وارد کردن مقدار معتبر به آن‌ها بدهید. این کاربرپسندتر از crash کردن برنامه به دلیل یک typo خواهد بود!
 
-When the program has a valid reference, the borrow checker enforces the
-ownership and borrowing rules (covered in Chapter 4) to ensure that this
-reference and any other references to the contents of the vector remain valid.
-Recall the rule that states you can’t have mutable and immutable references in
-the same scope. That rule applies in Listing 8-6, where we hold an immutable
-reference to the first element in a vector and try to add an element to the
-end. This program won’t work if we also try to refer to that element later in
-the function.
+هنگامی که برنامه reference معتبری دارد، borrow checker قواعد مالکیت و قرض‌گیری (پوشش داده‌شده در فصل ۴) را اعمال می‌کند تا تضمین کند این reference و هر reference دیگری به محتوای vector معتبر بمانند. یادآوری کنید قاعده‌ای که بیان می‌کند نمی‌توانید referenceهای mutable و immutable را در یک scope داشته باشید. این قاعده در list 8-6 اعمال می‌شود، جایی که ما reference immutable به عنصر اول vector نگه می‌داریم و تلاش می‌کنیم عنصری به انتها اضافه کنیم. این برنامه کار نمی‌کند اگر همچنین بعداً در تابع بخواهیم به آن عنصر اشاره کنیم.
 
-<Listing number="8-6" caption="Attempting to add an element to a vector while holding a reference to an item">
+<Listing number="8-6" caption="تلاش برای افزودن عنصری به vector در حالی که reference به یک آیتم نگه داشته می‌شود">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-06/src/main.rs:here}}
@@ -136,33 +82,21 @@ the function.
 
 </Listing>
 
-Compiling this code will result in this error:
+کامپایل این کد خطای زیر را تولید می‌کند:
 
 ```console
 {{#include ../listings/ch08-common-collections/listing-08-06/output.txt}}
 ```
 
-The code in Listing 8-6 might look like it should work: Why should a reference
-to the first element care about changes at the end of the vector? This error is
-due to the way vectors work: Because vectors put the values next to each other
-in memory, adding a new element onto the end of the vector might require
-allocating new memory and copying the old elements to the new space, if there
-isn’t enough room to put all the elements next to each other where the vector
-is currently stored. In that case, the reference to the first element would be
-pointing to deallocated memory. The borrowing rules prevent programs from
-ending up in that situation.
+کد list 8-6 ممکن است به نظر برسد باید کار کند: چرا reference به عنصر اول باید به تغییرات در انتهای vector اهمیت بدهد؟ این خطا به دلیل نحوهٔ کار vectorهاست: چون vectorها مقادیر را کنار هم در حافظه می‌گذارند، افزودن عنصر جدیدی به انتهای vector ممکن است نیاز به تخصیص حافظهٔ جدید و کپی کردن عناصر قدیمی به فضای جدید داشته باشد، اگر فضای کافی برای قرار دادن همهٔ عناصر کنار هم در محلی که vector در حال حاضر ذخیره شده نباشد. در آن مورد، reference به عنصر اول به حافظهٔ deallocated اشاره می‌کرد. قواعد قرض‌گیری از قرار گرفتن برنامه‌ها در این وضعیت جلوگیری می‌کنند.
 
-> Note: For more on the implementation details of the `Vec<T>` type, see [“The
-> Rustonomicon”][nomicon].
+> نکته: برای جزئیات بیشتر پیاده‌سازی نوع `Vec<T>`، [«Rustonomicon»][nomicon] را ببینید.
 
-### Iterating Over the Values in a Vector
+### پیمایش بر مقادیر در vector
 
-To access each element in a vector in turn, we would iterate through all of the
-elements rather than use indices to access one at a time. Listing 8-7 shows how
-to use a `for` loop to get immutable references to each element in a vector of
-`i32` values and print them.
+برای دسترسی به هر عنصر در vector به نوبت، به جای استفاده از indexها برای دسترسی به یکی در یک زمان، همهٔ عناصر را پیمایش می‌کنیم. list 8-7 نشان می‌دهد چگونه از حلقهٔ `for` برای گرفتن referenceهای immutable به هر عنصر در vectorی از مقادیر `i32` و چاپ آن‌ها استفاده کنیم.
 
-<Listing number="8-7" caption="Printing each element in a vector by iterating over the elements using a `for` loop">
+<Listing number="8-7" caption="چاپ هر عنصر در vector با پیمایش عناصر با استفاده از حلقهٔ `for`">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-07/src/main.rs:here}}
@@ -170,11 +104,9 @@ to use a `for` loop to get immutable references to each element in a vector of
 
 </Listing>
 
-We can also iterate over mutable references to each element in a mutable vector
-in order to make changes to all the elements. The `for` loop in Listing 8-8
-will add `50` to each element.
+همچنین می‌توانیم روی referenceهای mutable به هر عنصر در vector mutable پیمایش کنیم تا تغییراتی در همهٔ عناصر ایجاد کنیم. حلقهٔ `for` در list 8-8 `50` را به هر عنصر اضافه می‌کند.
 
-<Listing number="8-8" caption="Iterating over mutable references to elements in a vector">
+<Listing number="8-8" caption="پیمایش روی referenceهای mutable به عناصر در vector">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-08/src/main.rs:here}}
@@ -182,34 +114,17 @@ will add `50` to each element.
 
 </Listing>
 
-To change the value that the mutable reference refers to, we have to use the
-`*` dereference operator to get to the value in `i` before we can use the `+=`
-operator. We’ll talk more about the dereference operator in the [“Following the
-Reference to the Value”][deref]<!-- ignore --> section of Chapter 15.
+برای تغییر مقداری که reference mutable به آن اشاره می‌کند، باید از عملگر dereference `*` برای رسیدن به مقدار در `i` پیش از استفاده از عملگر `+=` استفاده کنیم. دربارهٔ عملگر dereference در بخش [«دنبال کردن reference به مقدار»][deref]<!-- ignore --> فصل ۱۵ بیشتر صحبت خواهیم کرد.
 
-Iterating over a vector, whether immutably or mutably, is safe because of the
-borrow checker’s rules. If we attempted to insert or remove items in the `for`
-loop bodies in Listing 8-7 and Listing 8-8, we would get a compiler error
-similar to the one we got with the code in Listing 8-6. The reference to the
-vector that the `for` loop holds prevents simultaneous modification of the
-whole vector.
+پیمایش روی vector، چه immutable چه mutable، به دلیل قواعد borrow checker امن است. اگر تلاش می‌کردیم در بدنه‌های حلقهٔ `for` در list 8-7 و list 8-8 آیتم‌ها را insert یا remove کنیم، خطای کامپایلری مشابه خطایی که با کد list 8-6 گرفتیم می‌گرفتیم. reference به vector که حلقهٔ `for` نگه می‌دارد از تغییر همزمان کل vector جلوگیری می‌کند.
 
-### Using an Enum to Store Multiple Types
+### استفاده از یک enum برای ذخیرهٔ انواع مختلف
 
-Vectors can only store values that are of the same type. This can be
-inconvenient; there are definitely use cases for needing to store a list of
-items of different types. Fortunately, the variants of an enum are defined
-under the same enum type, so when we need one type to represent elements of
-different types, we can define and use an enum!
+vectorها تنها می‌توانند مقادیری را ذخیره کنند که از یک نوع باشند. این می‌تواند ناخوشایند باشد؛ قطعاً use caseهایی برای نیاز به ذخیرهٔ فهرستی از آیتم‌های انواع مختلف وجود دارد. خوشبختانه، variantهای یک enum تحت همان نوع enum تعریف می‌شوند، بنابراین وقتی به یک نوع نیاز داریم که نمایندگی عناصر انواع مختلف را بدهد، می‌توانیم یک enum تعریف و استفاده کنیم!
 
-For example, say we want to get values from a row in a spreadsheet in which
-some of the columns in the row contain integers, some floating-point numbers,
-and some strings. We can define an enum whose variants will hold the different
-value types, and all the enum variants will be considered the same type: that
-of the enum. Then, we can create a vector to hold that enum and so, ultimately,
-hold different types. We’ve demonstrated this in Listing 8-9.
+برای مثال، فرض کنید می‌خواهیم مقادیر را از یک ردیف در spreadsheet بگیریم که در آن برخی ستون‌ها در ردیف حاوی integerها، برخی floating-point numberها و برخی stringها هستند. می‌توانیم enumی تعریف کنیم که variantهای آن انواع مقدار مختلف را نگه‌دارند و تمام variantهای enum به‌عنوان یک نوع یکسان در نظر گرفته شوند: نوع enum. سپس می‌توانیم vectorی ایجاد کنیم که آن enum را نگه‌دارد و بنابراین در نهایت انواع مختلف را نگه‌دارد. ما این را در list 8-9 نشان داده‌ایم.
 
-<Listing number="8-9" caption="Defining an enum to store values of different types in one vector">
+<Listing number="8-9" caption="تعریف یک enum برای ذخیرهٔ مقادیر انواع مختلف در یک vector">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-09/src/main.rs:here}}
@@ -217,29 +132,17 @@ hold different types. We’ve demonstrated this in Listing 8-9.
 
 </Listing>
 
-Rust needs to know what types will be in the vector at compile time so that it
-knows exactly how much memory on the heap will be needed to store each element.
-We must also be explicit about what types are allowed in this vector. If Rust
-allowed a vector to hold any type, there would be a chance that one or more of
-the types would cause errors with the operations performed on the elements of
-the vector. Using an enum plus a `match` expression means that Rust will ensure
-at compile time that every possible case is handled, as discussed in Chapter 6.
+راست باید بداند چه انواعی در vector در زمان کامپایل خواهند بود تا بداند دقیقاً چقدر حافظه روی heap برای ذخیرهٔ هر عنصر نیاز است. همچنین باید صریح باشیم که چه انواعی در این vector مجازند. اگر راست اجازه می‌داد vectorی هر نوعی را نگه‌دارد، احتمال داشت یک یا چند نوع باعث خطا با عملیات انجام‌شده روی عناصر vector شوند. استفاده از enum به‌علاوهٔ عبارت `match` به این معنی است که راست در زمان کامپایل تضمین می‌کند هر case ممکن مدیریت شود، همان‌طور که در فصل ۶ بحث شد.
 
-If you don’t know the exhaustive set of types a program will get at runtime to
-store in a vector, the enum technique won’t work. Instead, you can use a trait
-object, which we’ll cover in Chapter 18.
+اگر مجموعهٔ exhaustive انواعی را که برنامه در runtime در vector ذخیره خواهد کرد نمی‌دانید، تکنیک enum کار نمی‌کند. در عوض، می‌توانید از trait object استفاده کنید که در فصل ۱۸ پوشش می‌دهیم.
 
-Now that we’ve discussed some of the most common ways to use vectors, be sure
-to review [the API documentation][vec-api]<!-- ignore --> for all of the many
-useful methods defined on `Vec<T>` by the standard library. For example, in
-addition to `push`, a `pop` method removes and returns the last element.
+اکنون که برخی از رایج‌ترین راه‌ها را برای استفاده از vectorها بحث کردیم، حتماً [مستندات API][vec-api]<!-- ignore --> را برای تمام متدهای مفید بسیاری که کتابخانهٔ استاندارد روی `Vec<T>` تعریف می‌کند مرور کنید. برای مثال، علاوه بر `push`، متد `pop` آخرین عنصر را remove و برمی‌گرداند.
 
-### Dropping a Vector Drops Its Elements
+### drop کردن یک vector عناصر آن را drop می‌کند
 
-Like any other `struct`, a vector is freed when it goes out of scope, as
-annotated in Listing 8-10.
+مانند هر `struct` دیگری، vector هنگام خروج از scope آزاد می‌شود، همان‌طور که در list 8-10 annotate شده.
 
-<Listing number="8-10" caption="Showing where the vector and its elements are dropped">
+<Listing number="8-10" caption="نشان دادن اینکه vector و عناصر آن کجا drop می‌شوند">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-10/src/main.rs:here}}
@@ -247,12 +150,9 @@ annotated in Listing 8-10.
 
 </Listing>
 
-When the vector gets dropped, all of its contents are also dropped, meaning the
-integers it holds will be cleaned up. The borrow checker ensures that any
-references to contents of a vector are only used while the vector itself is
-valid.
+هنگامی که vector drop می‌شود، تمام محتوای آن نیز drop می‌شود، به این معنی که integerهایی که نگه می‌دارد پاک‌سازی می‌شوند. borrow checker تضمین می‌کند هر reference به محتوای vector تنها زمانی که خود vector معتبر است استفاده شود.
 
-Let’s move on to the next collection type: `String`!
+بیایید به نوع کالکشن بعدی برویم: `String`!
 
 [data-types]: ch03-02-data-types.html#data-types
 [nomicon]: ../nomicon/vec/vec.html

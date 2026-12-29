@@ -1,25 +1,13 @@
-# Common Collections
+# کالکشن‌های رایج
 
-Rust’s standard library includes a number of very useful data structures called
-_collections_. Most other data types represent one specific value, but
-collections can contain multiple values. Unlike the built-in array and tuple
-types, the data that these collections point to is stored on the heap, which
-means the amount of data does not need to be known at compile time and can grow
-or shrink as the program runs. Each kind of collection has different
-capabilities and costs, and choosing an appropriate one for your current
-situation is a skill you’ll develop over time. In this chapter, we’ll discuss
-three collections that are used very often in Rust programs:
+کتابخانهٔ استاندارد راست شامل تعدادی ساختار دادهٔ بسیار مفید به نام _کالکشن_ است. بیشتر دیگر انواع داده یک مقدار خاص را نمایندگی می‌کنند، اما کالکشن‌ها می‌توانند چند مقدار را در خود داشته باشند. برخلاف انواع آرایه و tuple که built-in هستند، داده‌ای که این کالکشن‌ها به آن اشاره می‌کنند روی heap ذخیره می‌شود، به این معنی که مقدار داده نیاز نیست در زمان کامپایل شناخته شده باشد و می‌تواند هنگام اجرای برنامه رشد یا کوچک شود. هر نوع کالکشن قابلیت‌ها و هزینه‌های متفاوتی دارد و انتخاب یکی مناسب برای وضعیت فعلی مهارتی است که با گذشت زمان توسعه می‌یابد. در این فصل، دربارهٔ سه کالکشن که بسیار اغلب در برنامه‌های راست استفاده می‌شوند بحث می‌کنیم:
 
-- A _vector_ allows you to store a variable number of values next to each other.
-- A _string_ is a collection of characters. We’ve mentioned the `String` type
-  previously, but in this chapter, we’ll talk about it in depth.
-- A _hash map_ allows you to associate a value with a specific key. It’s a
-  particular implementation of the more general data structure called a _map_.
+- یک _vector_ به شما امکان می‌دهد تعداد متغیری از مقادیر را کنار هم ذخیره کنید.
+- یک _string_ کالکشنی از کاراکترهاست. ما قبلاً دربارهٔ نوع `String` صحبت کرده‌ایم، اما در این فصل آن را به‌طور کامل بررسی می‌کنیم.
+- یک _hash map_ به شما امکان می‌دهد مقداری را به یک کلید خاص associate کنید. پیاده‌سازی خاصی از ساختار دادهٔ کلی‌تر به نام _map_ است.
 
-To learn about the other kinds of collections provided by the standard library,
-see [the documentation][collections].
+برای یادگیری دربارهٔ دیگر انواع کالکشن فراهم‌شده توسط کتابخانهٔ استاندارد، [مستندات][collections] را ببینید.
 
-We’ll discuss how to create and update vectors, strings, and hash maps, as well
-as what makes each special.
+ما بحث می‌کنیم چگونه vectorها، stringها و hash mapها را ایجاد و به‌روزرسانی کنیم و همچنین هر کدام چه چیزی را خاص می‌سازد.
 
 [collections]: ../std/collections/index.html

@@ -1,51 +1,24 @@
-## Storing UTF-8 Encoded Text with Strings
+## ذخیرهٔ متن UTF-8 encoded با stringها
 
-We talked about strings in Chapter 4, but we’ll look at them in more depth now.
-New Rustaceans commonly get stuck on strings for a combination of three
-reasons: Rust’s propensity for exposing possible errors, strings being a more
-complicated data structure than many programmers give them credit for, and
-UTF-8. These factors combine in a way that can seem difficult when you’re
-coming from other programming languages.
+در فصل ۴ دربارهٔ stringها صحبت کردیم، اما اکنون آن‌ها را به‌طور کامل‌تر بررسی می‌کنیم. تازه‌کاران راست معمولاً روی stringها گیر می‌کنند به دلیل ترکیب سه دلیل: گرایش راست به exposed کردن خطاهای ممکن، stringها ساختار دادهٔ پیچیده‌تری از آنچه بسیاری از برنامه‌نویسان به آن‌ها اعتبار می‌دهند و UTF-8. این عوامل به شیوه‌ای ترکیب می‌شوند که می‌تواند هنگام آمدن از زبان‌های برنامه‌نویسی دیگر دشوار به نظر برسد.
 
-We discuss strings in the context of collections because strings are
-implemented as a collection of bytes, plus some methods to provide useful
-functionality when those bytes are interpreted as text. In this section, we’ll
-talk about the operations on `String` that every collection type has, such as
-creating, updating, and reading. We’ll also discuss the ways in which `String`
-is different from the other collections, namely, how indexing into a `String` is
-complicated by the differences between how people and computers interpret
-`String` data.
+ما stringها را در context کالکشن‌ها بحث می‌کنیم زیرا stringها به‌عنوان کالکشنی از byteها پیاده‌سازی می‌شوند، به‌علاوهٔ برخی متدها برای فراهم کردن عملکرد مفید هنگامی که آن byteها به‌عنوان متن تفسیر می‌شوند. در این بخش، دربارهٔ عملیات روی `String` که هر نوع کالکشن دارد بحث می‌کنیم، مانند ایجاد، به‌روزرسانی و خواندن. همچنین دربارهٔ راه‌هایی که `String` از دیگر کالکشن‌ها متفاوت است بحث می‌کنیم، یعنی اینکه چگونه indexing در `String` به دلیل تفاوت‌های بین نحوهٔ تفسیر دادهٔ `String` توسط انسان‌ها و کامپیوترها پیچیده است.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="what-is-a-string"></a>
 
-### Defining Strings
+### تعریف stringها
 
-We’ll first define what we mean by the term _string_. Rust has only one string
-type in the core language, which is the string slice `str` that is usually seen
-in its borrowed form, `&str`. In Chapter 4, we talked about string slices,
-which are references to some UTF-8 encoded string data stored elsewhere. String
-literals, for example, are stored in the program’s binary and are therefore
-string slices.
+اول، آنچه را که با اصطلاح _string_ منظور داریم تعریف می‌کنیم. راست تنها یک نوع string در زبان core دارد که string slice `str` است که معمولاً در فرم borrowed، `&str`، دیده می‌شود. در فصل ۴ دربارهٔ string sliceها صحبت کردیم که referenceهایی به برخی دادهٔ string UTF-8 encoded ذخیره‌شده جای دیگر هستند. string literalها، برای مثال، در binary برنامه ذخیره می‌شوند و بنابراین string slice هستند.
 
-The `String` type, which is provided by Rust’s standard library rather than
-coded into the core language, is a growable, mutable, owned, UTF-8 encoded
-string type. When Rustaceans refer to “strings” in Rust, they might be
-referring to either the `String` or the string slice `&str` types, not just one
-of those types. Although this section is largely about `String`, both types are
-used heavily in Rust’s standard library, and both `String` and string slices
-are UTF-8 encoded.
+نوع `String` که توسط کتابخانهٔ استاندارد راست فراهم می‌شود نه در زبان core کدگذاری شده، یک نوع string قابل رشد، mutable، owned و UTF-8 encoded است. وقتی راستی‌ها در راست به «stringها» اشاره می‌کنند، ممکن است به هر یک از نوع‌های `String` یا string slice `&str` اشاره کنند، نه فقط یکی از آن نوع‌ها. اگرچه این بخش بیشتر دربارهٔ `String` است، هر دو نوع به‌طور گسترده در کتابخانهٔ استاندارد راست استفاده می‌شوند و هر دو `String` و string sliceها UTF-8 encoded هستند.
 
-### Creating a New String
+### ایجاد یک string جدید
 
-Many of the same operations available with `Vec<T>` are available with `String`
-as well because `String` is actually implemented as a wrapper around a vector
-of bytes with some extra guarantees, restrictions, and capabilities. An example
-of a function that works the same way with `Vec<T>` and `String` is the `new`
-function to create an instance, shown in Listing 8-11.
+بسیاری از همان عملیات موجود با `Vec<T>` با `String` نیز موجود هستند زیرا `String` در واقع به‌عنوان wrapperی حول vectorی از byteها با برخی تضمین‌ها، محدودیت‌ها و قابلیت‌های اضافی پیاده‌سازی می‌شود. مثال تابعی که با `Vec<T>` و `String` به یک شکل کار می‌کند تابع `new` برای ایجاد نمونه است، همان‌طور که در list 8-11 نشان داده شده.
 
-<Listing number="8-11" caption="Creating a new, empty `String`">
+<Listing number="8-11" caption="ایجاد یک `String` جدید و خالی">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-11/src/main.rs:here}}
@@ -53,13 +26,9 @@ function to create an instance, shown in Listing 8-11.
 
 </Listing>
 
-This line creates a new, empty string called `s`, into which we can then load
-data. Often, we’ll have some initial data with which we want to start the
-string. For that, we use the `to_string` method, which is available on any type
-that implements the `Display` trait, as string literals do. Listing 8-12 shows
-two examples.
+این خط string جدید و خالی‌ای به نام `s` ایجاد می‌کند که سپس می‌توانیم داده در آن load کنیم. اغلب، دادهٔ اولیه‌ای خواهیم داشت که می‌خواهیم string را با آن شروع کنیم. برای آن، از متد `to_string` استفاده می‌کنیم که روی هر نوعی که trait `Display` را پیاده‌سازی می‌کند، مانند string literalها، در دسترس است. list 8-12 دو مثال نشان می‌دهد.
 
-<Listing number="8-12" caption="Using the `to_string` method to create a `String` from a string literal">
+<Listing number="8-12" caption="استفاده از متد `to_string` برای ایجاد `String` از string literal">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-12/src/main.rs:here}}
@@ -67,13 +36,11 @@ two examples.
 
 </Listing>
 
-This code creates a string containing `initial contents`.
+این کد string حاوی `initial contents` ایجاد می‌کند.
 
-We can also use the function `String::from` to create a `String` from a string
-literal. The code in Listing 8-13 is equivalent to the code in Listing 8-12
-that uses `to_string`.
+همچنین می‌توانیم از تابع `String::from` برای ایجاد `String` از string literal استفاده کنیم. کد list 8-13 معادل کد list 8-12 است که از `to_string` استفاده می‌کند.
 
-<Listing number="8-13" caption="Using the `String::from` function to create a `String` from a string literal">
+<Listing number="8-13" caption="استفاده از تابع `String::from` برای ایجاد `String` از string literal">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-13/src/main.rs:here}}
@@ -81,16 +48,11 @@ that uses `to_string`.
 
 </Listing>
 
-Because strings are used for so many things, we can use many different generic
-APIs for strings, providing us with a lot of options. Some of them can seem
-redundant, but they all have their place! In this case, `String::from` and
-`to_string` do the same thing, so which one you choose is a matter of style and
-readability.
+چون stringها برای بسیاری از کارها استفاده می‌شوند، می‌توانیم از بسیاری از APIهای generic برای stringها استفاده کنیم که گزینه‌های بسیاری در اختیار ما قرار می‌دهد. برخی از آن‌ها ممکن است redundant به نظر برسند، اما همهٔ آن‌ها جای خود را دارند! در این مورد، `String::from` و `to_string` همان کار را انجام می‌دهند، بنابراین کدام را انتخاب می‌کنید موضوع style و readability است.
 
-Remember that strings are UTF-8 encoded, so we can include any properly encoded
-data in them, as shown in Listing 8-14.
+به یاد داشته باشید stringها UTF-8 encoded هستند، بنابراین می‌توانیم هر دادهٔ به‌درستی encoded را در آن‌ها include کنیم، همان‌طور که در list 8-14 نشان داده شده.
 
-<Listing number="8-14" caption="Storing greetings in different languages in strings">
+<Listing number="8-14" caption="ذخیرهٔ salutationها به زبان‌های مختلف در stringها">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-14/src/main.rs:here}}
@@ -98,24 +60,21 @@ data in them, as shown in Listing 8-14.
 
 </Listing>
 
-All of these are valid `String` values.
+همهٔ این‌ها مقادیر `String` معتبری هستند.
 
-### Updating a String
+### به‌روزرسانی یک string
 
-A `String` can grow in size and its contents can change, just like the contents
-of a `Vec<T>`, if you push more data into it. In addition, you can conveniently
-use the `+` operator or the `format!` macro to concatenate `String` values.
+`String` می‌تواند در اندازه رشد کند و محتوای آن می‌تواند تغییر کند، درست مانند محتوای `Vec<T>`، اگر دادهٔ بیشتری در آن push کنید. علاوه بر این، می‌توانید به‌طور راحت از عملگر `+` یا ماکرو `format!` برای concatenate کردن مقادیر `String` استفاده کنید.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="appending-to-a-string-with-push_str-and-push"></a>
 
-#### Appending with `push_str` or `push`
+#### افزودن با `push_str` یا `push`
 
-We can grow a `String` by using the `push_str` method to append a string slice,
-as shown in Listing 8-15.
+می‌توانیم `String` را با استفاده از متد `push_str` برای append کردن یک string slice رشد دهیم، همان‌طور که در list 8-15 نشان داده شده.
 
-<Listing number="8-15" caption="Appending a string slice to a `String` using the `push_str` method">
+<Listing number="8-15" caption="افزودن یک string slice به `String` با استفاده از متد `push_str`">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-15/src/main.rs:here}}
@@ -123,12 +82,9 @@ as shown in Listing 8-15.
 
 </Listing>
 
-After these two lines, `s` will contain `foobar`. The `push_str` method takes a
-string slice because we don’t necessarily want to take ownership of the
-parameter. For example, in the code in Listing 8-16, we want to be able to use
-`s2` after appending its contents to `s1`.
+پس از این دو خط، `s` حاوی `foobar` خواهد بود. متد `push_str` یک string slice می‌گیرد زیرا لزوماً نمی‌خواهیم ownership پارامتر را بگیریم. برای مثال، در کد list 8-16، می‌خواهیم بتوانیم از `s2` پس از append کردن محتوای آن به `s1` استفاده کنیم.
 
-<Listing number="8-16" caption="Using a string slice after appending its contents to a `String`">
+<Listing number="8-16" caption="استفاده از string slice پس از append کردن محتوای آن به `String`">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-16/src/main.rs:here}}
@@ -136,14 +92,11 @@ parameter. For example, in the code in Listing 8-16, we want to be able to use
 
 </Listing>
 
-If the `push_str` method took ownership of `s2`, we wouldn’t be able to print
-its value on the last line. However, this code works as we’d expect!
+اگر متد `push_str` ownership `s2` را می‌گرفت، نمی‌توانستیم مقدار آن را در آخرین خط چاپ کنیم. با این حال، این کد همان‌طور که انتظار داریم کار می‌کند!
 
-The `push` method takes a single character as a parameter and adds it to the
-`String`. Listing 8-17 adds the letter _l_ to a `String` using the `push`
-method.
+متد `push` یک کاراکتر واحد به‌عنوان پارامتر می‌گیرد و آن را به `String` اضافه می‌کند. list 8-17 حرف _l_ را با استفاده از متد `push` به `String` اضافه می‌کند.
 
-<Listing number="8-17" caption="Adding one character to a `String` value using `push`">
+<Listing number="8-17" caption="افزودن یک کاراکتر به مقدار `String` با استفاده از `push`">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-17/src/main.rs:here}}
@@ -151,18 +104,17 @@ method.
 
 </Listing>
 
-As a result, `s` will contain `lol`.
+در نتیجه، `s` حاوی `lol` خواهد بود.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="concatenation-with-the--operator-or-the-format-macro"></a>
 
-#### Concatenating with `+` or `format!`
+#### Concatenate کردن با `+` یا `format!`
 
-Often, you’ll want to combine two existing strings. One way to do so is to use
-the `+` operator, as shown in Listing 8-18.
+اغلب، می‌خواهید دو string موجود را ترکیب کنید. یک راه برای انجام این کار استفاده از عملگر `+` است، همان‌طور که در list 8-18 نشان داده شده.
 
-<Listing number="8-18" caption="Using the `+` operator to combine two `String` values into a new `String` value">
+<Listing number="8-18" caption="استفاده از عملگر `+` برای ترکیب دو مقدار `String` به یک مقدار `String` جدید">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-18/src/main.rs:here}}
@@ -170,74 +122,39 @@ the `+` operator, as shown in Listing 8-18.
 
 </Listing>
 
-The string `s3` will contain `Hello, world!`. The reason `s1` is no longer
-valid after the addition, and the reason we used a reference to `s2`, has to do
-with the signature of the method that’s called when we use the `+` operator.
-The `+` operator uses the `add` method, whose signature looks something like
-this:
+string `s3` حاوی `Hello, world!` خواهد بود. دلیل اینکه `s1` پس از addition دیگر معتبر نیست و دلیل اینکه ما از reference به `s2` استفاده کردیم به signature متدی که هنگام استفاده از عملگر `+` فراخوانی می‌شود برمی‌گردد. عملگر `+` از متد `add` استفاده می‌کند که signature آن چیزی شبیه این است:
 
 ```rust,ignore
 fn add(self, s: &str) -> String {
 ```
 
-In the standard library, you’ll see `add` defined using generics and associated
-types. Here, we’ve substituted in concrete types, which is what happens when we
-call this method with `String` values. We’ll discuss generics in Chapter 10.
-This signature gives us the clues we need in order to understand the tricky
-bits of the `+` operator.
+در کتابخانهٔ استاندارد، `add` با استفاده از generics و associated types تعریف شده. اینجا، ما concrete types را جایگزین کرده‌ایم که همان چیزی است که هنگام فراخوانی این متد با مقادیر `String` اتفاق می‌افتد. در فصل ۱۰ دربارهٔ generics بحث خواهیم کرد. این signature سرنخ‌هایی را به ما می‌دهد که برای فهم بخش‌های tricky عملگر `+` نیاز داریم.
 
-First, `s2` has an `&`, meaning that we’re adding a reference of the second
-string to the first string. This is because of the `s` parameter in the `add`
-function: We can only add a string slice to a `String`; we can’t add two
-`String` values together. But wait—the type of `&s2` is `&String`, not `&str`,
-as specified in the second parameter to `add`. So, why does Listing 8-18
-compile?
+اول، `s2` دارای `&` است، به این معنی که ما reference string دوم را به string اول اضافه می‌کنیم. این به دلیل پارامتر `s` در تابع `add` است: ما فقط می‌توانیم یک string slice را به `String` اضافه کنیم؛ نمی‌توانیم دو مقدار `String` را با هم اضافه کنیم. اما صبر کنید—نوع `&s2` `&String` است، نه `&str`، همان‌طور که در دومین پارامتر `add` مشخص شده. پس چرا list 8-18 کامپایل می‌شود؟
 
-The reason we’re able to use `&s2` in the call to `add` is that the compiler
-can coerce the `&String` argument into a `&str`. When we call the `add` method,
-Rust uses a deref coercion, which here turns `&s2` into `&s2[..]`. We’ll
-discuss deref coercion in more depth in Chapter 15. Because `add` does not take
-ownership of the `s` parameter, `s2` will still be a valid `String` after this
-operation.
+دلیل اینکه می‌توانیم از `&s2` در فراخوانی `add` استفاده کنیم این است که کامپایلر می‌تواند آرگومان `&String` را به `&str` coerce کند. هنگامی که `add` را فراخوانی می‌کنیم، راست از deref coercion استفاده می‌کند که در اینجا `&s2` را به `&s2[..]` تبدیل می‌کند. در فصل ۱۵ دربارهٔ deref coercion بیشتر بحث خواهیم کرد. چون `add` ownership پارامتر `s` را نمی‌گیرد، `s2` پس از این عملیات همچنان `String` معتبری خواهد بود.
 
-Second, we can see in the signature that `add` takes ownership of `self`
-because `self` does _not_ have an `&`. This means `s1` in Listing 8-18 will be
-moved into the `add` call and will no longer be valid after that. So, although
-`let s3 = s1 + &s2;` looks like it will copy both strings and create a new one,
-this statement actually takes ownership of `s1`, appends a copy of the contents
-of `s2`, and then returns ownership of the result. In other words, it looks
-like it’s making a lot of copies, but it isn’t; the implementation is more
-efficient than copying.
+دوم، می‌بینیم در signature که `add` ownership `self` را می‌گیرد زیرا `self` `&` _ندارد_. این به این معنی است که `s1` در list 8-18 به فراخوانی `add` moved خواهد شد و پس از آن دیگر معتبر نخواهد بود. بنابراین، اگرچه `let s3 = s1 + &s2;` به نظر می‌رسد هر دو string را copy می‌کند و یکی جدید می‌سازد، این statement در واقع ownership `s1` را می‌گیرد، محتوای `s2` را append می‌کند و سپس ownership نتیجه را برمی‌گرداند. به عبارت دیگر، به نظر می‌رسد بسیاری از copyها انجام می‌شود، اما این‌طور نیست؛ پیاده‌سازی کارآمدتر از copying است.
 
-If we need to concatenate multiple strings, the behavior of the `+` operator
-gets unwieldy:
+اگر نیاز به concatenate کردن چند string داشته باشید، رفتار عملگر `+` ناخوشایند می‌شود:
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/no-listing-01-concat-multiple-strings/src/main.rs:here}}
 ```
 
-At this point, `s` will be `tic-tac-toe`. With all of the `+` and `"`
-characters, it’s difficult to see what’s going on. For combining strings in
-more complicated ways, we can instead use the `format!` macro:
+در این نقطه، `s` برابر `tic-tac-toe` خواهد بود. با تمام کاراکترهای `+` و `"`، تشخیص آنچه در جریان است دشوار است. برای ترکیب stringها به شیوه‌های پیچیده‌تر، می‌توانیم به جای آن از ماکرو `format!` استفاده کنیم:
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/no-listing-02-format/src/main.rs:here}}
 ```
 
-This code also sets `s` to `tic-tac-toe`. The `format!` macro works like
-`println!`, but instead of printing the output to the screen, it returns a
-`String` with the contents. The version of the code using `format!` is much
-easier to read, and the code generated by the `format!` macro uses references
-so that this call doesn’t take ownership of any of its parameters.
+این کد نیز `s` را به `tic-tac-toe` تنظیم می‌کند. ماکرو `format!` مانند `println!` کار می‌کند، اما به جای چاپ خروجی روی صفحه، `String`ای را با محتوا برمی‌گرداند. نسخهٔ کد با استفاده از `format!` بسیار آسان‌تر خوانده می‌شود و کد تولیدشده توسط ماکرو `format!` از referenceها استفاده می‌کند بنابراین این فراخوانی ownership هیچ‌یک از پارامترهای خود را نمی‌گیرد.
 
-### Indexing into Strings
+### Indexing در stringها
 
-In many other programming languages, accessing individual characters in a
-string by referencing them by index is a valid and common operation. However,
-if you try to access parts of a `String` using indexing syntax in Rust, you’ll
-get an error. Consider the invalid code in Listing 8-19.
+در بسیاری از زبان‌های برنامه‌نویسی دیگر، دسترسی به کاراکترهای منفرد در string با اشاره به آن‌ها از طریق index عملیاتی معتبر و رایج است. با این حال، اگر تلاش کنید با استفاده از syntax indexing به بخش‌هایی از `String` در راست دسترسی پیدا کنید، خطایی دریافت خواهید کرد. کد نامعتبر list 8-19 را در نظر بگیرید.
 
-<Listing number="8-19" caption="Attempting to use indexing syntax with a `String`">
+<Listing number="8-19" caption="تلاش برای استفاده از syntax indexing با `String`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-19/src/main.rs:here}}
@@ -245,112 +162,75 @@ get an error. Consider the invalid code in Listing 8-19.
 
 </Listing>
 
-This code will result in the following error:
+این کد خطای زیر را تولید می‌کند:
 
 ```console
 {{#include ../listings/ch08-common-collections/listing-08-19/output.txt}}
 ```
 
-The error tells the story: Rust strings don’t support indexing. But why not? To
-answer that question, we need to discuss how Rust stores strings in memory.
+خطا داستان را می‌گوید: stringهای راست از indexing پشتیبانی نمی‌کنند. اما چرا نه؟ برای پاسخ به این سؤال، باید بحث کنیم راست چگونه stringها را در حافظه ذخیره می‌کند.
 
-#### Internal Representation
+#### نمایش داخلی
 
-A `String` is a wrapper over a `Vec<u8>`. Let’s look at some of our properly
-encoded UTF-8 example strings from Listing 8-14. First, this one:
+`String` wrapperی حول `Vec<u8>` است. بیایید به برخی از example stringهای UTF-8 encoded درست ما از list 8-14 نگاه کنیم. اول، این یکی:
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-14/src/main.rs:spanish}}
 ```
 
-In this case, `len` will be `4`, which means the vector storing the string
-`"Hola"` is 4 bytes long. Each of these letters takes 1 byte when encoded in
-UTF-8. The following line, however, may surprise you (note that this string
-begins with the capital Cyrillic letter _Ze_, not the number 3):
+در این مورد، `len` برابر `4` خواهد بود، به این معنی که vector ذخیره‌کنندهٔ string `"Hola"` 4 byte طول دارد. هر یک از این حروف هنگام encode در UTF-8 1 byte می‌گیرد. خط بعدی، با این حال، ممکن است شما را شگفت‌زده کند (توجه کنید این string با حرف بزرگ Cyrillic _Ze_ شروع می‌شود، نه عدد ۳):
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-14/src/main.rs:russian}}
 ```
 
-If you were asked how long the string is, you might say 12. In fact, Rust’s
-answer is 24: That’s the number of bytes it takes to encode “Здравствуйте” in
-UTF-8, because each Unicode scalar value in that string takes 2 bytes of
-storage. Therefore, an index into the string’s bytes will not always correlate
-to a valid Unicode scalar value. To demonstrate, consider this invalid Rust
-code:
+اگر از شما پرسیده می‌شد string چقدر طول دارد، ممکن است ۱۲ بگویید. در واقع، پاسخ راست ۲۴ است: آن تعداد byteای است که برای encode کردن “Здравствуйте” در UTF-8 نیاز است، زیرا هر Unicode scalar value در آن string 2 byte ذخیره‌سازی می‌گیرد. بنابراین، index به byteهای string همیشه با Unicode scalar value معتبر مرتبط نخواهد بود. برای نشان دادن، این کد نامعتبر راست را در نظر بگیرید:
 
 ```rust,ignore,does_not_compile
 let hello = "Здравствуйте";
 let answer = &hello[0];
 ```
 
-You already know that `answer` will not be `З`, the first letter. When encoded
-in UTF-8, the first byte of `З` is `208` and the second is `151`, so it would
-seem that `answer` should in fact be `208`, but `208` is not a valid character
-on its own. Returning `208` is likely not what a user would want if they asked
-for the first letter of this string; however, that’s the only data that Rust
-has at byte index 0. Users generally don’t want the byte value returned, even
-if the string contains only Latin letters: If `&"hi"[0]` were valid code that
-returned the byte value, it would return `104`, not `h`.
+شما از قبل می‌دانید `answer` برابر `З`، اولین حرف، نخواهد بود. هنگام encode در UTF-8، اولین byte `З` برابر `208` و دومی `151` است، بنابراین به نظر می‌رسد `answer` در واقع باید `208` باشد، اما `208` به‌تنهایی کاراکتر معتبری نیست. برگرداندن `208` احتمالاً آن چیزی نیست که کاربر وقتی اولین حرف این string را درخواست می‌کند می‌خواهد؛ با این حال، آن تنها داده‌ای است که راست در byte index 0 دارد. کاربران عموماً نمی‌خواهند مقدار byte برگردانده شود، حتی اگر string تنها حروف لاتین داشته باشد: اگر `&"hi"[0]` کد معتبری بود که مقدار byte را برمی‌گرداند، `104` را برمی‌گرداند، نه `h`.
 
-The answer, then, is that to avoid returning an unexpected value and causing
-bugs that might not be discovered immediately, Rust doesn’t compile this code
-at all and prevents misunderstandings early in the development process.
+پاسخ بنابراین این است که برای جلوگیری از برگرداندن مقدار غیرمنتظره و ایجاد bugهایی که ممکن است بلافاصله کشف نشوند، راست این کد را اصلاً کامپایل نمی‌کند و malentenduها را در اوایل فرآیند توسعه جلوگیری می‌کند.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="bytes-and-scalar-values-and-grapheme-clusters-oh-my"></a>
 
-#### Bytes, Scalar Values, and Grapheme Clusters
+#### Byteها، Scalar Valueها و Grapheme Clusterها
 
-Another point about UTF-8 is that there are actually three relevant ways to
-look at strings from Rust’s perspective: as bytes, scalar values, and grapheme
-clusters (the closest thing to what we would call _letters_).
+نکتهٔ دیگر دربارهٔ UTF-8 این است که در واقع سه راه مرتبط برای نگاه کردن به stringها از منظر راست وجود دارد: به‌عنوان byteها، scalar valueها و grapheme clusterها (نزدیک‌ترین چیز به آنچه _حرف_ می‌نامیم).
 
-If we look at the Hindi word “नमस्ते” written in the Devanagari script, it is
-stored as a vector of `u8` values that looks like this:
+اگر به کلمهٔ Hindi “नमस्ते” نوشته‌شده به script Devanagari نگاه کنیم، به‌عنوان vectorی از مقادیر `u8` ذخیره می‌شود که به این شکل است:
 
 ```text
 [224, 164, 168, 224, 164, 174, 224, 164, 184, 224, 165, 141, 224, 164, 164,
 224, 165, 135]
 ```
 
-That’s 18 bytes and is how computers ultimately store this data. If we look at
-them as Unicode scalar values, which are what Rust’s `char` type is, those
-bytes look like this:
+آن ۱۸ byte است و نحوهٔ ذخیرهٔ نهایی این داده توسط کامپیوترهاست. اگر آن‌ها را به‌عنوان Unicode scalar valueها نگاه کنیم، که آنچه نوع `char` راست است، آن byteها به این شکل هستند:
 
 ```text
 ['न', 'म', 'स', '्', 'त', 'े']
 ```
 
-There are six `char` values here, but the fourth and sixth are not letters:
-They’re diacritics that don’t make sense on their own. Finally, if we look at
-them as grapheme clusters, we’d get what a person would call the four letters
-that make up the Hindi word:
+در اینجا شش مقدار `char` وجود دارد، اما چهارمی و ششمی حروف نیستند: آن‌ها diacritic هستند که به‌تنهایی معنی ندارند. در نهایت، اگر آن‌ها را به‌عنوان grapheme clusterها نگاه کنیم، آنچه یک شخص چهار حرف تشکیل‌دهندهٔ کلمهٔ Hindi می‌نامد به دست می‌آوریم:
 
 ```text
 ["न", "म", "स्", "ते"]
 ```
 
-Rust provides different ways of interpreting the raw string data that computers
-store so that each program can choose the interpretation it needs, no matter
-what human language the data is in.
+راست راه‌های متفاوتی برای تفسیر دادهٔ خام string که کامپیوترها ذخیره می‌کنند فراهم می‌کند تا هر برنامه بتواند تفسیری را که نیاز دارد انتخاب کند، بدون توجه به زبان انسانی داده.
 
-A final reason Rust doesn’t allow us to index into a `String` to get a
-character is that indexing operations are expected to always take constant time
-(O(1)). But it isn’t possible to guarantee that performance with a `String`,
-because Rust would have to walk through the contents from the beginning to the
-index to determine how many valid characters there were.
+دلیل نهایی اینکه راست به ما اجازه نمی‌دهد در `String` index کنیم تا کاراکتر بگیریم این است که عملیات indexing انتظار می‌رود همیشه زمان ثابت (O(1)) بگیرد. اما تضمین آن عملکرد با `String` ممکن نیست، زیرا راست باید محتوا را از ابتدا تا index طی کند تا تعیین کند چند کاراکتر معتبر وجود داشت.
 
-### Slicing Strings
+### برش دادن stringها
 
-Indexing into a string is often a bad idea because it’s not clear what the
-return type of the string-indexing operation should be: a byte value, a
-character, a grapheme cluster, or a string slice. If you really need to use
-indices to create string slices, therefore, Rust asks you to be more specific.
+Indexing در string اغلب ایدهٔ بدی است زیرا روشن نیست نوع برگشتی عملیات string-indexing چه باید باشد: مقدار byte، کاراکتر، grapheme cluster یا string slice. اگر واقعاً نیاز به استفاده از indexها برای ایجاد string slice دارید، بنابراین راست از شما می‌خواهد دقیق‌تر باشید.
 
-Rather than indexing using `[]` with a single number, you can use `[]` with a
-range to create a string slice containing particular bytes:
+به جای indexing با استفاده از `[]` با یک عدد واحد، می‌توانید از `[]` با یک range استفاده کنید تا string sliceای حاوی byteهای خاص ایجاد کنید:
 
 ```rust
 let hello = "Здравствуйте";
@@ -358,31 +238,23 @@ let hello = "Здравствуйте";
 let s = &hello[0..4];
 ```
 
-Here, `s` will be a `&str` that contains the first 4 bytes of the string.
-Earlier, we mentioned that each of these characters was 2 bytes, which means
-`s` will be `Зд`.
+در اینجا، `s` `&str`ای خواهد بود که حاوی ۴ byte اول string است. پیش‌تر ذکر کردیم که هر یک از این کاراکترها ۲ byte بود، به این معنی که `s` برابر `Зд` خواهد بود.
 
-If we were to try to slice only part of a character’s bytes with something like
-`&hello[0..1]`, Rust would panic at runtime in the same way as if an invalid
-index were accessed in a vector:
+اگر تلاش می‌کردیم تنها بخشی از byteهای یک کاراکتر را با چیزی مانند `&hello[0..1]` برش دهیم، راست در runtime panic می‌کرد درست مانند وقتی index نامعتبری در vector دسترسی یابد:
 
 ```console
 {{#include ../listings/ch08-common-collections/output-only-01-not-char-boundary/output.txt}}
 ```
 
-You should use caution when creating string slices with ranges, because doing
-so can crash your program.
+باید هنگام ایجاد string slice با rangeها مراقب باشید، زیرا این کار می‌تواند برنامهٔ شما را crash کند.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="methods-for-iterating-over-strings"></a>
 
-### Iterating Over Strings
+### پیمایش روی stringها
 
-The best way to operate on pieces of strings is to be explicit about whether
-you want characters or bytes. For individual Unicode scalar values, use the
-`chars` method. Calling `chars` on “Зд” separates out and returns two values of
-type `char`, and you can iterate over the result to access each element:
+بهترین راه برای عمل کردن روی بخش‌های stringها این است که صریح باشید دربارهٔ اینکه آیا characters یا byteها می‌خواهید. برای Unicode scalar valueهای منفرد، از متد `chars` استفاده کنید. فراخوانی `chars` روی “Зд” دو مقدار از نوع `char` جدا و برمی‌گرداند و می‌توانید روی نتیجه پیمایش کنید تا به هر عنصر دسترسی پیدا کنید:
 
 ```rust
 for c in "Зд".chars() {
@@ -390,15 +262,14 @@ for c in "Зд".chars() {
 }
 ```
 
-This code will print the following:
+این کد موارد زیر را چاپ می‌کند:
 
 ```text
 З
 д
 ```
 
-Alternatively, the `bytes` method returns each raw byte, which might be
-appropriate for your domain:
+به‌طور جایگزین، متد `bytes` هر byte خام را برمی‌گرداند که ممکن است برای domain شما مناسب باشد:
 
 ```rust
 for b in "Зд".bytes() {
@@ -406,7 +277,7 @@ for b in "Зд".bytes() {
 }
 ```
 
-This code will print the 4 bytes that make up this string:
+این کد ۴ byteای را که این string را تشکیل می‌دهند چاپ می‌کند:
 
 ```text
 208
@@ -415,33 +286,18 @@ This code will print the 4 bytes that make up this string:
 180
 ```
 
-But be sure to remember that valid Unicode scalar values may be made up of more
-than 1 byte.
+اما به یاد داشته باشید که Unicode scalar valueهای معتبر ممکن است از بیش از ۱ byte تشکیل شوند.
 
-Getting grapheme clusters from strings, as with the Devanagari script, is
-complex, so this functionality is not provided by the standard library. Crates
-are available on [crates.io](https://crates.io/)<!-- ignore --> if this is the
-functionality you need.
+گرفتن grapheme clusterها از stringها، مانند script Devanagari، پیچیده است، بنابراین این عملکرد توسط کتابخانهٔ استاندارد فراهم نمی‌شود. crateهایی در [crates.io](https://crates.io/)<!-- ignore --> در دسترس هستند اگر این عملکرد را نیاز دارید.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="strings-are-not-so-simple"></a>
 
-### Handling the Complexities of Strings
+### مدیریت پیچیدگی‌های stringها
 
-To summarize, strings are complicated. Different programming languages make
-different choices about how to present this complexity to the programmer. Rust
-has chosen to make the correct handling of `String` data the default behavior
-for all Rust programs, which means programmers have to put more thought into
-handling UTF-8 data up front. This trade-off exposes more of the complexity of
-strings than is apparent in other programming languages, but it prevents you
-from having to handle errors involving non-ASCII characters later in your
-development life cycle.
+به‌طور خلاصه، stringها پیچیده‌اند. زبان‌های برنامه‌نویسی مختلف انتخاب‌های متفاوتی دربارهٔ نحوهٔ ارائهٔ این پیچیدگی به برنامه‌نویس می‌کنند. راست انتخاب کرده که مدیریت صحیح دادهٔ `String` را رفتار پیش‌فرض برای تمام برنامه‌های راست قرار دهد، که به این معنی است برنامه‌نویسان باید پیش از هر چیز بیشتر دربارهٔ مدیریت دادهٔ UTF-8 فکر کنند. این trade-off پیچیدگی بیشتر stringها را نسبت به آنچه در زبان‌های برنامه‌نویسی دیگر آشکار است exposed می‌کند، اما از شما در برابر مدیریت خطاهای مرتبط با کاراکترهای non-ASCII در مراحل بعدی چرخهٔ توسعه جلوگیری می‌کند.
 
-The good news is that the standard library offers a lot of functionality built
-off the `String` and `&str` types to help handle these complex situations
-correctly. Be sure to check out the documentation for useful methods like
-`contains` for searching in a string and `replace` for substituting parts of a
-string with another string.
+خبر خوب این است که کتابخانهٔ استاندارد عملکرد بسیاری روی انواع `String` و `&str` برای کمک به مدیریت صحیح این وضعیت‌های پیچیده فراهم می‌کند. حتماً مستندات را برای متدهای مفید مانند `contains` برای جستجو در string و `replace` برای جایگزینی بخش‌های string با string دیگر بررسی کنید.
 
-Let’s switch to something a bit less complex: hash maps!
+بیایید به چیزی کمی کمتر پیچیده برویم: hash mapها!
