@@ -1,24 +1,7 @@
-# Error Handling
+# مدیریت خطا
 
-Errors are a fact of life in software, so Rust has a number of features for
-handling situations in which something goes wrong. In many cases, Rust requires
-you to acknowledge the possibility of an error and take some action before your
-code will compile. This requirement makes your program more robust by ensuring
-that you’ll discover errors and handle them appropriately before deploying your
-code to production!
+خطاها واقعیت زندگی در نرم‌افزار هستند، بنابراین راست تعدادی ویژگی برای مدیریت وضعیت‌هایی که چیزی اشتباه می‌شود دارد. در بسیاری از موارد، راست از شما می‌خواهد احتمال خطا را تصدیق کنید و پیش از اینکه کد شما کامپایل شود actionی انجام دهید. این الزام برنامهٔ شما را robustتر می‌سازد با تضمین اینکه پیش از deploy کردن کد به production خطاها را کشف و به‌طور مناسب مدیریت خواهید کرد!
 
-Rust groups errors into two major categories: recoverable and unrecoverable
-errors. For a _recoverable error_, such as a _file not found_ error, we most
-likely just want to report the problem to the user and retry the operation.
-_Unrecoverable errors_ are always symptoms of bugs, such as trying to access a
-location beyond the end of an array, and so we want to immediately stop the
-program.
+راست خطاها را به دو دستهٔ اصلی گروه‌بندی می‌کند: recoverable و unrecoverable. برای _خطای recoverable_، مانند خطای _file not found_، به احتمال زیاد فقط می‌خواهیم مشکل را به کاربر گزارش دهیم و عملیات را retry کنیم. _خطاهای unrecoverable_ همیشه نشانهٔ bug هستند، مانند تلاش برای دسترسی به locationی فراتر از انتهای آرایه، و بنابراین می‌خواهیم فوراً برنامه را متوقف کنیم.
 
-Most languages don’t distinguish between these two kinds of errors and handle
-both in the same way, using mechanisms such as exceptions. Rust doesn’t have
-exceptions. Instead, it has the type `Result<T, E>` for recoverable errors and
-the `panic!` macro that stops execution when the program encounters an
-unrecoverable error. This chapter covers calling `panic!` first and then talks
-about returning `Result<T, E>` values. Additionally, we’ll explore
-considerations when deciding whether to try to recover from an error or to stop
-execution.
+بیشتر زبان‌ها بین این دو kind خطا تمایز قائل نمی‌شوند و هر دو را به یک شکل مدیریت می‌کنند، با استفاده از مکانیزم‌هایی مانند exceptionها. راست exception ندارد. به جای آن، نوع `Result<T, E>` را برای خطاهای recoverable و ماکرو `panic!` را که execution را هنگام مواجههٔ برنامه با خطای unrecoverable متوقف می‌کند دارد. این فصل اول `panic!` را پوشش می‌دهد و سپس دربارهٔ برگرداندن مقادیر `Result<T, E>` صحبت می‌کند. علاوه بر این، ملاحظات هنگام تصمیم‌گیری دربارهٔ اینکه آیا تلاش کنیم از خطا recover کنیم یا execution را متوقف کنیم را بررسی می‌کنیم.

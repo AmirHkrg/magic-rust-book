@@ -1,35 +1,19 @@
-## Unrecoverable Errors with `panic!`
+## خطاهای unrecoverable با `panic!`
 
-Sometimes bad things happen in your code, and there’s nothing you can do about
-it. In these cases, Rust has the `panic!` macro. There are two ways to cause a
-panic in practice: by taking an action that causes our code to panic (such as
-accessing an array past the end) or by explicitly calling the `panic!` macro.
-In both cases, we cause a panic in our program. By default, these panics will
-print a failure message, unwind, clean up the stack, and quit. Via an
-environment variable, you can also have Rust display the call stack when a
-panic occurs to make it easier to track down the source of the panic.
+گاهی اتفاقات بدی در کد شما رخ می‌دهد و هیچ کاری نمی‌توانید دربارهٔ آن بکنید. در این موارد، راست ماکرو `panic!` دارد. دو راه برای ایجاد panic در عمل وجود دارد: با انجام actionی که باعث panic کد ما می‌شود (مانند دسترسی به آرایه فراتر از انتها) یا با فراخوانی صریح ماکرو `panic!`. در هر دو مورد، panicی در برنامهٔ ما ایجاد می‌کنیم. به‌طور پیش‌فرض، این panicها پیام شکست را چاپ می‌کنند، unwind می‌کنند، stack را پاک‌سازی می‌کنند و خارج می‌شوند. از طریق environment variable، همچنین می‌توانید راست را وادار کنید call stack را هنگام panic نمایش دهد تا ردیابی منبع panic آسان‌تر شود.
 
-> ### Unwinding the Stack or Aborting in Response to a Panic
+> ### unwind کردن stack یا abort کردن در پاسخ به panic
 >
-> By default, when a panic occurs, the program starts _unwinding_, which means
-> Rust walks back up the stack and cleans up the data from each function it
-> encounters. However, walking back and cleaning up is a lot of work. Rust
-> therefore allows you to choose the alternative of immediately _aborting_,
-> which ends the program without cleaning up.
+> به‌طور پیش‌فرض، وقتی panic رخ می‌دهد، برنامه شروع به _unwind_ کردن می‌کند، به این معنی که راست به عقب در stack بالا می‌رود و داده را از هر تابعی که مواجه می‌شود پاک‌سازی می‌کند. با این حال، بالا رفتن و پاک‌سازی کار زیادی است. بنابراین راست به شما اجازه می‌دهد جایگزین فوری _aborting_ را انتخاب کنید که برنامه را بدون پاک‌سازی خاتمه می‌دهد.
 >
-> Memory that the program was using will then need to be cleaned up by the
-> operating system. If in your project you need to make the resultant binary as
-> small as possible, you can switch from unwinding to aborting upon a panic by
-> adding `panic = 'abort'` to the appropriate `[profile]` sections in your
-> _Cargo.toml_ file. For example, if you want to abort on panic in release mode,
-> add this:
+> حافظه‌ای که برنامه استفاده می‌کرد سپس باید توسط سیستم‌عامل پاک‌سازی شود. اگر در پروژهٔ خود نیاز دارید binary حاصل را تا حد ممکن کوچک کنید، می‌توانید از unwind به aborting upon panic با افزودن `panic = 'abort'` به بخش‌های `[profile]` مناسب در فایل _Cargo.toml_ خود سوییچ کنید. برای مثال، اگر می‌خواهید در release mode upon panic abort کنید، این را اضافه کنید:
 >
 > ```toml
 > [profile.release]
 > panic = 'abort'
 > ```
 
-Let’s try calling `panic!` in a simple program:
+بیایید تلاش کنیم `panic!` را در برنامهٔ ساده‌ای فراخوانی کنیم:
 
 <Listing file-name="src/main.rs">
 
@@ -39,35 +23,23 @@ Let’s try calling `panic!` in a simple program:
 
 </Listing>
 
-When you run the program, you’ll see something like this:
+هنگام اجرای برنامه، چیزی شبیه این خواهید دید:
 
 ```console
 {{#include ../listings/ch09-error-handling/no-listing-01-panic/output.txt}}
 ```
 
-The call to `panic!` causes the error message contained in the last two lines.
-The first line shows our panic message and the place in our source code where
-the panic occurred: _src/main.rs:2:5_ indicates that it’s the second line,
-fifth character of our _src/main.rs_ file.
+فراخوانی `panic!` باعث پیام خطای موجود در دو خط آخر می‌شود. خط اول پیام panic ما و محل آن در source code ما را نشان می‌دهد: _src/main.rs:2:5_ به این معنی است که خط دوم، کاراکتر پنجم فایل _src/main.rs_ ما است.
 
-In this case, the line indicated is part of our code, and if we go to that
-line, we see the `panic!` macro call. In other cases, the `panic!` call might
-be in code that our code calls, and the filename and line number reported by
-the error message will be someone else’s code where the `panic!` macro is
-called, not the line of our code that eventually led to the `panic!` call.
+در این مورد، خط نشان داده‌شده بخشی از کد ما است و اگر به آن خط برویم، ماکرو `panic!` را می‌بینیم. در موارد دیگر، فراخوانی `panic!` ممکن است در کدی باشد که کد ما فراخوانی می‌کند و filename و line number گزارش‌شده توسط پیام خطا کد کسی دیگر خواهد بود که ماکرو `panic!` در آن فراخوانی شده، نه خط کد ما که در نهایت به فراخوانی `panic!` منجر شد.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="using-a-panic-backtrace"></a>
 
-We can use the backtrace of the functions the `panic!` call came from to figure
-out the part of our code that is causing the problem. To understand how to use
-a `panic!` backtrace, let’s look at another example and see what it’s like when
-a `panic!` call comes from a library because of a bug in our code instead of
-from our code calling the macro directly. Listing 9-1 has some code that
-attempts to access an index in a vector beyond the range of valid indexes.
+ما می‌توانیم از backtrace توابعی که فراخوانی `panic!` از آن‌ها آمده استفاده کنیم تا بخشی از کد ما که مشکل ایجاد می‌کند را بیابیم. برای فهم چگونگی استفاده از `panic!` backtrace، بیایید به مثال دیگری نگاه کنیم و ببینیم وقتی فراخوانی `panic!` از library به دلیل bug در کد ما می‌آید (نه از کد ما که مستقیماً ماکرو را فراخوانی می‌کند) چگونه است. list 9-1 کدی دارد که تلاش می‌کند به index در vector فراتر از محدودهٔ indexهای معتبر دسترسی یابد.
 
-<Listing number="9-1" file-name="src/main.rs" caption="Attempting to access an element beyond the end of a vector, which will cause a call to `panic!`">
+<Listing number="9-1" file-name="src/main.rs" caption="تلاش برای دسترسی به عنصری فراتر از انتهای vector، که باعث فراخوانی `panic!` می‌شود">
 
 ```rust,should_panic,panics
 {{#rustdoc_include ../listings/ch09-error-handling/listing-09-01/src/main.rs}}
@@ -75,42 +47,19 @@ attempts to access an index in a vector beyond the range of valid indexes.
 
 </Listing>
 
-Here, we’re attempting to access the 100th element of our vector (which is at
-index 99 because indexing starts at zero), but the vector has only three
-elements. In this situation, Rust will panic. Using `[]` is supposed to return
-an element, but if you pass an invalid index, there’s no element that Rust
-could return here that would be correct.
+در اینجا، ما تلاش می‌کنیم به صدمین عنصر vector خود دسترسی یابیم (که در index 99 است زیرا indexing از صفر شروع می‌شود)، اما vector تنها سه عنصر دارد. در این وضعیت، راست panic می‌کند. استفاده از `[]` supposed to عنصری را برگرداند، اما اگر index نامعتبری پاس دهید، هیچ عنصری وجود ندارد که راست بتواند اینجا برگرداند که درست باشد.
 
-In C, attempting to read beyond the end of a data structure is undefined
-behavior. You might get whatever is at the location in memory that would
-correspond to that element in the data structure, even though the memory
-doesn’t belong to that structure. This is called a _buffer overread_ and can
-lead to security vulnerabilities if an attacker is able to manipulate the index
-in such a way as to read data they shouldn’t be allowed to that is stored after
-the data structure.
+در C، تلاش برای خواندن فراتر از انتهای ساختار داده behavior undefined است. ممکن است هر آنچه در location حافظه‌ای که به آن عنصر در ساختار داده مربوط می‌شود بگیرید، حتی اگر حافظه به آن ساختار تعلق نداشته باشد. این _buffer overread_ نامیده می‌شود و می‌تواند منجر به security vulnerability شود اگر attacker بتواند index را به گونه‌ای manipulate کند که داده‌ای را که نباید بتواند بخواند و پس از ساختار داده ذخیره شده را بخواند.
 
-To protect your program from this sort of vulnerability, if you try to read an
-element at an index that doesn’t exist, Rust will stop execution and refuse to
-continue. Let’s try it and see:
+برای محافظت برنامهٔ شما از این نوع vulnerability، اگر تلاش کنید عنصری را در indexای که وجود ندارد بخوانید، راست execution را متوقف می‌کند و از ادامهٔ کار خودداری می‌کند. بیایید امتحان کنیم و ببینیم:
 
 ```console
 {{#include ../listings/ch09-error-handling/listing-09-01/output.txt}}
 ```
 
-This error points at line 4 of our _main.rs_ where we attempt to access index
-99 of the vector in `v`.
+این خطا به خط ۴ _main.rs_ ما اشاره می‌کند که در آن تلاش می‌کنیم به index 99 vector در `v` دسترسی یابیم.
 
-The `note:` line tells us that we can set the `RUST_BACKTRACE` environment
-variable to get a backtrace of exactly what happened to cause the error. A
-_backtrace_ is a list of all the functions that have been called to get to this
-point. Backtraces in Rust work as they do in other languages: The key to
-reading the backtrace is to start from the top and read until you see files you
-wrote. That’s the spot where the problem originated. The lines above that spot
-are code that your code has called; the lines below are code that called your
-code. These before-and-after lines might include core Rust code, standard
-library code, or crates that you’re using. Let’s try to get a backtrace by
-setting the `RUST_BACKTRACE` environment variable to any value except `0`.
-Listing 9-2 shows output similar to what you’ll see.
+خط `note:` به ما می‌گوید می‌توانیم environment variable `RUST_BACKTRACE` را برای گرفتن backtrace exactly what happened to cause the error تنظیم کنیم. _backtrace_ فهرستی از تمام توابعی است که برای رسیدن به این نقطه فراخوانی شده‌اند. Backtraceها در راست مانند دیگر زبان‌ها کار می‌کنند: کلید خواندن backtrace شروع از بالا و خواندن تا وقتی که فایل‌هایی که خود نوشته‌اید را ببینید. آن نقطه جایی است که مشکل originated. خطوط بالای آن نقطه کدی هستند که کد شما فراخوانی کرده؛ خطوط پایین کدی هستند که کد شما را فراخوانی کرده‌اند. این خطوط قبل و بعد ممکن است شامل core Rust code، standard library code یا crateهایی که استفاده می‌کنید باشند. بیایید تلاش کنیم backtrace را با تنظیم environment variable `RUST_BACKTRACE` به هر مقداری جز `0` بگیریم. list 9-2 خروجی مشابه چیزی که خواهید دید را نشان می‌دهد.
 
 <!-- manual-regeneration
 cd listings/ch09-error-handling/listing-09-01
@@ -119,7 +68,7 @@ copy the backtrace output below
 check the backtrace number mentioned in the text below the listing
 -->
 
-<Listing number="9-2" caption="The backtrace generated by a call to `panic!` displayed when the environment variable `RUST_BACKTRACE` is set">
+<Listing number="9-2" caption="backtrace تولیدشده توسط فراخوانی `panic!` نمایش داده‌شده هنگامی که environment variable `RUST_BACKTRACE` تنظیم شده است">
 
 ```console
 $ RUST_BACKTRACE=1 cargo run
@@ -147,24 +96,10 @@ note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose bac
 
 </Listing>
 
-That’s a lot of output! The exact output you see might be different depending
-on your operating system and Rust version. In order to get backtraces with this
-information, debug symbols must be enabled. Debug symbols are enabled by
-default when using `cargo build` or `cargo run` without the `--release` flag,
-as we have here.
+That’s a lot of output! خروجی دقیقی که می‌بینید ممکن است بسته به سیستم‌عامل و نسخهٔ راست متفاوت باشد. برای گرفتن backtrace با این اطلاعات، debug symbolها باید enabled باشند. Debug symbolها به‌طور پیش‌فرض هنگام استفاده از `cargo build` یا `cargo run` بدون flag `--release` enabled هستند، همان‌طور که اینجا داریم.
 
-In the output in Listing 9-2, line 6 of the backtrace points to the line in our
-project that’s causing the problem: line 4 of _src/main.rs_. If we don’t want
-our program to panic, we should start our investigation at the location pointed
-to by the first line mentioning a file we wrote. In Listing 9-1, where we
-deliberately wrote code that would panic, the way to fix the panic is to not
-request an element beyond the range of the vector indexes. When your code
-panics in the future, you’ll need to figure out what action the code is taking
-with what values to cause the panic and what the code should do instead.
+در خروجی list 9-2، خط ۶ backtrace به خط در پروژهٔ ما که مشکل ایجاد می‌کند اشاره می‌کند: خط ۴ _src/main.rs_. اگر نمی‌خواهیم برنامهٔ ما panic کند، باید تحقیق خود را از location اشاره‌شده توسط اولین خطی که فایلی که خود نوشته‌ایم را ذکر می‌کند شروع کنیم. در list 9-1، جایی که deliberateاً کدی نوشتیم که panic می‌کند، راه حل panic نوشتن کدی نیست که عنصری فراتر از محدودهٔ indexهای vector درخواست کند. وقتی کد شما در آینده panic می‌کند، باید بفهمید کد چه actionی را با چه مقدارهایی انجام می‌دهد که باعث panic می‌شود و کد به جای آن باید چه کاری انجام دهد.
 
-We’ll come back to `panic!` and when we should and should not use `panic!` to
-handle error conditions in the [“To `panic!` or Not to
-`panic!`”][to-panic-or-not-to-panic]<!-- ignore --> section later in this
-chapter. Next, we’ll look at how to recover from an error using `Result`.
+ما به `panic!` و زمانی که باید و نباید از `panic!` برای مدیریت شرایط خطا استفاده کنیم در بخش [«`panic!` یا Not `panic!`»][to-panic-or-not-to-panic]<!-- ignore --> بعداً در این فصل بازمی‌گردیم. در ادامه، نگاه می‌کنیم چگونه از خطا با استفاده از `Result` recover کنیم.
 
 [to-panic-or-not-to-panic]: ch09-03-to-panic-or-not-to-panic.html#to-panic-or-not-to-panic
