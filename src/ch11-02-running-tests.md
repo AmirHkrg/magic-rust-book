@@ -1,67 +1,32 @@
-## Controlling How Tests Are Run
+## کنترل نحوهٔ اجرای تست‌ها
 
-Just as `cargo run` compiles your code and then runs the resultant binary,
-`cargo test` compiles your code in test mode and runs the resultant test
-binary. The default behavior of the binary produced by `cargo test` is to run
-all the tests in parallel and capture output generated during test runs,
-preventing the output from being displayed and making it easier to read the
-output related to the test results. You can, however, specify command line
-options to change this default behavior.
+درست مانند اینکه `cargo run` کد شما را کامپایل و سپس binary حاصل را اجرا می‌کند، `cargo test` کد شما را در test mode کامپایل و binary test حاصل را اجرا می‌کند. behavior پیش‌فرض binary تولیدشده توسط `cargo test` اجرای تمام تست‌ها به‌طور parallel و capture کردن output تولیدشده در طول اجرای تست است که از نمایش output جلوگیری می‌کند و خواندن output مرتبط با نتایج تست را آسان‌تر می‌سازد. با این حال، می‌توانید گزینه‌های command line را برای تغییر این behavior پیش‌فرض مشخص کنید.
 
-Some command line options go to `cargo test`, and some go to the resultant test
-binary. To separate these two types of arguments, you list the arguments that
-go to `cargo test` followed by the separator `--` and then the ones that go to
-the test binary. Running `cargo test --help` displays the options you can use
-with `cargo test`, and running `cargo test -- --help` displays the options you
-can use after the separator. These options are also documented in [the “Tests”
-section of _The `rustc` Book_][tests].
+برخی گزینه‌های command line به `cargo test` می‌روند و برخی به binary test حاصل. برای جدا کردن این دو نوع آرگومان، آرگومان‌هایی که به `cargo test` می‌روند را پس از آن separator `--` و سپس آن‌هایی که به test binary می‌روند فهرست می‌کنید. اجرای `cargo test --help` گزینه‌هایی را که می‌توانید با `cargo test` استفاده کنید نمایش می‌دهد و اجرای `cargo test -- --help` گزینه‌هایی را که می‌توانید after separator استفاده کنید نمایش می‌دهد. این گزینه‌ها همچنین در [بخش “Tests” _The `rustc` Book_][tests] مستند شده‌اند.
 
 [tests]: https://doc.rust-lang.org/rustc/tests/index.html
 
-### Running Tests in Parallel or Consecutively
+### اجرای تست‌ها به‌طور parallel یا متوالی
 
-When you run multiple tests, by default they run in parallel using threads,
-meaning they finish running more quickly and you get feedback sooner. Because
-the tests are running at the same time, you must make sure your tests don’t
-depend on each other or on any shared state, including a shared environment,
-such as the current working directory or environment variables.
+وقتی تست‌های متعددی اجرا می‌کنید، به‌طور پیش‌فرض آن‌ها با استفاده از threadها به‌طور parallel اجرا می‌شوند، به این معنی که سریع‌تر به پایان می‌رسند و feedback زودتر می‌گیرید. چون تست‌ها همزمان اجرا می‌شوند، باید مطمئن شوید تست‌های شما به یکدیگر یا به هر state مشترکی، از جمله environment مشترک مانند current working directory یا environment variableها وابسته نیستند.
 
-For example, say each of your tests runs some code that creates a file on disk
-named _test-output.txt_ and writes some data to that file. Then, each test
-reads the data in that file and asserts that the file contains a particular
-value, which is different in each test. Because the tests run at the same time,
-one test might overwrite the file in the time between when another test is
-writing and reading the file. The second test will then fail, not because the
-code is incorrect but because the tests have interfered with each other while
-running in parallel. One solution is to make sure each test writes to a
-different file; another solution is to run the tests one at a time.
+برای مثال، فرض کنید هر تست شما کدی را اجرا می‌کند که فایلی روی disk به نام _test-output.txt_ ایجاد می‌کند و برخی داده را در آن فایل می‌نویسد. سپس هر تست دادهٔ در آن فایل را می‌خواند و assert می‌کند که فایل حاوی مقدار خاصی است که در هر تست متفاوت است. چون تست‌ها همزمان اجرا می‌شوند، یک تست ممکن است فایل را در فاصلهٔ بین نوشتن و خواندن فایل توسط تست دیگر overwrite کند. تست دوم سپس fail می‌شود، نه به این دلیل که کد incorrect است بلکه به این دلیل که تست‌ها هنگام اجرا به‌طور parallel در کار یکدیگر تداخل کرده‌اند. یک solution این است که مطمئن شوید هر تست به فایل متفاوتی می‌نویسد؛ solution دیگر اجرای تست‌ها یکی پس از دیگری است.
 
-If you don’t want to run the tests in parallel or if you want more fine-grained
-control over the number of threads used, you can send the `--test-threads` flag
-and the number of threads you want to use to the test binary. Take a look at
-the following example:
+اگر نمی‌خواهید تست‌ها را به‌طور parallel اجرا کنید یا اگر کنترل fine-grainedتری روی تعداد threadهای استفاده‌شده می‌خواهید، می‌توانید flag `--test-threads` و تعداد threadهایی که می‌خواهید استفاده کنید را به test binary ارسال کنید. به مثال زیر توجه کنید:
 
 ```console
 $ cargo test -- --test-threads=1
 ```
 
-We set the number of test threads to `1`, telling the program not to use any
-parallelism. Running the tests using one thread will take longer than running
-them in parallel, but the tests won’t interfere with each other if they share
-state.
+تعداد test threadها را به `1` تنظیم می‌کنیم و به برنامه می‌گوییم از هیچ parallelismی استفاده نکند. اجرای تست‌ها با یک thread طولانی‌تر از اجرای آن‌ها به‌طور parallel خواهد بود، اما تست‌ها اگر state مشترک داشته باشند در کار یکدیگر تداخل نمی‌کنند.
 
-### Showing Function Output
+### نمایش خروجی تابع
 
-By default, if a test passes, Rust’s test library captures anything printed to
-standard output. For example, if we call `println!` in a test and the test
-passes, we won’t see the `println!` output in the terminal; we’ll see only the
-line that indicates the test passed. If a test fails, we’ll see whatever was
-printed to standard output with the rest of the failure message.
+به‌طور پیش‌فرض، اگر تستی pass شود، کتابخانهٔ تست راست هر چیزی را که به standard output چاپ شده capture می‌کند. برای مثال، اگر در تست `println!` فراخوانی کنیم و تست pass شود، output `println!` را در terminal نمی‌بینیم؛ تنها خطی که نشان می‌دهد تست pass شده را می‌بینیم. اگر تستی fail شود، هر آنچه به standard output چاپ شده را به‌علاوهٔ بقیهٔ پیام failure می‌بینیم.
 
-As an example, Listing 11-10 has a silly function that prints the value of its
-parameter and returns 10, as well as a test that passes and a test that fails.
+برای مثال، list 11-10 تابعی silly دارد که مقدار پارامتر خود را چاپ می‌کند و ۱۰ برمی‌گرداند، به‌علاوهٔ تستی که pass می‌شود و تستی که fail می‌شود.
 
-<Listing number="11-10" file-name="src/lib.rs" caption="Tests for a function that calls `println!`">
+<Listing number="11-10" file-name="src/lib.rs" caption="تست‌ها برای تابعی که `println!` را فراخوانی می‌کند">
 
 ```rust,panics,noplayground
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/listing-11-10/src/lib.rs}}
@@ -69,42 +34,33 @@ parameter and returns 10, as well as a test that passes and a test that fails.
 
 </Listing>
 
-When we run these tests with `cargo test`, we’ll see the following output:
+وقتی این تست‌ها را با `cargo test` اجرا می‌کنیم، output زیر را می‌بینیم:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/listing-11-10/output.txt}}
 ```
 
-Note that nowhere in this output do we see `I got the value 4`, which is
-printed when the test that passes runs. That output has been captured. The
-output from the test that failed, `I got the value 8`, appears in the section
-of the test summary output, which also shows the cause of the test failure.
+توجه کنید در این output هیچ‌جا `I got the value 4` را که وقتی تست pass‌شده اجرا می‌شود چاپ می‌شود نمی‌بینیم. آن output capture شده است. output از تستی که fail شد، `I got the value 8`، در بخش خلاصهٔ test output ظاهر می‌شود که همچنین cause test failure را نشان می‌دهد.
 
-If we want to see printed values for passing tests as well, we can tell Rust to
-also show the output of successful tests with `--show-output`:
+اگر بخواهیم printed valueها را برای تست‌های passing نیز ببینیم، می‌توانیم به راست بگوییم output تست‌های successful را نیز با `--show-output` نمایش دهد:
 
 ```console
 $ cargo test -- --show-output
 ```
 
-When we run the tests in Listing 11-10 again with the `--show-output` flag, we
-see the following output:
+وقتی تست‌های list 11-10 را دوباره با flag `--show-output` اجرا می‌کنیم، output زیر را می‌بینیم:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/output-only-01-show-output/output.txt}}
 ```
 
-### Running a Subset of Tests by Name
+### اجرای زیرمجموعهٔ تست‌ها با نام
 
-Running a full test suite can sometimes take a long time. If you’re working on
-code in a particular area, you might want to run only the tests pertaining to
-that code. You can choose which tests to run by passing `cargo test` the name
-or names of the test(s) you want to run as an argument.
+اجرای full test suite گاهی وقت‌گیر است. اگر روی کد در بخش خاصی کار می‌کنید، ممکن است بخواهید تنها تست‌های مربوط به آن کد را اجرا کنید. می‌توانید با پاس دادن `cargo test` نام یا نام‌های تست(های)ی که می‌خواهید اجرا کنید به‌عنوان آرگومان انتخاب کنید کدام تست‌ها اجرا شوند.
 
-To demonstrate how to run a subset of tests, we’ll first create three tests for
-our `add_two` function, as shown in Listing 11-11, and choose which ones to run.
+برای نشان دادن چگونگی اجرای زیرمجموعهٔ تست‌ها، اول سه تست برای تابع `add_two` خود ایجاد می‌کنیم، همان‌طور که در list 11-11 نشان داده شده، و انتخاب می‌کنیم کدام را اجرا کنیم.
 
-<Listing number="11-11" file-name="src/lib.rs" caption="Three tests with three different names">
+<Listing number="11-11" file-name="src/lib.rs" caption="سه تست با سه نام متفاوت">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/listing-11-11/src/lib.rs}}
@@ -112,54 +68,41 @@ our `add_two` function, as shown in Listing 11-11, and choose which ones to run.
 
 </Listing>
 
-If we run the tests without passing any arguments, as we saw earlier, all the
-tests will run in parallel:
+اگر تست‌ها را بدون پاس دادن هیچ آرگومانی اجرا کنیم، همان‌طور که پیش‌تر دیدیم، تمام تست‌ها به‌طور parallel اجرا می‌شوند:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/listing-11-11/output.txt}}
 ```
 
-#### Running Single Tests
+#### اجرای تست‌های تکی
 
-We can pass the name of any test function to `cargo test` to run only that test:
+می‌توانیم نام هر تابع تست را به `cargo test` پاس دهیم تا تنها آن تست اجرا شود:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/output-only-02-single-test/output.txt}}
 ```
 
-Only the test with the name `one_hundred` ran; the other two tests didn’t match
-that name. The test output lets us know we had more tests that didn’t run by
-displaying `2 filtered out` at the end.
+تنها تست با نام `one_hundred` اجرا شد؛ دو تست دیگر با آن نام match نکردند. خروجی تست به ما می‌گوید تست‌های بیشتری که اجرا نشدند داشتیم با نمایش `2 filtered out` در پایان.
 
-We can’t specify the names of multiple tests in this way; only the first value
-given to `cargo test` will be used. But there is a way to run multiple tests.
+نمی‌توانیم نام‌های چند تست را به این شکل مشخص کنیم؛ تنها اولین مقدار داده‌شده به `cargo test` استفاده می‌شود. اما راهی برای اجرای چند تست وجود دارد.
 
-#### Filtering to Run Multiple Tests
+#### فیلتر کردن برای اجرای چند تست
 
-We can specify part of a test name, and any test whose name matches that value
-will be run. For example, because two of our tests’ names contain `add`, we can
-run those two by running `cargo test add`:
+می‌توانیم بخشی از نام تست را مشخص کنیم و هر تستی که نامش با آن مقدار match شود اجرا خواهد شد. برای مثال، چون نام دو تست ما حاوی `add` است، می‌توانیم آن دو را با اجرای `cargo test add` اجرا کنیم:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/output-only-03-multiple-tests/output.txt}}
 ```
 
-This command ran all tests with `add` in the name and filtered out the test
-named `one_hundred`. Also note that the module in which a test appears becomes
-part of the test’s name, so we can run all the tests in a module by filtering
-on the module’s name.
+این دستور تمام تست‌هایی که `add` در نامشان دارند را اجرا کرد و تست `one_hundred` را filter کرد. همچنین توجه کنید ماژولی که تست در آن ظاهر می‌شود بخشی از نام تست می‌شود، بنابراین می‌توانیم تمام تست‌ها در ماژولی را با filter کردن روی نام ماژول اجرا کنیم.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="ignoring-some-tests-unless-specifically-requested"></a>
 
-### Ignoring Tests Unless Specifically Requested
+### نادیده گرفتن تست‌ها مگر اینکه به‌طور خاص درخواست شوند
 
-Sometimes a few specific tests can be very time-consuming to execute, so you
-might want to exclude them during most runs of `cargo test`. Rather than
-listing as arguments all tests you do want to run, you can instead annotate the
-time-consuming tests using the `ignore` attribute to exclude them, as shown
-here:
+گاهی چند تست خاص می‌توانند برای اجرا بسیار time-consuming باشند، بنابراین ممکن است بخواهید آن‌ها را در بیشتر اجرای `cargo test` exclude کنید. به جای فهرست کردن به‌عنوان آرگومان تمام تست‌هایی که می‌خواهید اجرا کنید، می‌توانید تست‌های time-consuming را با استفاده از attribute `ignore` annotate کنید تا آن‌ها را exclude کنید، به این شکل:
 
 <span class="filename">Filename: src/lib.rs</span>
 
@@ -167,22 +110,16 @@ here:
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/no-listing-11-ignore-a-test/src/lib.rs:here}}
 ```
 
-After `#[test]`, we add the `#[ignore]` line to the test we want to exclude.
-Now when we run our tests, `it_works` runs, but `expensive_test` doesn’t:
+پس از `#[test]`، خط `#[ignore]` را به تستی که می‌خواهیم exclude کنیم اضافه می‌کنیم. حال وقتی تست‌های خود را اجرا می‌کنیم، `it_works` اجرا می‌شود اما `expensive_test` نه:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/no-listing-11-ignore-a-test/output.txt}}
 ```
 
-The `expensive_test` function is listed as `ignored`. If we want to run only
-the ignored tests, we can use `cargo test -- --ignored`:
+تابع `expensive_test` به‌عنوان `ignored` فهرست شده. اگر بخواهیم تنها تست‌های ignored را اجرا کنیم، می‌توانیم از `cargo test -- --ignored` استفاده کنیم:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/output-only-04-running-ignored/output.txt}}
 ```
 
-By controlling which tests run, you can make sure your `cargo test` results
-will be returned quickly. When you’re at a point where it makes sense to check
-the results of the `ignored` tests and you have time to wait for the results,
-you can run `cargo test -- --ignored` instead. If you want to run all tests
-whether they’re ignored or not, you can run `cargo test -- --include-ignored`.
+با کنترل کردن کدام تست‌ها اجرا می‌شوند، می‌توانید مطمئن شوید نتایج `cargo test` شما به‌سرعت برگردانده می‌شوند. وقتی به نقطه‌ای می‌رسید که بررسی نتایج تست‌های `ignored` make sense می‌کند و وقت برای انتظار نتایج دارید، می‌توانید `cargo test -- --ignored` را به جای آن اجرا کنید. اگر بخواهید تمام تست‌ها را چه ignored چه نه اجرا کنید، می‌توانید `cargo test -- --include-ignored` را اجرا کنید.

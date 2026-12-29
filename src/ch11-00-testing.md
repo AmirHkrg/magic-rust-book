@@ -1,34 +1,11 @@
-# Writing Automated Tests
+# نوشتن تست‌های خودکار
 
-In his 1972 essay “The Humble Programmer,” Edsger W. Dijkstra said that “program
-testing can be a very effective way to show the presence of bugs, but it is
-hopelessly inadequate for showing their absence.” That doesn’t mean we shouldn’t
-try to test as much as we can!
+در مقالهٔ ۱۹۷۲ خود «برنامه‌نویس فروتن»، Edsger W. Dijkstra گفت که «تست برنامه می‌تواند راه بسیار مؤثری برای نشان دادن حضور bugها باشد، اما برای نشان دادن عدم حضور آن‌ها کاملاً ناکافی است.» این به این معنی نیست که نباید تا حد ممکن تست کنیم!
 
-_Correctness_ in our programs is the extent to which our code does what we
-intend it to do. Rust is designed with a high degree of concern about the
-correctness of programs, but correctness is complex and not easy to prove.
-Rust’s type system shoulders a huge part of this burden, but the type system
-cannot catch everything. As such, Rust includes support for writing automated
-software tests.
+_صحت_ (correctness) در برنامه‌های ما میزان این است که کد ما آنچه قصد داریم انجام دهد را انجام دهد. راست با نگرانی بالایی دربارهٔ صحت برنامه‌ها طراحی شده، اما صحت پیچیده است و اثبات آن آسان نیست. type system راست بخش بزرگی از این بار را به دوش می‌کشد، اما type system نمی‌تواند همه چیز را بگیرد. به همین دلیل، راست شامل پشتیبانی برای نوشتن تست‌های نرم‌افزاری خودکار است.
 
-Say we write a function `add_two` that adds 2 to whatever number is passed to
-it. This function’s signature accepts an integer as a parameter and returns an
-integer as a result. When we implement and compile that function, Rust does all
-the type checking and borrow checking that you’ve learned so far to ensure
-that, for instance, we aren’t passing a `String` value or an invalid reference
-to this function. But Rust _can’t_ check that this function will do precisely
-what we intend, which is return the parameter plus 2 rather than, say, the
-parameter plus 10 or the parameter minus 50! That’s where tests come in.
+فرض کنید تابعی به نام `add_two` می‌نویسیم که ۲ را به هر عددی که به آن پاس داده می‌شود اضافه می‌کند. signature این تابع integer را به‌عنوان پارامتر می‌گیرد و integer را به‌عنوان نتیجه برمی‌گرداند. وقتی این تابع را پیاده‌سازی و کامپایل می‌کنیم، راست تمام type checking و borrow checking که تا کنون یاد گرفته‌اید را انجام می‌دهد تا تضمین کند، برای مثال، مقدار `String` یا reference نامعتبری به این تابع پاس ندهیم. اما راست _نمی‌تواند_ بررسی کند که این تابع precisely آنچه قصد داریم را انجام دهد، یعنی پارامتر را به‌علاوهٔ ۲ برگرداند نه، برای مثال، پارامتر را به‌علاوهٔ ۱۰ یا پارامتر را منهای ۵۰! اینجا تست‌ها وارد می‌شوند.
 
-We can write tests that assert, for example, that when we pass `3` to the
-`add_two` function, the returned value is `5`. We can run these tests whenever
-we make changes to our code to make sure any existing correct behavior has not
-changed.
+می‌توانیم تست‌هایی بنویسیم که assert کنند، برای مثال، وقتی `3` را به تابع `add_two` پاس می‌دهیم، مقدار برگشتی `5` است. می‌توانیم این تست‌ها را هر بار که تغییری در کد خود می‌دهیم اجرا کنیم تا مطمئن شویم هر behavior صحیح موجود تغییر نکرده است.
 
-Testing is a complex skill: Although we can’t cover in one chapter every detail
-about how to write good tests, in this chapter we will discuss the mechanics of
-Rust’s testing facilities. We’ll talk about the annotations and macros
-available to you when writing your tests, the default behavior and options
-provided for running your tests, and how to organize tests into unit tests and
-integration tests.
+تست کردن skill پیچیده‌ای است: اگرچه نمی‌توانیم در یک فصل هر جزئیاتی دربارهٔ چگونگی نوشتن تست‌های خوب را پوشش دهیم، در این فصل مکانیک امکانات تست راست را بحث می‌کنیم. دربارهٔ annotationها و macroهای available هنگام نوشتن تست‌های خود، behavior پیش‌فرض و گزینه‌های فراهم‌شده برای اجرای تست‌ها و نحوهٔ سازمان‌دهی تست‌ها به unit testها و integration testها صحبت خواهیم کرد.
