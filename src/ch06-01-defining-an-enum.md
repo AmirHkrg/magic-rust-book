@@ -182,6 +182,6 @@ enum `Option<T>` اون‌قدر مفیده که حتی توی prelude هم هس
 
 در کل، برای استفاده از یه مقدار `Option<T>`، می‌خواید کدی داشته باشید که هر variant رو مدیریت کنه. یه کدی می‌خواید که فقط وقتی یه مقدار `Some(T)` دارید اجرا بشه، و این کد اجازه داره از `T` داخلی استفاده کنه. یه کد دیگه هم می‌خواید که فقط وقتی یه مقدار `None` دارید اجرا بشه، و اون کد مقدار `T` در اختیارش نیست. عبارت `match` یه ساختار کنترل جریانه که وقتی با enumها استفاده بشه دقیقاً همین کار رو می‌کنه: بسته به اینکه enum کدوم variant رو داره، کد متفاوتی اجرا می‌کنه و اون کد می‌تونه از دادهٔ داخل مقدار تطبیق‌یافته استفاده کنه.
 
-[IpAddr]: ../std/net/enum.IpAddr.html
-[option]: ../std/option/enum.Option.html
-[docs]: ../std/option/enum.Option.html
+[IpAddr]: https://doc.rust-lang.org/std/net/enum.IpAddr.html
+[option]: https://doc.rust-lang.org/std/option/enum.Option.html
+[docs]: https://doc.rust-lang.org/std/option/enum.Option.html

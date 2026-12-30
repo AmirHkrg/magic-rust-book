@@ -69,7 +69,6 @@ const THREE_HOURS_IN_SECONDS: u32 = 60 * 60 * 3;
 
 اینکه مقدارهای hardcodeشده‌ای رو که توی کل برنامه استفاده می‌شن به شکل ثابت نام‌گذاری کنید، کمک می‌کنه معنی اون مقدار به کسایی که بعداً کد رو نگهداری می‌کنن منتقل بشه. خوبی دیگه‌ش اینه که اگه در آینده لازم شد مقدار hardcodeشده عوض بشه، فقط باید یه جای کد رو تغییر بدید.
 
-<span id="shadowing"></span>
 ### Shadowing
 
 همون‌طور که توی آموزش بازی حدس عدد توی [فصل ۲][comparing-the-guess-to-the-secret-number]<!-- ignore --> دیدید، می‌تونید یه متغیر جدید با همون اسم متغیر قبلی اعلان کنید. راستی‌ها می‌گن متغیر اول توسط دومی _shadow_ شده، یعنی وقتی از اسم متغیر استفاده کنید، کامپایلر متغیر دوم رو می‌بینه. در عمل، متغیر دوم روی اولی سایه می‌ندازه و هر استفاده‌ای از اسم متغیر رو مال خودش می‌کنه، تا وقتی که خودش هم shadow بشه یا scope تموم بشه. برای shadow کردن یه متغیر، از همون اسم استفاده می‌کنیم و کلیدواژهٔ `let` رو دوباره میاریم، این‌طوری:
@@ -111,4 +110,4 @@ Shadowing با `mut` کردن یه متغیر فرق داره، چون اگه ت
 [comparing-the-guess-to-the-secret-number]: ch02-00-guessing-game-tutorial.html#comparing-the-guess-to-the-secret-number
 [data-types]: ch03-02-data-types.html#data-types
 [storing-values-with-variables]: ch02-00-guessing-game-tutorial.html#storing-values-with-variables
-[const-eval]: ../reference/const_eval.html
+[const-eval]: https://doc.rust-lang.org/reference/const_eval.html

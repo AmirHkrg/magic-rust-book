@@ -239,4 +239,4 @@ trait boundای که روی نوع generic `F` مشخص شده `FnOnce() -> T` �
 
 traitهای `Fn` موقع تعریف یا استفاده از تابع‌ها یا نوع‌هایی که از closureها استفاده می‌کنن مهمن. توی بخش بعدی دربارهٔ iteratorها حرف می‌زنیم. خیلی از متدهای iterator آرگومان closure می‌گیرن، پس وقتی جلو می‌ریم این جزئیات closureها رو یادتون باشه!
 
-[unwrap-or-else]: ../std/option/enum.Option.html#method.unwrap_or_else
+[unwrap-or-else]: https://doc.rust-lang.org/std/option/enum.Option.html#method.unwrap_or_else

@@ -50,7 +50,7 @@
 - **`where`**: بندهایی که یه نوع رو محدود می‌کنن رو نشون می‌ده.
 - **`while`**: بر اساس نتیجهٔ یه عبارت به‌صورت شرطی می‌چرخه.
 
-[union]: ../reference/items/unions.html
+[union]: https://doc.rust-lang.org/reference/items/unions.html
 
 <span id="keywords-reserved-for-future-use"></span>
 ### کلیدواژه‌هایی که برای آینده رزرو شدن

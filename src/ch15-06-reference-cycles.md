@@ -173,4 +173,4 @@ children: RefCell { value: [] } }] } })
 
 بعدش دربارهٔ همزمانی توی راست حرف می‌زنیم. حتی چندتا اشاره‌گر هوشمند جدید هم یاد می‌گیرید.
 
-[nomicon]: ../nomicon/index.html
+[nomicon]: https://doc.rust-lang.org/nomicon/index.html

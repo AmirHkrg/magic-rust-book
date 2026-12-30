@@ -354,7 +354,7 @@ attribute `#[should_panic]` رو بعد از attribute `#[test]` و قبل از 
 حالا که چندتا راه برای نوشتن تست بلدید، بیاید ببینیم وقتی تست‌هامون رو اجرا می‌کنیم چه اتفاقی می‌افته و گزینه‌های مختلفی رو که می‌تونیم با `cargo test` استفاده کنیم بررسی کنیم.
 
 [concatenating]: ch08-02-strings.html#concatenating-with--or-format
-[bench]: ../unstable-book/library-features/test.html
+[bench]: https://doc.rust-lang.org/unstable-book/library-features/test.html
 [ignoring]: ch11-02-running-tests.html#ignoring-tests-unless-specifically-requested
 [subset]: ch11-02-running-tests.html#running-a-subset-of-tests-by-name
 [controlling-how-tests-are-run]: ch11-02-running-tests.html#controlling-how-tests-are-run

@@ -236,7 +236,6 @@ scope بیرونی متغیری به اسم `r` رو بدون مقدار اول�
 
 تابع `main` اینجا یه نمونه از struct `ImportantExcerpt` می‌سازه که یه reference به جملهٔ اول `String`ی که متغیر `novel` مالکشه نگه می‌داره. دادهٔ `novel` قبل از ساخته شدن نمونهٔ `ImportantExcerpt` وجود داره. علاوه بر این، `novel` تا بعد از خارج شدن `ImportantExcerpt` از scope، از scope خارج نمی‌شه، پس reference داخل نمونهٔ `ImportantExcerpt` معتبره.
 
-<span id="lifetime-elision"></span>
 ### Lifetime Elision
 
 یاد گرفتید که هر reference یه lifetime داره و برای تابع‌ها یا structهایی که از reference استفاده می‌کنن باید پارامتر lifetime مشخص کنید. ولی توی لیست 4-9 تابعی داشتیم که توی لیست 10-25 دوباره می‌بینید و بدون مشخص کردن lifetime کامپایل شد.
@@ -375,4 +374,4 @@ let s: &'static str = "I have a static lifetime.";
 
 [references-and-borrowing]: ch04-02-references-and-borrowing.html#references-and-borrowing
 [string-slices-as-parameters]: ch04-03-slices.html#string-slices-as-parameters
-[reference]: ../reference/trait-bounds.html
+[reference]: https://doc.rust-lang.org/reference/trait-bounds.html

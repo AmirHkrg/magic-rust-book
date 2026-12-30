@@ -144,4 +144,4 @@ Result: 10
 
 این فصل رو با حرف زدن دربارهٔ traitهای `Send` و `Sync` و اینکه چطور می‌تونیم با نوع‌های سفارشی ازشون استفاده کنیم تموم می‌کنیم.
 
-[atomic]: ../std/sync/atomic/index.html
+[atomic]: https://doc.rust-lang.org/std/sync/atomic/index.html

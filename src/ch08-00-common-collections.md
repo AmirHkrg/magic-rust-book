@@ -11,4 +11,4 @@
 
 می‌گیم چطور vectorها، stringها و hash mapها رو بسازید و به‌روزرسانی کنید و هر کدوم چه ویژگی خاصی دارن.
 
-[collections]: ../std/collections/index.html
+[collections]: https://doc.rust-lang.org/std/collections/index.html

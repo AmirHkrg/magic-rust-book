@@ -295,7 +295,7 @@ pub fn sql(input: TokenStream) -> TokenStream {
 
 حالا همهٔ چیزهایی که توی کل کتاب درباره‌شون حرف زدیم رو عملی می‌کنیم و یه پروژهٔ دیگه انجام می‌دیم!
 
-[ref]: ../reference/macros-by-example.html
+[ref]: https://doc.rust-lang.org/reference/macros-by-example.html
 [tlborm]: https://veykril.github.io/tlborm/
 [syn]: https://crates.io/crates/syn
 [quote]: https://crates.io/crates/quote

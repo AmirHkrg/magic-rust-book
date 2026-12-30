@@ -620,15 +620,15 @@ You win!
 
 این پروژه یه راه عملی برای آشنا کردنتون با خیلی از مفاهیم جدید راست بود: `let`، `match`، تابع‌ها، استفاده از crateهای خارجی و چیزهای دیگه. توی چند فصل بعدی این مفاهیم رو با جزئیات بیشتری یاد می‌گیرید. فصل ۳ مفاهیمی رو پوشش می‌ده که بیشتر زبان‌های برنامه‌نویسی دارن، مثل متغیرها، نوع‌های داده و تابع‌ها، و نشون می‌ده چطور توی راست ازشون استفاده کنید. فصل ۴ می‌ره سراغ مالکیت، قابلیتی که راست رو از زبان‌های دیگه متفاوت می‌کنه. فصل ۵ دربارهٔ structها و سینتکس متدهاست و فصل ۶ توضیح می‌ده enumها چطور کار می‌کنن.
 
-[prelude]: ../std/prelude/index.html
+[prelude]: https://doc.rust-lang.org/std/prelude/index.html
 [variables-and-mutability]: ch03-01-variables-and-mutability.html#variables-and-mutability
 [comments]: ch03-04-comments.html
-[string]: ../std/string/struct.String.html
-[iostdin]: ../std/io/struct.Stdin.html
-[read_line]: ../std/io/struct.Stdin.html#method.read_line
-[result]: ../std/result/enum.Result.html
+[string]: https://doc.rust-lang.org/std/string/struct.String.html
+[iostdin]: https://doc.rust-lang.org/std/io/struct.Stdin.html
+[read_line]: https://doc.rust-lang.org/std/io/struct.Stdin.html#method.read_line
+[result]: https://doc.rust-lang.org/std/result/enum.Result.html
 [enums]: ch06-00-enums.html
-[expect]: ../std/result/enum.Result.html#method.expect
+[expect]: https://doc.rust-lang.org/std/result/enum.Result.html#method.expect
 [recover]: ch09-02-recoverable-errors-with-result.html
 [randcrate]: https://crates.io/crates/rand
 [semver]: http://semver.org
@@ -637,5 +637,5 @@ You win!
 [doccratesio]: https://doc.rust-lang.org/cargo/reference/publishing.html
 [match]: ch06-02-match.html
 [shadowing]: ch03-01-variables-and-mutability.html#shadowing
-[parse]: ../std/primitive.str.html#method.parse
+[parse]: https://doc.rust-lang.org/std/primitive.str.html#method.parse
 [integers]: ch03-02-data-types.html#integer-types

@@ -110,5 +110,5 @@ closureها با traitها نشون داده می‌شن، یعنی نمی‌ت�
 [advanced-traits]: ch20-02-advanced-traits.html#advanced-traits
 [enum-values]: ch06-01-defining-an-enum.html#enum-values
 [closure-types]: ch13-01-closures.html#closure-type-inference-and-annotation
-[future-types]: ch17-03-more-futures.html
+[future-types]: ch17-05-traits-for-async.html#the-pin-type-and-the-unpin-trait
 [trait-objects]: ch18-02-trait-objects.html
