@@ -16,7 +16,7 @@
 
 <img alt="Three tables: the table for s contains only a pointer to the table for s1. The table for s1 contains the stack data for s1 and points to the string data on the heap." src="img/trpl04-06.svg" class="center" />
 
-<span class="caption">شکل 4-6: نمودار `&String` `s` که به `String` `s1` اشاره می‌کند
+<span class="caption">شکل 4-6: نمودار `&String` `s` که به `String` `s1` اشاره می‌کند</span>
 
 > نکته: معکوس referencing با استفاده `&`، _dereferencing_ است که با عملگر dereference، `*`، انجام می‌شود. ما برخی استفاده‌های عملگر dereference را در فصل ۸ خواهیم دید و جزئیات dereferencing را در فصل ۱۵ بررسی خواهیم کرد.
 

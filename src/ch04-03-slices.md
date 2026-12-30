@@ -80,7 +80,7 @@ fn second_word(s: &String) -> (usize, usize) {
 
 <img alt="Three tables: a table representing the stack data of s, which points to the byte at index 0 in a table of the string data &quot;hello world&quot; on the heap. The third table represents the stack data of the slice world, which has a length value of 5 and points to byte 6 of the heap data table." src="img/trpl04-07.svg" class="center" style="width: 50%;" />
 
-<span class="caption">شکل 4-7: string slice که به بخشی از `String` اشاره می‌کند
+<span class="caption">شکل 4-7: string slice که به بخشی از `String` اشاره می‌کند</span>
 
 با syntax range `..` راست، اگر می‌خواهید از index 0 شروع کنید، می‌توانید مقدار پیش از دو period را حذف کنید. به عبارت دیگر، این‌ها برابرند:
 

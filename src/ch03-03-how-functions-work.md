@@ -4,7 +4,7 @@
 
 کد راست از _snake case_ به‌عنوان سبک قراردادی برای نام‌های تابع و متغیر استفاده می‌کند که در آن تمام حروف کوچک هستند و underscoreها واژه‌ها را از هم جدا می‌کنند. در اینجا برنامه‌ای که شامل یک تعریف تابع نمونه است:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-16-functions/src/main.rs}}
@@ -28,7 +28,7 @@
 
 در این نسخهٔ `another_function` یک پارامتر اضافه می‌کنیم:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-17-functions-with-parameters/src/main.rs}}
@@ -46,7 +46,7 @@
 
 وقتی چند پارامتر تعریف می‌کنید، اعلان‌های پارامتر را با کاما از هم جدا کنید، مانند:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-18-functions-with-multiple-parameters/src/main.rs}}
@@ -85,7 +85,7 @@
 
 دستورات مقداری برنمی‌گردانند. بنابراین نمی‌توانید دستور `let` را به متغیر دیگری انتساب دهید، همان‌طور که کد زیر تلاش می‌کند؛ خطایی دریافت خواهید کرد:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-19-statements-vs-expressions/src/main.rs}}
@@ -101,7 +101,7 @@
 
 عبارت‌ها به مقداری ارزیابی می‌شوند و بیشتر کدی که در راست خواهید نوشت را تشکیل می‌دهند. یک عملیات ریاضی، مانند `5 + 6`، را در نظر بگیرید که عبارتی است که به مقدار `11` ارزیابی می‌شود. عبارت‌ها می‌توانند بخشی از دستورات باشند: در list 3-1، `6` در دستور `let y = 6;` عبارتی است که به مقدار `6` ارزیابی می‌شود. فراخوانی تابع یک عبارت است. فراخوانی ماکرو یک عبارت است. یک بلوک scope جدید ایجادشده با آکولادها یک عبارت است، برای مثال:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-20-blocks-are-expressions/src/main.rs}}
@@ -122,7 +122,7 @@
 
 توابع می‌توانند مقادیری به کدی که آن‌ها را فراخوانی می‌کند برگردانند. ما نامی برای مقادیر بازگشتی نمی‌گذاریم، اما باید نوع آن‌ها را پس از یک arrow (`->`) اعلان کنیم. در راست، مقدار بازگشتی تابع هم‌ارز با مقدار آخرین عبارت در بلوک بدنهٔ تابع است. می‌توانید زودتر از تابع با استفاده کلیدواژهٔ `return` و مشخص کردن مقدار خارج شوید، اما بیشتر توابع آخرین عبارت را به‌طور ضمنی برمی‌گردانند. در اینجا مثالی از تابعی که مقداری برمی‌گرداند:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-21-function-return-values/src/main.rs}}
@@ -144,7 +144,7 @@ let x = 5;
 
 بیایید به مثال دیگری نگاه کنیم:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-22-function-parameter-and-return/src/main.rs}}
@@ -152,7 +152,7 @@ let x = 5;
 
 اجرای این کد `The value of x is: 6` را چاپ می‌کند. اما چه اتفاقی می‌افتد اگر semicolon را در انتهای خط حاوی `x + 1` قرار دهیم و آن را از عبارت به دستور تبدیل کنیم؟
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-23-statements-dont-return-values/src/main.rs}}

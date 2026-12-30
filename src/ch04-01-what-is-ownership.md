@@ -134,7 +134,7 @@ let s = String::from("hello");
 
 <img alt="Two tables: the first table contains the representation of s1 on the stack, consisting of its length (5), capacity (5), and a pointer to the first value in the second table. The second table contains the representation of the string data on the heap, byte by byte." src="img/trpl04-01.svg" class="center" style="width: 50%;" />
 
-<span class="caption">شکل 4-1: نمایندگی در حافظهٔ `String` حاوی مقدار `"hello"` متصل به `s1`
+<span class="caption">شکل 4-1: نمایندگی در حافظهٔ `String` حاوی مقدار `"hello"` متصل به `s1`</span>
 
 length چقدر حافظه، بر حسب بایت، محتوای `String` در حال حاضر استفاده می‌کند است. capacity کل مقدار حافظه، بر حسب بایت، است که `String` از تخصیص‌دهنده دریافت کرده است. تفاوت بین length و capacity مهم است، اما در این زمینه نه، بنابراین فعلاً نادیده گرفتن capacity خوب است.
 
@@ -142,13 +142,13 @@ length چقدر حافظه، بر حسب بایت، محتوای `String` در �
 
 <img alt="Three tables: tables s1 and s2 representing those strings on the stack, respectively, and both pointing to the same string data on the heap." src="img/trpl04-02.svg" class="center" style="width: 50%;" />
 
-<span class="caption">شکل 4-2: نمایندگی در حافظهٔ متغیر `s2` که کپی pointer، length و capacity `s1` را دارد
+<span class="caption">شکل 4-2: نمایندگی در حافظهٔ متغیر `s2` که کپی pointer، length و capacity `s1` را دارد</span>
 
 نمایندگی _شبیه_ شکل 4-3 نیست که آنچه حافظه اگر راست به جای آن دادهٔ heap را نیز کپی می‌کرد به نظر می‌رسید. اگر راست این کار را می‌کرد، عملیات `s2 = s1` می‌توانست از نظر کارایی زمان اجرا بسیار گران باشد اگر داده روی heap بزرگ بود.
 
 <img alt="Four tables: two tables representing the stack data for s1 and s2, and each points to its own copy of string data on the heap." src="img/trpl04-03.svg" class="center" style="width: 50%;" />
 
-<span class="caption">شکل 4-3: احتمال دیگری برای آنچه `s2 = s1` ممکن بود انجام دهد اگر راست دادهٔ heap را نیز کپی می‌کرد
+<span class="caption">شکل 4-3: احتمال دیگری برای آنچه `s2 = s1` ممکن بود انجام دهد اگر راست دادهٔ heap را نیز کپی می‌کرد</span>
 
 پیش‌تر گفتیم وقتی متغیری از scope خارج می‌شود، راست به‌طور خودکار تابع `drop` را فراخوانی می‌کند و حافظهٔ heap آن متغیر را پاکسازی می‌کند. اما شکل 4-2 نشان می‌دهد هر دو pointer به همان مکان اشاره می‌کنند. این مشکل است: وقتی `s2` و `s1` از scope خارج می‌شوند، هر دو تلاش خواهند کرد همان حافظه را آزاد کنند. این _double free_ error نامیده می‌شود و یکی از باگ‌های امنیت حافظه است که پیش‌تر ذکر کردیم. آزاد کردن حافظه دو بار می‌تواند به فساد حافظه منجر شود که به‌طور بالقوه می‌تواند به آسیب‌پذیری‌های امنیتی منجر شود.
 
@@ -168,7 +168,7 @@ length چقدر حافظه، بر حسب بایت، محتوای `String` در �
 
 <img alt="Three tables: tables s1 and s2 representing those strings on the stack, respectively, and both pointing to the same string data on the heap. Table s1 is grayed out because s1 is no longer valid; only s2 can be used to access the heap data." src="img/trpl04-04.svg" class="center" style="width: 50%;" />
 
-<span class="caption">شکل 4-4: نمایندگی در حافظه پس از نامعتبر شدن `s1`
+<span class="caption">شکل 4-4: نمایندگی در حافظه پس از نامعتبر شدن `s1`</span>
 
 این مشکل ما را حل می‌کند! با فقط `s2` معتبر، وقتی از scope خارج می‌شود تنها آن حافظه را آزاد می‌کند و کار تمام است.
 
@@ -186,7 +186,7 @@ length چقدر حافظه، بر حسب بایت، محتوای `String` در �
 
 <img alt="One table representing the string value on the stack, pointing to the second piece of string data (ahoy) on the heap, with the original string data (hello) grayed out because it cannot be accessed anymore." src="img/trpl04-05.svg" class="center" style="width: 50%;" />
 
-<span class="caption">شکل 4-5: نمایندگی در حافظه پس از جایگزینی کامل مقدار اولیه
+<span class="caption">شکل 4-5: نمایندگی در حافظه پس از جایگزینی کامل مقدار اولیه</span>
 
 بنابراین رشتهٔ اصلی فوراً از scope خارج می‌شود. راست تابع `drop` را روی آن اجرا می‌کند و حافظهٔ آن بلافاصله آزاد می‌شود. وقتی مقدار را در انتها چاپ می‌کنیم، `"ahoy, world!"` خواهد بود.
 

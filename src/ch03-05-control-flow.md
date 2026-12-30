@@ -8,7 +8,7 @@
 
 برای کاوش عبارت `if` یک پروژهٔ جدید به نام _branches_ در پوشهٔ _projects_ خود بسازید. در فایل _src/main.rs_، این را وارد کنید:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-26-if-true/src/main.rs}}
@@ -38,7 +38,7 @@
 
 همچنین ارزشمند است توجه کنید که شرط در این کد _باید_ `bool` باشد. اگر شرط `bool` نباشد، خطایی دریافت خواهیم کرد. برای مثال، اجرای کد زیر را امتحان کنید:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-28-if-condition-must-be-bool/src/main.rs}}
@@ -52,7 +52,7 @@
 
 خطا نشان می‌دهد که راست `bool` انتظار داشت اما integer دریافت کرد. برخلاف زبان‌هایی مانند Ruby و JavaScript، راست به‌طور خودکار انواع non-Boolean را به Boolean تبدیل نمی‌کند. باید صریح باشید و همیشه `if` را با Boolean به‌عنوان شرط آن فراهم کنید. اگر می‌خواهیم بلوک کد `if` فقط وقتی عددی نامساوی `0` است اجرا شود، برای مثال، می‌توانیم عبارت `if` را به شکل زیر تغییر دهیم:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-29-if-not-equal-0/src/main.rs}}
@@ -64,7 +64,7 @@
 
 می‌توانید چند شرط را با ترکیب `if` و `else` در یک عبارت `else if` استفاده کنید. برای مثال:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-30-else-if/src/main.rs}}
@@ -100,7 +100,7 @@
 
 به یاد داشته باشید که بلوک‌های کد به آخرین عبارت در آن‌ها ارزیابی می‌شوند و اعداد به‌تنهایی نیز عبارت‌اند. در این مورد، مقدار کل عبارت `if` بستگی به این دارد که کدام بلوک کد اجرا می‌شود. این به این معنی است که مقادیری که پتانسیل نتیجه بودن از هر arm `if` را دارند باید از همان نوع باشند؛ در list 3-2، نتایج هر دو arm `if` و `else` integerهای `i32` بودند. اگر انواع ناسازگار باشند، همان‌طور که در مثال زیر، خطایی دریافت خواهیم کرد:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-31-arms-must-return-same-type/src/main.rs}}
@@ -126,7 +126,7 @@
 
 به‌عنوان مثال، فایل _src/main.rs_ در پوشهٔ _loops_ خود را به این شکل تغییر دهید:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-32-loop/src/main.rs}}
@@ -246,7 +246,7 @@ again!
 
 در اینجا شمارش معکوس با استفاده حلقهٔ `for` و متد دیگری که هنوز دربارهٔ آن صحبت نکرده‌ایم، `rev`، برای معکوس کردن range، به این شکل خواهد بود:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-34-for-range/src/main.rs}}

@@ -6,7 +6,7 @@
 
 سپس، در پوشهٔ جدید _variables_ خود، _src/main.rs_ را باز کنید و کد آن را با کد زیر جایگزین کنید که هنوز کامپایل نمی‌شود:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-01-variables-are-immutable/src/main.rs}}
@@ -28,7 +28,7 @@
 
 برای مثال، بیایید _src/main.rs_ را به شکل زیر تغییر دهیم:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-02-adding-mut/src/main.rs}}
@@ -71,7 +71,7 @@ const THREE_HOURS_IN_SECONDS: u32 = 60 * 60 * 3;
 
 همان‌طور که در آموزش بازی حدس عدد در [فصل ۲][comparing-the-guess-to-the-secret-number]<!-- ignore --> دیدید، می‌توانید متغیر جدیدی با همان نام متغیر پیشین اعلان کنید. راستی‌ها می‌گویند اولین متغیر توسط دومی _shadowed_ می‌شود، به این معنی که دومین متغیر چیزی است که کامپایلر هنگام استفاده نام متغیر خواهد دید. در عمل، دومین متغیر اولی را overshadows می‌کند و هر استفاده از نام متغیر را تا زمانی که خود shadow شود یا scope پایان یابد به خود می‌گیرد. می‌توانیم متغیری را با استفاده همان نام متغیر و تکرار استفاده کلیدواژهٔ `let` به این شکل shadow کنیم:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-03-shadowing/src/main.rs}}

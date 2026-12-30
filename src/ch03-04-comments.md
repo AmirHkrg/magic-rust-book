@@ -18,7 +18,7 @@
 
 کامنت‌ها همچنین می‌توانند در انتهای خطوط حاوی کد قرار گیرند:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-24-comments-end-of-line/src/main.rs}}
@@ -26,7 +26,7 @@
 
 اما شما بیشتر آن‌ها را در این فرمت خواهید دید، با کامنت در خطی جداگانه بالای کدی که annotate می‌کند:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-25-comments-above-line/src/main.rs}}

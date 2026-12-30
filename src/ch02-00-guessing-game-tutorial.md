@@ -26,7 +26,7 @@ cargo run > output.txt 2>&1
 cd ../../..
 -->
 
-<span class="filename">Filename: Cargo.toml
+<span class="filename">Filename: Cargo.toml</span>
 
 ```toml
 {{#include ../listings/ch02-guessing-game-tutorial/no-listing-01-cargo-new/Cargo.toml}}
@@ -34,7 +34,7 @@ cd ../../..
 
 همان‌طور که در فصل ۱ دیدید، `cargo new` یک برنامهٔ «درود، دنیا!» برای شما تولید می‌کند. فایل _src/main.rs_ را بررسی کنید:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/no-listing-01-cargo-new/src/main.rs}}
@@ -231,7 +231,7 @@ You guessed: 6
 * ch14-03-cargo-workspaces.md
 -->
 
-<span class="filename">Filename: Cargo.toml
+<span class="filename">Filename: Cargo.toml</span>
 
 ```toml
 {{#include ../listings/ch02-guessing-game-tutorial/listing-02-02/Cargo.toml:8:}}
@@ -421,7 +421,7 @@ anchor or snip comments
 
 در نهایت، می‌خواهیم `String` که برنامه به‌عنوان ورودی می‌خواند را به یک نوع عددی تبدیل کنیم تا بتوانیم آن را به‌طور عددی با عدد مخفی مقایسه کنیم. ما این کار را با افزودن این خط به بدنهٔ تابع `main` انجام می‌دهیم:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/no-listing-03-convert-string-to-number/src/main.rs:here}}
@@ -473,7 +473,7 @@ Too big!
 
 کلیدواژهٔ `loop` یک حلقهٔ بی‌نهایت ایجاد می‌کند. ما یک حلقه اضافه می‌کنیم تا به کاربران شانس بیشتری برای حدس زدن عدد بدهیم:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/no-listing-04-looping/src/main.rs:here}}
@@ -526,7 +526,7 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
 بیایید بازی را طوری برنامه‌نویسی کنیم که هنگام برد کاربر خارج شود با افزودن دستور `break`:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/no-listing-05-quitting/src/main.rs:here}}

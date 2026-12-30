@@ -54,7 +54,7 @@ edition = "2024"
 
 اکنون _src/main.rs_ را باز کنید و نگاهی بیندازید:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust
 fn main() {

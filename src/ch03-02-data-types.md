@@ -24,7 +24,7 @@ annotateهای نوع متفاوتی را برای دیگر انواع داده 
 
 _عدد صحیح_ عددی بدون مؤلفهٔ کسری است. در فصل ۲ یک نوع عدد صحیح استفاده کردیم، نوع `u32`. این اعلان نوع نشان می‌دهد که مقدار مرتبط با آن باید یک عدد صحیح بدون علامت (انواع عدد صحیح با علامت به جای `u` با `i` شروع می‌شوند) باشد که ۳۲ بیت فضا اشغال می‌کند. جدول ۳-۱ انواع عدد صحیح built-in در راست را نشان می‌دهد. می‌توانیم از هر یک از این variantها برای اعلان نوع یک مقدار عدد صحیح استفاده کنیم.
 
-<span class="caption">جدول ۳-۱: انواع عدد صحیح در راست
+<span class="caption">جدول ۳-۱: انواع عدد صحیح در راست</span>
 
 | طول | با علامت | بدون علامت |
 | ------- | ------- | -------- |
@@ -43,7 +43,7 @@ _عدد صحیح_ عددی بدون مؤلفهٔ کسری است. در فصل ۲
 
 می‌توانید literalهای عدد صحیح را به هر یک از فرم‌های نشان‌داده‌شده در جدول ۳-۲ بنویسید. توجه کنید که literalهای عددی که می‌توانند چند نوع عددی باشند اجازهٔ suffix نوع، مانند `57u8`، برای تعیین نوع می‌دهند. literalهای عددی همچنین می‌توانند از `_` به‌عنوان جداکنندهٔ بصری برای خواناتر کردن عدد استفاده کنند، مانند `1_000` که همان مقدار را خواهد داشت اگر `1000` مشخص کرده بودید.
 
-<span class="caption">جدول ۳-۲: literalهای عدد صحیح در راست
+<span class="caption">جدول ۳-۲: literalهای عدد صحیح در راست</span>
 
 | literalهای عدد | مثال |
 | ---------------- | ------------- |
@@ -74,7 +74,7 @@ _عدد صحیح_ عددی بدون مؤلفهٔ کسری است. در فصل ۲
 
 در اینجا مثالی که اعداد floating-point را در عمل نشان می‌دهد:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-06-floating-point/src/main.rs}}
@@ -86,7 +86,7 @@ _عدد صحیح_ عددی بدون مؤلفهٔ کسری است. در فصل ۲
 
 راست عملیات ریاضی پایه‌ای را که انتظار دارید برای تمام انواع عددی پشتیبانی می‌کند: جمع، تفریق، ضرب، تقسیم و باقیمانده. تقسیم عدد صحیح به سمت صفر به نزدیک‌ترین عدد صحیح truncate می‌کند. کد زیر نشان می‌دهد چگونه هر عملیات عددی را در دستور `let` استفاده کنید:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-07-numeric-operations/src/main.rs}}
@@ -98,7 +98,7 @@ _عدد صحیح_ عددی بدون مؤلفهٔ کسری است. در فصل ۲
 
 مانند بیشتر زبان‌های برنامه‌نویسی دیگر، نوع Boolean در راست دو مقدار ممکن دارد: `true` و `false`. Booleanها یک بایت اندازه دارند. نوع Boolean در راست با `bool` مشخص می‌شود. برای مثال:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-08-boolean/src/main.rs}}
@@ -110,7 +110,7 @@ _عدد صحیح_ عددی بدون مؤلفهٔ کسری است. در فصل ۲
 
 نوع `char` راست primitiveترین نوع الفبایی زبان است. در اینجا مثال‌هایی از اعلان مقادیر `char`:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-09-char/src/main.rs}}
@@ -128,7 +128,7 @@ _انواع compound_ می‌توانند چندین مقدار را در یک �
 
 ما یک tuple را با نوشتن لیستی جداشده با کاما از مقادیر داخل پرانتز ایجاد می‌کنیم. هر موقعیت در tuple یک نوع دارد و انواع مقادیر متفاوت در tuple لازم نیست یکسان باشند. ما annotateهای نوع اختیاری در این مثال اضافه کرده‌ایم:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-10-tuples/src/main.rs}}
@@ -136,7 +136,7 @@ _انواع compound_ می‌توانند چندین مقدار را در یک �
 
 متغیر `tup` به کل tuple متصل می‌شود زیرا tuple یک عنصر compound واحد در نظر گرفته می‌شود. برای بیرون آوردن مقادیر فردی از یک tuple، می‌توانیم از pattern matching برای destructure یک مقدار tuple استفاده کنیم، مانند:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-11-destructuring-tuples/src/main.rs}}
@@ -146,7 +146,7 @@ _انواع compound_ می‌توانند چندین مقدار را در یک �
 
 همچنین می‌توانیم به یک عنصر tuple مستقیماً با استفاده یک period (`.`) به دنبال index مقداری که می‌خواهیم دسترسی پیدا کنیم دسترسی پیدا کنیم. برای مثال:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-12-tuple-indexing/src/main.rs}}
@@ -162,7 +162,7 @@ tuple بدون هیچ مقداری نام خاصی دارد، _unit_. این م�
 
 ما مقادیر در یک array را به‌عنوان لیستی جداشده با کاما داخل bracketهای مربع می‌نویسیم:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-13-arrays/src/main.rs}}
@@ -200,7 +200,7 @@ array به نام `a` شامل `5` عنصر خواهد بود که همگی اب
 
 یک array یک تکهٔ واحد از حافظه با اندازهٔ شناخته‌شده و ثابت است که می‌تواند روی stack تخصیص داده شود. می‌توانید به عناصر array با استفاده indexing دسترسی پیدا کنید، مانند:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-14-array-indexing/src/main.rs}}
@@ -212,7 +212,7 @@ array به نام `a` شامل `5` عنصر خواهد بود که همگی اب
 
 بیایید ببینیم چه اتفاقی می‌افتد اگر تلاش کنید به عنصری از array دسترسی پیدا کنید که پس از انتهای array است. فرض کنید این کد را، مشابه بازی حدس عدد در فصل ۲، اجرا می‌کنید تا index array را از کاربر بگیرید:
 
-<span class="filename">Filename: src/main.rs
+<span class="filename">Filename: src/main.rs</span>
 
 ```rust,ignore,panics
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-15-invalid-array-access/src/main.rs}}
