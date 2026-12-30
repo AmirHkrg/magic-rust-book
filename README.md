@@ -1,48 +1,36 @@
-# The Rust Programming Language
+# زبان برنامه‌نویسی راست
 
 ![Build Status](https://github.com/rust-lang/book/workflows/CI/badge.svg)
 
-This repository contains the source of "The Rust Programming Language" book.
+این مخزن شامل منبع کتاب *زبان برنامه‌نویسی راست* است.
 
-[The book is available in dead-tree form from No Starch Press][nostarch].
+[کتاب در قالب چاپی از No Starch Press موجود است][nostarch].
 
 [nostarch]: https://nostarch.com/rust-programming-language-3e
 
-You can also read the book for free online. Please see the book as shipped with
-the latest [stable], [beta], or [nightly] Rust releases. Be aware that issues
-in those versions may have been fixed in this repository already, as those
-releases are updated less frequently.
+همچنین می‌توانید کتاب را رایگان به‌صورت آنلاین بخوانید. لطفاً کتاب همراه با آخرین انتشارهای [stable]، [beta] یا [nightly] راست را ببینید. توجه داشته باشید که ممکن است مسائل موجود در آن نسخه‌ها قبلاً در این مخزن رفع شده باشند، زیرا آن انتشارها کمتر به‌روزرسانی می‌شوند.
 
 [stable]: https://doc.rust-lang.org/stable/book/
 [beta]: https://doc.rust-lang.org/beta/book/
 [nightly]: https://doc.rust-lang.org/nightly/book/
 
-See the [releases] to download just the code of all the code listings that appear in the book.
+برای دانلود تنها کد تمام listهای کد که در کتاب ظاهر می‌شوند، [releases] را ببینید.
 
 [releases]: https://github.com/rust-lang/book/releases
 
-## Development status
+## وضعیت توسعه
 
-As of the 3rd print edition of *The Rust Programming Language*, we consider the book to be complete
-in its coverage of important Rust topics. Thanks to Rust's backwards compatibility guarantees, all
-of the code examples in the book that compile will continue to compile as long as your `Cargo.toml`
-specifies `edition = "2024"`.
+از سومین چاپ *زبان برنامه‌نویسی راست*، کتاب را در پوشش موضوعات مهم راست کامل می‌دانیم. به لطف تضمین‌های سازگاری رو به عقب راست، تمام مثال‌های کد کتاب که کامپایل می‌شوند، تا زمانی که `Cargo.toml` شما `edition = "2024"` را مشخص کند، به کامپایل ادامه خواهند داد.
 
-Therefore, we are currently pausing the acceptance of new issues and pull requests. [Much like
-Donald Knuth](https://www-cs-faculty.stanford.edu/~knuth/moratorium.html), we are experiencing a
-deluge of reports and need a chance to gradually catch up.
+بنابراین در حال حاضر پذیرش issue و pull request جدید را متوقف کرده‌ایم. [مشابه دانلد کنوث](https://www-cs-faculty.stanford.edu/~knuth/moratorium.html)، با سیل گزارش‌ها مواجهیم و به زمان برای جبران تدریجی نیاز داریم.
 
-Any issues or pull requests filed will be automatically closed, unless the account opening them is
-in the rust-lang GitHub organization or the issue is for a translation. Issues for translations of
-the book are exempt so that people working on translations can continue to find each other.
+هر issue یا pull request ثبت‌شده به‌طور خودکار بسته خواهد شد، مگر اینکه حساب ثبت‌کننده در سازمان GitHub راست باشد یا issue برای ترجمه باشد. issueهای ترجمهٔ کتاب معاف هستند تا افرادی که روی ترجمه کار می‌کنند بتوانند یکدیگر را بیابند.
 
-If Rust makes major changes or additions, we will re-evaluate the pause at that time. We will
-continue to update compiler output in the online edition of the book with each stable Rust release.
+اگر راست تغییرات یا افزودنی‌های بزرگی داشته باشد، در آن زمان مکث را دوباره ارزیابی خواهیم کرد. به‌روزرسانی خروجی کامپایلر در نسخهٔ آنلاین کتاب با هر انتشار پایدار راست ادامه خواهد یافت.
 
-## Requirements
+## پیش‌نیازها
 
-Building the book requires [mdBook], ideally the same version that
-rust-lang/rust uses in [this file][rust-mdbook]. To get it:
+ساخت کتاب نیازمند [mdBook] است، ایده‌آل‌ترین حالت همان نسخه‌ای که rust-lang/rust در [این فایل][rust-mdbook] استفاده می‌کند. برای دریافت آن:
 
 [mdBook]: https://github.com/rust-lang/mdBook
 [rust-mdbook]: https://github.com/rust-lang/rust/blob/HEAD/src/tools/rustbook/Cargo.toml
@@ -51,16 +39,15 @@ rust-lang/rust uses in [this file][rust-mdbook]. To get it:
 $ cargo install mdbook --locked --version <version_num>
 ```
 
-## Building
+## ساخت
 
-To build the book, type:
+برای ساخت کتاب، تایپ کنید:
 
 ```bash
 $ mdbook build
 ```
 
-The output will be in the `book` subdirectory. To check it out, open it in
-your web browser.
+خروجی در زیرشاخهٔ `book` خواهد بود. برای مشاهدهٔ آن، آن را در مرورگر وب خود باز کنید.
 
 _Firefox:_
 
@@ -80,28 +67,20 @@ $ Start-Process "chrome.exe" .\book\index.html  # Windows (PowerShell)
 $ start chrome.exe .\book\index.html            # Windows (Cmd)
 ```
 
-To run the tests:
+برای اجرای تست‌ها:
 
 ```bash
 $ cd packages/trpl
 $ mdbook test --library-path packages/trpl/target/debug/deps
 ```
 
-### Translations
+### ترجمه‌ها
 
-We'd love help translating the book! See the [Translations] label to join in
-efforts that are currently in progress. Open a new issue to start working on
-a new language! We're waiting on [mdbook support] for multiple languages
-before we merge any in, but feel free to start!
+ما عاشق کمک به ترجمهٔ کتاب هستیم! برچسب [Translations] را برای پیوستن به تلاش‌های در حال انجام ببینید. برای شروع کار روی زبان جدید یک issue جدید باز کنید! ما منتظر [پشتیبانی mdbook] برای چندزبانه بودن پیش از ادغام هر کدام هستیم، اما آزادانه شروع کنید!
 
 [Translations]: https://github.com/rust-lang/book/issues?q=is%3Aopen+is%3Aissue+label%3ATranslations
 [mdbook support]: https://github.com/rust-lang/mdBook/issues/5
 
 ## Spellchecking
 
-To scan source files for spelling errors, you can use the `spellcheck.sh`
-script available in the `ci` directory. It needs a dictionary of valid words,
-which is provided in `ci/dictionary.txt`. If the script produces a false
-positive (say, you used the word `BTreeMap` which the script considers invalid),
-you need to add this word to `ci/dictionary.txt` (keep the sorted order for
-consistency).
+برای اسکن فایل‌های منبع به دنبال خطاهای املایی، می‌توانید از اسکریپت `spellcheck.sh` موجود در دایرکتوری `ci` استفاده کنید. این اسکریپت به یک dictionary از واژه‌های معتبر نیاز دارد که در `ci/dictionary.txt` فراهم شده است. اگر اسکریپت یک مثبت کاذب تولید کرد (مثلاً شما از واژهٔ `BTreeMap` استفاده کردید که اسکریپت آن را نامعتبر می‌داند)، باید این واژه را به `ci/dictionary.txt` اضافه کنید (برای یکنواختی ترتیب مرتب‌شده را حفظ کنید).
