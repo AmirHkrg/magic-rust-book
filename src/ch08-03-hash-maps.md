@@ -125,7 +125,7 @@ use case رایج دیگر hash mapها جستجوی مقدار کلید و سپ
 
 این کد `{"world": 2, "hello": 1, "wonderful": 1}` را چاپ می‌کند. ممکن است همان جفت‌های key-value را به ترتیب متفاوتی چاپ شده ببینید: به یاد داشته باشید از [«دسترسی به مقادیر در hash map»][access]<!-- ignore --> که پیمایش روی hash map به ترتیب arbitrary رخ می‌دهد.
 
-متد `split_whitespace` iteratorی روی subsliceها برمی‌گرداند که با whitespace از مقدار در `text` جدا شده‌اند. متد `or_insert` reference mutable (`&mut V`) به مقدار کلید مشخص‌شده برمی‌گرداند. در اینجا، آن reference mutable را در متغیر `count` ذخیره می‌کنیم، بنابراین برای assign کردن به آن مقدار، ابتدا باید `count` را با استفاده از asterisk (`*`) dereference کنیم. reference mutable در پایان حلقهٔ `for` از scope خارج می‌شود، بنابراین تمام این تغییرات امن و مجاز توسط قواعد قرض‌گیری هستند.
+متد `split_whitespace` ایتریتوری روی subsliceها برمی‌گرداند که با whitespace از مقدار در `text` جدا شده‌اند. متد `or_insert` reference mutable (`&mut V`) به مقدار کلید مشخص‌شده برمی‌گرداند. در اینجا، آن reference mutable را در متغیر `count` ذخیره می‌کنیم، بنابراین برای assign کردن به آن مقدار، ابتدا باید `count` را با استفاده از asterisk (`*`) dereference کنیم. reference mutable در پایان حلقهٔ `for` از scope خارج می‌شود، بنابراین تمام این تغییرات امن و مجاز توسط قواعد قرض‌گیری هستند.
 
 ### توابع hashing
 

@@ -288,10 +288,3 @@ spawn شده move کند، تضمین می‌کنیم به راست که نخ ا
 بیایید به چند سناریو نگاه کنیم که در آن می‌توانیم از نخ‌ها استفاده کنیم.
 
 [capture]: ch13-01-closures.html#capturing-references-or-moving-ownership
-
-Wait final line link. Keep as original. Good. Need ensure no extra. The file ends with link. Done.
-
-But check "Thread" capitalization in output? The original had "Thread" maybe in text? no. Fine.
-
-Let's verify line count and no accidental issues.<|end|><|start|><|start|>assistant to=bash<|channel|>analysis <|constrain|>xml<|message|><rfl:parameter name="command">
-cd /home/alireza/RustProjects/magic-rust-book && wc -l src/ch16-01-threads.md && grep -c "نخ" src/ch16-01-threads.md
