@@ -1,3 +1,4 @@
+<span id="advanced-types"></span>
 ## انواع پیشرفته
 
 سیستم نوع راست برخی ویژگی‌ها دارد که تا اینجا ذکر کرده‌ایم اما هنوز
@@ -11,6 +12,7 @@ aliasها می‌رویم، ویژگی‌ای شبیه به newtypeها اما �
 
 <a id="using-the-newtype-pattern-for-type-safety-and-abstraction"></a>
 
+<span id="type-safety-and-abstraction-with-the-newtype-pattern"></span>
 ### ایمنی نوع و abstraction با الگوی Newtype
 
 این بخش فرض می‌کند بخش قبلی [«پیاده‌سازی تریت‌های خارجی با الگوی
@@ -44,6 +46,7 @@ Details»][encapsulation-that-hides-implementation-details]<!-- ignore -->
 
 <a id="creating-type-synonyms-with-type-aliases"></a>
 
+<span id="type-synonyms-and-type-aliases"></span>
 ### synonymهای نوع و type aliasها
 
 راست توانایی اعلان یک _type alias_ را فراهم می‌کند تا به یک نوع موجود
@@ -142,6 +145,7 @@ interfaceی consistent در سراسر `std::io` به ما می‌دهد. چون
 `Result<T, E>` کار می‌کند را با آن استفاده کنیم، و همچنین syntax
 خاصی مانند operator `?`.
 
+<span id="the-never-type-that-never-returns"></span>
 ### نوع Never که هرگز برنمی‌گردد
 
 راست یک نوع خاص به نام `!` دارد که در لغت type theory با نام _empty
@@ -218,6 +222,7 @@ Never type با macro `panic!` نیز مفید است. تابع `unwrap` را ک
 حال، اگر یک `break` include می‌کردیم، این گونه نمی‌بود چون loop وقتی
 به `break` می‌رسید terminate می‌شد.
 
+<span id="dynamically-sized-types-and-the-sized-trait"></span>
 ### نوع‌های دارای اندازهٔ پویا و trait `Sized`
 
 راست نیاز دارد detailهای خاصی دربارهٔ typeهایش بداند، مانند چه مقدار

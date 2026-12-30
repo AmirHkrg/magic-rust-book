@@ -1,6 +1,7 @@
 <!-- Old headings. Do not remove or links may break. -->
 <a id="developing-the-librarys-functionality-with-test-driven-development"></a>
 
+<span id="adding-functionality-with-test-driven-development"></span>
 ## افزودن functionality با test-driven development
 
 حال که search logic را در _src/lib.rs_ از function `main` جدا کرده‌ایم، نوشتن تست برای core functionality کد ما بسیار آسان‌تر است. می‌توانیم functionها را directly با آرگومان‌های متفاوت فراخوانی کنیم و return valueها را بدون نیاز به فراخوانی binary خود از command line بررسی کنیم.
@@ -16,6 +17,7 @@
 
 ما test-drive کردن implementation functionality را که actually جستجوی query string را در محتوای فایل انجام می‌دهد و list خطوطی که query را match می‌کنند را تولید می‌کند با functionی به نام `search` پوشش می‌دهیم.
 
+<span id="writing-a-failing-test"></span>
 ### نوشتن تست failing
 
 در _src/lib.rs_، ماژول `tests` را با test function اضافه می‌کنیم، همان‌طور که در [فصل ۱۱][ch11-anatomy]<!-- ignore --> انجام دادیم. test function behaviorی را که می‌خواهیم function `search` داشته باشد مشخص می‌کند: query و text برای جستجو را می‌گیرد و تنها خطوط text که حاوی query هستند را برمی‌گرداند. list 12-15 این تست را نشان می‌دهد.
@@ -54,6 +56,7 @@
 
 دیگر زبان‌های برنامه‌نویسی از شما نمی‌خواهند آرگومان‌ها را به return valueها در signature متصل کنید، اما این practice با گذشت زمان آسان‌تر خواهد شد. ممکن است بخواهید این مثال را با مثال‌های بخش [«Validating References with Lifetimes»][validating-references-with-lifetimes]<!-- ignore --> در فصل ۱۰ مقایسه کنید.
 
+<span id="writing-code-to-pass-the-test"></span>
 ### نوشتن کد برای pass کردن تست
 
 right now، تست ما fail می‌شود زیرا همیشه empty vector برمی‌گردانیم. برای fix کردن آن و implement کردن `search`، برنامهٔ ما باید این گام‌ها را دنبال کند:
@@ -66,6 +69,7 @@ right now، تست ما fail می‌شود زیرا همیشه empty vector بر
 
 بیایید هر گام را کار کنیم، شروع با iterating through خطوط.
 
+<span id="iterating-through-lines-with-the-lines-method"></span>
 #### Iterate کردن through خطوط با method `lines`
 
 راست method مفیدی برای handle کردن line-by-line iteration stringها دارد که به‌طور convenient `lines` نامیده می‌شود و همان‌طور که در list 12-17 نشان داده شده کار می‌کند. توجه کنید این هنوز کامپایل نمی‌شود.
@@ -80,6 +84,7 @@ right now، تست ما fail می‌شود زیرا همیشه empty vector بر
 
 method `lines` iterator برمی‌گرداند. iteratorها را به‌طور کامل در [فصل ۱۳][ch13-iterators]<!-- ignore --> بحث می‌کنیم. اما یادآوری کنید این شیوهٔ استفاده از iterator را در [list 3-5][ch3-iter]<!-- ignore --> دیدید که در آنجا از حلقهٔ `for` با iterator برای اجرای برخی کد روی هر item در collection استفاده کردیم.
 
+<span id="searching-each-line-for-the-query"></span>
 #### جستجوی query در هر خط
 
 next، بررسی می‌کنیم آیا خط فعلی حاوی query string ما است. خوشبختانه، stringها method مفیدی به نام `contains` دارند که این کار را برای ما انجام می‌دهد! فراخوانی method `contains` را در function `search` اضافه کنید، همان‌طور که در list 12-18 نشان داده شده. توجه کنید این هنوز کامپایل نمی‌شود.
@@ -94,6 +99,7 @@ next، بررسی می‌کنیم آیا خط فعلی حاوی query string م�
 
 در حال حاضر، ما functionality را build می‌کنیم. برای کامپایل کد، باید مقداری از body برگردانیم همان‌طور که در signature function نشان دادیم.
 
+<span id="storing-matching-lines"></span>
 #### ذخیرهٔ خطوط match‌شده
 
 برای پایان دادن به این function، به راهی برای ذخیرهٔ خطوط match‌شده‌ای که می‌خواهیم برگردانیم نیاز داریم. برای آن، می‌توانیم vector mutable قبل از حلقهٔ `for` ایجاد کنیم و method `push` را برای ذخیرهٔ `line` در vector فراخوانی کنیم. after حلقهٔ `for`، vector را برمی‌گردانیم، همان‌طور که در list 12-19 نشان داده شده.

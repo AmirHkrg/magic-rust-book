@@ -1,3 +1,4 @@
+<span id="implementing-an-object-oriented-design-pattern"></span>
 ## پیاده‌سازی یک الگوی طراحی شیءگرا
 
 الگوی _state_ یک الگوی طراحی شیءگرا
@@ -47,6 +48,7 @@ draft منتشرنشده باقی بماند.
 
 <a id="a-traditional-object-oriented-attempt"></a>
 
+<span id="attempting-traditional-object-oriented-style"></span>
 ### تلاش برای سبک شیءگرای سنتی
 
 راه‌های بی‌شماری برای structure کردن کد برای حل یک مسئلهٔ یکسان وجود دارد که هر
@@ -94,6 +96,7 @@ state را مستقیماً بر عهده بگیرند. همچنین، کارب�
 
 <a id="defining-post-and-creating-a-new-instance-in-the-draft-state"></a>
 
+<span id="defining-post-and-creating-a-new-instance"></span>
 #### تعریف `Post` و ایجاد یک نمونهٔ جدید
 
 بیایید شروع به پیاده‌سازی library کنیم! می‌دانیم به یک struct عمومی `Post`
@@ -126,6 +129,7 @@ struct `Draft` اشاره می‌کند. این تضمین می‌کند که ه
 خصوصی است، هیچ راهی برای ایجاد یک `Post` در state دیگری وجود ندارد! در تابع
 `Post::new`، فیلد `content` را روی یک `String` جدید و خالی تنظیم می‌کنیم.
 
+<span id="storing-the-text-of-the-post-content"></span>
 #### ذخیرهٔ text محتوای Post
 
 در Listing 18-11 دیدیم که می‌خواهیم بتوانیم متدی به نام `add_text` را فراخوانی
@@ -155,6 +159,7 @@ struct `Draft` اشاره می‌کند. این تضمین می‌کند که ه
 
 <a id="ensuring-the-content-of-a-draft-post-is-empty"></a>
 
+<span id="ensuring-that-the-content-of-a-draft-post-is-empty"></span>
 #### اطمینان از خالی بودن content یک Draft Post
 
 حتی بعد از اینکه `add_text` را فراخوانی کردیم و مقداری content به post اضافه
@@ -183,6 +188,7 @@ implementation را نشان می‌دهد.
 <a id="requesting-a-review-of-the-post-changes-its-state"></a>
 <a id="requesting-a-review-changes-the-posts-state"></a>
 
+<span id="requesting-a-review-which-changes-the-posts-state"></span>
 #### درخواست Review، که State Post را تغییر می‌دهد
 
 در ادامه، باید functionality برای درخواست review یک post را اضافه کنیم که باید
@@ -244,6 +250,7 @@ slice برمی‌گرداند. حالا می‌توانیم یک `Post` در sta
 <a id="adding-the-approve-method-that-changes-the-behavior-of-content"></a>
 <a id="adding-approve-to-change-the-behavior-of-content"></a>
 
+<span id="adding-approve-to-change-contents-behavior"></span>
 #### اضافه کردن `approve` برای تغییر behavior `content`
 
 متد `approve` شبیه متد `request_review` خواهد بود: `state` را روی valueای که
@@ -334,6 +341,7 @@ reference به بخشی از آن `post` برمی‌گردانیم، پس lifeti
 blog post پیاده‌سازی کردیم. logic مرتبط با ruleها در state objectها زندگی می‌کند
 به جای اینکه در سراسر `Post` پراکنده باشد.
 
+<span id="why-not-an-enum"></span>
 > ### چرا Enum نه؟
 > 
 > ممکن است تعجب کرده باشید چرا از یک enum با stateهای مختلف ممکن post به عنوان
@@ -347,6 +355,7 @@ blog post پیاده‌سازی کردیم. logic مرتبط با ruleها در 
 
 <a id="trade-offs-of-the-state-pattern"></a>
 
+<span id="evaluating-the-state-pattern"></span>
 #### ارزیابی الگوی State
 
 نشان دادیم که راست قادر به پیاده‌سازی الگوی state شیءگرا برای encapsulate کردن
@@ -406,6 +415,7 @@ duplicationهای دیگر شامل implementationهای مشابه متدهای
 برخی تغییراتی که می‌توانیم روی crate `blog` انجام دهیم نگاه کنیم که می‌تواند
 stateهای invalid و transitionها را به compile-time error تبدیل کند.
 
+<span id="encoding-states-and-behavior-as-types"></span>
 ### کدگذاری Stateها و Behavior به عنوان Typeها
 
 به شما نشان خواهیم داد چگونه الگوی state را بازطراحی کنیم تا مجموعهٔ متفاوتی
@@ -527,6 +537,7 @@ patternهای دیگر، مانند encode کردن state در type system، ه�
 patternهای شیءگرا همیشه بهترین solution در راست نخواهند بود به دلیل featureهایی
 مانند ownership که زبان‌های شیءگرا آن‌ها را ندارند.
 
+<span id="summary"></span>
 ## خلاصه
 
 فارغ از اینکه بعد از خواندن این فصل فکر می‌کنید راست یک زبان شیءگرا هست یا

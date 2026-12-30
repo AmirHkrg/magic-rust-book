@@ -2,6 +2,7 @@
 
 <a id="yielding"></a>
 
+<span id="yielding-control-to-the-runtime"></span>
 ### واگذاری کنترل به runtime
 
 یادآوری از بخش [«اولین برنامهٔ Async ما»][async-program]<!-- ignore --> که در هر await point،
@@ -151,6 +152,7 @@ copy just the output
 باشید، اگر _انتظار_ داشتید کار به‌صورت concurrent اتفاق بیفتد اما در serial
 پیش می‌رود!
 
+<span id="building-our-own-async-abstractions"></span>
 ### ساخت انتزاع‌های async خودمان
 
 همچنین می‌توانیم فیوچرها را با هم compose کنیم تا patternهای جدیدی بسازیم. برای

@@ -2,6 +2,7 @@
 
 <a id="streams"></a>
 
+<span id="streams-futures-in-sequence"></span>
 ## Streams: Futures in Sequence
 
 یادآوری کنیم که چگونه پیشتر در این فصل در بخش

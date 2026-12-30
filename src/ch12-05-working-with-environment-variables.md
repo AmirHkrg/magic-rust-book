@@ -1,3 +1,4 @@
+<span id="working-with-environment-variables"></span>
 ## کار با environment variableها
 
 binary `minigrep` را با افزودن feature اضافی بهبود می‌دهیم: option برای case-insensitive searching که کاربر می‌تواند از طریق environment variable روشن کند. می‌توانستیم این feature را command line option بسازیم و require کنیم userها آن را هر بار که می‌خواهند apply شود وارد کنند، اما با ساختن آن به‌عنوان environment variable، به userهای خود امکان می‌دهیم environment variable را یک بار set کنند و تمام جستجوهایشان در آن terminal session case insensitive باشد.
@@ -5,6 +6,7 @@ binary `minigrep` را با افزودن feature اضافی بهبود می‌د
 <!-- Old headings. Do not remove or links may break. -->
 <a id="writing-a-failing-test-for-the-case-insensitive-search-function"></a>
 
+<span id="writing-a-failing-test-for-case-insensitive-search"></span>
 ### نوشتن تست failing برای function جستجوی case-insensitive
 
 ابتدا function جدید `search_case_insensitive` را به library `minigrep` اضافه می‌کنیم که وقتی environment variable مقداری دارد فراخوانی می‌شود. ما continue به دنبال کردن TDD process می‌کنیم، بنابراین اولین گام again نوشتن تست failing است. تست جدیدی برای function جدید `search_case_insensitive` اضافه می‌کنیم و تست قدیمی خود را از `one_result` به `case_sensitive` rename می‌کنیم تا difference بین دو تست clarify شود، همان‌طور که در list 12-20 نشان داده شده.
@@ -21,6 +23,7 @@ binary `minigrep` را با افزودن feature اضافی بهبود می‌د
 
 تست جدید برای جستجوی case-_insensitive_ از `"rUsT"` به‌عنوان query خود استفاده می‌کند. در function `search_case_insensitive` که در حال اضافه کردن آن هستیم، query `"rUsT"` باید خط حاوی `"Rust:"` با capital _R_ را match کند و خط `"Trust me."` را هم match کند حتی اگر هر دو casing متفاوتی از query داشته باشند. این تست failing ما است و fail می‌کند to compile زیرا هنوز function `search_case_insensitive` را تعریف نکرده‌ایم. Feel free به اضافه کردن skeleton implementation که همیشه empty vector برمی‌گرداند، شبیه آنچه برای function `search` در list 12-16 انجام دادیم، برای دیدن compile و fail شدن تست.
 
+<span id="implementing-the-search_case_insensitive-function"></span>
 ### Implement کردن function `search_case_insensitive`
 
 function `search_case_insensitive`، نشان داده‌شده در list 12-21، almost همان function `search` خواهد بود. تنها difference این است که `query` و هر `line` را lowercase می‌کنیم تا هر چه case input argumentها باشد، هنگام بررسی اینکه آیا خط حاوی query است همان case باشند.

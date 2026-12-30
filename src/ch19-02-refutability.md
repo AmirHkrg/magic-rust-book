@@ -1,3 +1,4 @@
+<span id="refutability-whether-a-pattern-might-fail-to-match"></span>
 ## قابل رد بودن: آیا یک pattern ممکن است در تطبیق شکست بخورد
 
 پترن‌ها به دو شکل می‌آیند: قابل رد و غیرقابل رد. پترن‌هایی که برای هر value

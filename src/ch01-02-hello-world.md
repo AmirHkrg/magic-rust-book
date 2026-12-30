@@ -1,3 +1,4 @@
+<span id="hello-world"></span>
 ## درود، دنیا!
 
 اکنون که راست را نصب کرده‌اید، وقت آن است که اولین برنامهٔ راست خود را بنویسید. سنت است هنگام یادگیری زبان جدید برنامهٔ کوچکی بنویسید که متن `Hello, world!` را روی صفحه چاپ کند، بنابراین اینجا هم همین کار را می‌کنیم!
@@ -7,6 +8,7 @@
 <!-- Old headings. Do not remove or links may break. -->
 <a id="creating-a-project-directory"></a>
 
+<span id="project-directory-setup"></span>
 ### راه‌اندازی پوشهٔ پروژه
 
 با ساختن یک پوشه برای ذخیرهٔ کد راست خود شروع می‌کنید. برای راست مهم نیست کد شما کجا زندگی می‌کند، اما برای تمرین‌ها و پروژه‌های این کتاب پیشنهاد می‌کنیم پوشهٔ _projects_ را در پوشهٔ خانگی خود بسازید و تمام پروژه‌هایتان را آنجا نگه دارید.
@@ -34,6 +36,7 @@ $ cd hello_world
 <!-- Old headings. Do not remove or links may break. -->
 <a id="writing-and-running-a-rust-program"></a>
 
+<span id="rust-program-basics"></span>
 ### مبانی برنامهٔ راست
 
 سپس یک فایل منبع جدید بسازید و آن را _main.rs_ بنامید. فایل‌های راست همیشه با پسوند _.rs_ پایان می‌یابند. اگر بیش از یک کلمه در نام فایل خود دارید، قرارداد استفاده از خط زیرین برای جدا کردن آن‌هاست. برای مثال، از _hello_world.rs_ به جای _helloworld.rs_ استفاده کنید.
@@ -74,6 +77,7 @@ Hello, world!
 
 <a id="anatomy-of-a-rust-program"></a>
 
+<span id="the-anatomy-of-a-rust-program"></span>
 ### کالبدشناسی یک برنامهٔ راست
 
 بیایید این برنامهٔ «درود، دنیا!» را با جزئیات بررسی کنیم. این اولین قطعهٔ پازل است:
@@ -107,6 +111,7 @@ println!("Hello, world!");
 <!-- Old headings. Do not remove or links may break. -->
 <a id="compiling-and-running-are-separate-steps"></a>
 
+<span id="compilation-and-execution"></span>
 ### کامپایل و اجرا
 
 شما اکنون یک برنامهٔ تازه‌ساخته را اجرا کرده‌اید، پس بیایید هر گام از فرایند را بررسی کنیم.

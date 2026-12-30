@@ -1,3 +1,4 @@
+<span id="macros"></span>
 ## ماکروها
 
 ما در سراسر این کتاب از ماکروهایی مانند `println!` استفاده کرده‌ایم، اما هنوز به‌طور کامل بررسی نکرده‌ایم که ماکرو چیست و چگونه کار می‌کند. اصطلاح _ماکرو_ به خانواده‌ای از ویژگی‌ها در راست اشاره دارد—ماکروهای declarative با `macro_rules!` و سه kind ماکروی procedural:
@@ -8,6 +9,7 @@
 
 هر یک از این‌ها را به ترتیب بررسی می‌کنیم، اما ابتدا بیایید ببینیم وقتی قبلاً تابع داریم چرا اصلاً به ماکروها نیاز داریم.
 
+<span id="the-difference-between-macros-and-functions"></span>
 ### تفاوت میان ماکروها و توابع
 
 در ماهیت، ماکروها راهی برای نوشتن کدی هستند که کد دیگری تولید می‌کند، که به آن _metaprogramming_ می‌گویند. در پیوست C، attribute `derive` را بحث می‌کنیم که پیاده‌سازی انواع traitها را برای شما تولید می‌کند. ما همچنین از ماکروهای `println!` و `vec!` در سراسر کتاب استفاده کرده‌ایم. همهٔ این ماکروها _expand_ می‌شوند تا کد بیشتری نسبت به کدی که دستی نوشته‌اید تولید کنند.
@@ -24,6 +26,7 @@ downside پیاده‌سازی یک ماکرو به‌جای یک تابع ای�
 
 <a id="declarative-macros-with-macro_rules-for-general-metaprogramming"></a>
 
+<span id="declarative-macros-for-general-metaprogramming"></span>
 ### ماکروهای Declarative برای Metaprogramming عمومی
 
 رایج‌ترین شکل ماکروها در راست _ماکروی declarative_ است. این‌ها گاهی «macros by example»، «ماکروهای `macro_rules!`» یا صرفاً «ماکروها» نیز خوانده می‌شوند. در هستهٔ خود، ماکروهای declarative به شما اجازه می‌دهند چیزی شبیه یک عبارت `match` راست بنویسید. همان‌طور که در فصل ۶ بحث کردیم، عبارت‌های `match` ساختارهای کنترلی هستند که یک عبارت می‌گیرند، مقدار نتیجهٔ عبارت را با patternها مقایسه می‌کنند و سپس کد مرتبط با pattern منطبق را اجرا می‌کنند. ماکروها نیز یک مقدار را با patternهایی مقایسه می‌کنند که به کد خاصی مرتبط هستند: در این situation، مقدار همان کد منبع راست literal است که به ماکرو پاس داده می‌شود؛ patternها با ساختار آن کد منبع مقایسه می‌شوند؛ و کد مرتبط با هر pattern، هنگام انطباق، جایگزین کد پاس‌داده‌شده به ماکرو می‌شود. همهٔ این‌ها در زمان کامپایل رخ می‌دهد.
@@ -78,6 +81,7 @@ syntax pattern معتبر در تعریف‌های ماکرو متفاوت از 
 
 برای یادگیری بیشتر دربارهٔ نوشتن ماکروها، به مستندات آنلاین یا منابع دیگر مانند [«The Little Book of Rust Macros»][tlborm] که توسط Daniel Keep شروع و توسط Lukas Wirth ادامه یافته مراجعه کنید.
 
+<span id="procedural-macros-for-generating-code-from-attributes"></span>
 ### ماکروهای Procedural برای تولید کد از Attributeها
 
 دومین شکل ماکروها ماکروی procedural است که بیشتر مانند تابع عمل می‌کند (و نوعی procedure است). _ماکروهای procedural_ کدی را به‌عنوان ورودی می‌گیرند، روی آن کد عمل می‌کنند و کدی را به‌عنوان خروجی تولید می‌کنند به‌جای اینکه مانند ماکروهای declarative با patternها مقایسه کنند و کد را با کد دیگر جایگزین کنند. سه kind ماکروی procedural عبارتند از `derive` سفارشی، attribute-like و function-like که همه به شکلی مشابه کار می‌کنند.
@@ -104,6 +108,7 @@ pub fn some_name(input: TokenStream) -> TokenStream {
 
 <a id="how-to-write-a-custom-derive-macro"></a>
 
+<span id="custom-derive-macros"></span>
 ### ماکروهای `derive` سفارشی
 
 بیایید یک crate به نام `hello_macro` بسازیم که یک trait به نام `HelloMacro` با یک associated function به نام `hello_macro` تعریف می‌کند. به‌جای اینکه کاربرانمان را مجبور کنیم trait `HelloMacro` را برای هر یک از typeهایشان پیاده‌سازی کنند، یک ماکروی procedural فراهم می‌کنیم تا کاربران بتوانند type خود را با `#[derive(HelloMacro)]` annotate کنند تا پیاده‌سازی پیش‌فرض function `hello_macro` را بگیرند. پیاده‌سازی پیش‌فرض `Hello, Macro! My name is TypeName!` را چاپ می‌کند که `TypeName` نام typeای است که این trait روی آن تعریف شده. به عبارت دیگر، crateای می‌نویسیم که به برنامه‌نویس دیگری امکان می‌دهد کدی مانند Listing 20-37 با استفاده از crate ما بنویسد.
@@ -244,6 +249,7 @@ fieldهای این struct نشان می‌دهند کد راستی که parse ک
 
 در ادامه، بیایید بررسی کنیم دیگر kindهای ماکروهای procedural چگونه از ماکروهای `derive` سفارشی متفاوت هستند.
 
+<span id="attribute-like-macros"></span>
 ### ماکروهای Attribute-Like
 
 ماکروهای attribute-like شبیه ماکروهای `derive` سفارشی هستند، اما به‌جای تولید کد برای attribute `derive`، به شما اجازه می‌دهند attributeهای جدید ایجاد کنید. آن‌ها همچنین flexibleتر هستند: `derive` فقط برای structها و enumها کار می‌کند؛ attributeها می‌توانند روی itemهای دیگر نیز اعمال شوند، مانند توابع. در اینجا مثالی از استفاده از یک ماکروی attribute-like است. فرض کنید attributeای به نام `route` دارید که هنگام استفاده از یک web application framework روی توابع annotate می‌کند:
@@ -264,6 +270,7 @@ pub fn route(attr: TokenStream, item: TokenStream) -> TokenStream {
 
 به‌جز این، ماکروهای attribute-like به همان شیوهٔ ماکروهای `derive` سفارشی کار می‌کنند: یک crate با crate type `proc-macro` ایجاد می‌کنید و functionی پیاده‌سازی می‌کنید که کد مورد نظر شما را تولید می‌کند!
 
+<span id="function-like-macros"></span>
 ### ماکروهای Function-Like
 
 ماکروهای function-like ماکروهایی تعریف می‌کنند که مانند فراخوانی تابع به نظر می‌رسند. مشابه ماکروهای `macro_rules!`، آن‌ها flexibleتر از توابع هستند؛ برای مثال، می‌توانند تعداد نامعلومی آرگومان بگیرند. با این حال، ماکروهای `macro_rules!` فقط با syntax match-like که در بخش [«ماکروهای Declarative برای Metaprogramming عمومی»][decl]<!-- ignore --> پیشتر بحث کردیم قابل تعریف هستند. ماکروهای function-like یک پارامتر `TokenStream` می‌گیرند و تعریف آن‌ها آن `TokenStream` را با استفاده از کد راست manipulate می‌کند، همان‌طور که دو نوع دیگر ماکروهای procedural انجام می‌دهند. مثالی از یک ماکروی function-like، ماکروی `sql!` است که ممکن است به این شکل فراخوانی شود:
@@ -281,6 +288,7 @@ pub fn sql(input: TokenStream) -> TokenStream {
 
 این تعریف شبیه signature ماکروی `derive` سفارشی است: tokenهایی را که درون پرانتزها هستند دریافت می‌کنیم و کدی را که می‌خواستیم تولید کنیم برمی‌گردانیم.
 
+<span id="summary"></span>
 ## خلاصه
 
 فوف! حالا چند ویژگی راست در جعبه‌ابزار خود دارید که احتمالاً اغلب از آن‌ها استفاده نمی‌کنید، اما می‌دانید در circumstanceهای بسیار خاص در دسترس هستند. ما چند موضوع پیچیده معرفی کردیم تا وقتی آن‌ها را در پیشنهادهای پیام خطا یا در کد دیگران می‌بینید، بتوانید این مفاهیم و syntax را بشناسید. از این فصل به‌عنوان referenceای برای هدایت به سمت راه‌حل‌ها استفاده کنید.

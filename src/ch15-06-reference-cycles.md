@@ -1,7 +1,9 @@
+<span id="reference-cycles-can-leak-memory"></span>
 ## چرخه‌های Reference می‌توانند حافظه Leak کنند
 
 تضمین‌های ایمنی حافظهٔ راست ایجاد تصادفی حافظه‌ای که هرگز پاک نمی‌شود را دشوار، اما نه غیرممکن، می‌کند (که به آن _memory leak_ می‌گویند). جلوگیری کامل از memory leakها یکی از تضمین‌های راست نیست، به این معنی که memory leakها در راست memory safe هستند. ما می‌توانیم ببینیم راست اجازهٔ memory leak را با استفاده از `Rc<T>` و `RefCell<T>` می‌دهد: این امکان وجود دارد که referenceهایی بسازید که itemها به یکدیگر در یک چرخه اشاره کنند. این چرخه‌ها memory leak ایجاد می‌کنند زیرا شمارش reference هر item در چرخه هرگز به ۰ نمی‌رسد و valueها هرگز drop نمی‌شوند.
 
+<span id="creating-a-reference-cycle"></span>
 ### ایجاد یک چرخهٔ Reference
 
 بیایید نگاهی بیندازیم به اینکه یک چرخهٔ reference چگونه ممکن است رخ دهد و چگونه از آن جلوگیری کنیم، با شروع از تعریف enum `List` و یک متد `tail` در Listing 15-25.
@@ -54,6 +56,7 @@
 
 <a id="preventing-reference-cycles-turning-an-rct-into-a-weakt"></a>
 
+<span id="preventing-reference-cycles-using-weakt"></span>
 ### جلوگیری از چرخه‌های Reference با استفاده از `Weak<T>`
 
 تا اینجا، نشان دادیم که فراخوانی `Rc::clone` شمارش `strong_count` یک instance `Rc<T>` را افزایش می‌دهد، و یک instance `Rc<T>` تنها وقتی پاک می‌شود که `strong_count` آن ۰ باشد. می‌توانید با فراخوانی `Rc::downgrade` و ارسال یک reference به `Rc<T>`، یک weak reference به مقدار درون یک instance `Rc<T>` نیز ایجاد کنید. _Strong referenceها_ راهی هستند که می‌توانید مالکیت shared یک instance `Rc<T>` را داشته باشید. _Weak referenceها_ یک رابطهٔ مالکیت را بیان نمی‌کنند، و شمارش آن‌ها بر اینکه یک instance `Rc<T>` چه زمانی پاک می‌شود تأثیر نمی‌گذارد. آن‌ها باعث چرخهٔ reference نمی‌شوند، زیرا هر چرخه‌ای که شامل برخی weak referenceها باشد، به محض اینکه شمارش strong reference مقدارهای درگیر ۰ شود شکسته می‌شود.
@@ -68,6 +71,7 @@
 
 <a id="creating-a-tree-data-structure-a-node-with-child-nodes"></a>
 
+<span id="creating-a-tree-data-structure"></span>
 #### ایجاد یک ساختار دادهٔ Tree
 
 برای شروع، ما یک tree با nodeهایی خواهیم ساخت که از child nodeهای خود آگاه‌اند. یک struct به نام `Node` می‌سازیم که مقدار `i32` خود را و همچنین referenceهایی به child `Node` valueهای خود را نگه می‌دارد:
@@ -92,6 +96,7 @@
 
 ما `Rc<Node>` در `leaf` را clone می‌کنیم و آن را در `branch` ذخیره می‌کنیم، به این معنی که `Node` در `leaf` اکنون دو مالک دارد: `leaf` و `branch`. ما می‌توانیم از `branch` به `leaf` از طریق `branch.children` برسیم، اما راهی برای رسیدن از `leaf` به `branch` وجود ندارد. دلیل این است که `leaf` هیچ referenceی به `branch` ندارد و نمی‌داند که مرتبط‌اند. ما می‌خواهیم `leaf` بداند که `branch` parent آن است. این کار را در مرحلهٔ بعد انجام می‌دهیم.
 
+<span id="adding-a-reference-from-a-child-to-its-parent"></span>
 #### اضافه کردن یک Reference از یک Child به Parent آن
 
 برای آگاه کردن child node از parent خود، باید یک فیلد `parent` به تعریف struct `Node` خود اضافه کنیم. مشکل در تصمیم‌گیری دربارهٔ نوع `parent` است. می‌دانیم نمی‌تواند حاوی `Rc<T>` باشد، زیرا این کار یک چرخهٔ reference با `leaf.parent` که به `branch` اشاره می‌کند و `branch.children` که به `leaf` اشاره می‌کند ایجاد می‌کند، که باعث می‌شود مقدارهای `strong_count` آن‌ها هرگز ۰ نشوند.
@@ -136,6 +141,7 @@ children: RefCell { value: [] } }] } })
 
 عدم وجود خروجی بی‌نهایت نشان می‌دهد که این کد یک چرخهٔ reference ایجاد نکرده است. ما همچنین می‌توانیم این را با نگاه کردن به مقدارهایی که از فراخوانی `Rc::strong_count` و `Rc::weak_count` به‌دست می‌آوریم بگوییم.
 
+<span id="visualizing-changes-to-strong_count-and-weak_count"></span>
 #### تجسم تغییرات `strong_count` و `weak_count`
 
 بیایید نگاهی بیندازیم به اینکه مقدارهای `strong_count` و `weak_count` instanceهای `Rc<Node>` چگونه تغییر می‌کنند با ایجاد یک scope داخلی جدید و انتقال ساخت `branch` به آن scope. با انجام این کار، می‌توانیم ببینیم وقتی `branch` ساخته می‌شود و سپس وقتی از scope خارج می‌شود drop می‌شود چه اتفاقی می‌افتد. تغییرات در Listing 15-29 نشان داده شده‌اند.
@@ -156,6 +162,7 @@ children: RefCell { value: [] } }] } })
 
 همهٔ منطقی که شمارش‌ها و drop کردن مقدار را مدیریت می‌کند در `Rc<T>` و `Weak<T>` و پیاده‌سازی‌های آن‌ها از صفت `Drop` ساخته شده است. با مشخص کردن اینکه رابطهٔ از یک child به parent آن باید یک reference `Weak<T>` در تعریف `Node` باشد، می‌توانید parent nodeها را طوری داشته باشید که به child nodeها اشاره کنند و بالعکس بدون ایجاد یک چرخهٔ reference و memory leak.
 
+<span id="summary"></span>
 ## خلاصه
 
 این فصل پوشش داد چگونه از اشاره‌گرهای هوشمند برای ارائهٔ تضمین‌ها و trade-offهای متفاوت از آنچه راست به‌طور پیش‌فرض با referenceهای معمولی فراهم می‌کند استفاده کنیم. نوع `Box<T>` اندازهٔ شناخته‌شده‌ای دارد و به داده‌ای که روی heap تخصیص داده شده اشاره می‌کند. نوع `Rc<T>` شمارش تعداد referenceها به دادهٔ روی heap را نگه می‌دارد تا داده بتواند چند مالک داشته باشد. نوع `RefCell<T>` با interior mutability خود typeی به ما می‌دهد که وقتی به یک نوع immutable نیاز داریم اما باید یک مقدار داخلی آن نوع را تغییر دهیم می‌توانیم استفاده کنیم؛ همچنین قواعد borrowing را در زمان اجرا به جای زمان کامپایل اعمال می‌کند.

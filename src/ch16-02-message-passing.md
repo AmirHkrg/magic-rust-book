@@ -2,6 +2,7 @@
 
 <a id="using-message-passing-to-transfer-data-between-threads"></a>
 
+<span id="transfer-data-between-threads-with-message-passing"></span>
 ## انتقال داده بین threadها با ارسال پیام
 
 یکی از رویکردهای روزافزون برای تضمین همزمانی ایمن، ارسال پیام (message passing) است، که در آن threadها یا actorها با فرستادن پیام‌هایی که حاوی داده هستند با هم ارتباط برقرار می‌کنند. این ایده را می‌توان در شعاری از [مستندات زبان Go](https://golang.org/doc/effective_go.html#concurrency) دید:
@@ -75,6 +76,7 @@ Got: hi
 
 <a id="channels-and-ownership-transference"></a>
 
+<span id="transferring-ownership-through-channels"></span>
 ### انتقال مالکیت از طریق channelها
 
 قواعد مالکیت نقش حیاتی در ارسال پیام ایفا می‌کنند، زیرا به شما کمک می‌کنند کد ایمن و همزمان بنویسید. جلوگیری از خطاها در برنامه‌نویسی همزمان، مزیت فکر کردن به مالکیت در سراسر برنامه‌های راست شماست. بیایید آزمایشی انجام دهیم تا نشان دهیم channelها و مالکیت چگونه با هم کار می‌کنند تا از مشکلات جلوگیری کنند: تلاش خواهیم کرد از مقدار `val` در thread spawn‌شده _پس از_ اینکه آن را از طریق channel فرستادیم استفاده کنیم. کد در Listing 16-9 را کامپایل کنید تا ببینید چرا این کد مجاز نیست.
@@ -99,6 +101,7 @@ Got: hi
 
 <a id="sending-multiple-values-and-seeing-the-receiver-waiting"></a>
 
+<span id="sending-multiple-values"></span>
 ### ارسال چندین مقدار
 
 کد در Listing 16-8 کامپایل و اجرا شد، اما به‌وضوح نشان نداد که دو thread جداگانه از طریق channel با هم صحبت می‌کنند.
@@ -136,6 +139,7 @@ Got: thread
 
 <a id="creating-multiple-producers-by-cloning-the-transmitter"></a>
 
+<span id="creating-multiple-producers"></span>
 ### ایجاد چندین تولیدکننده
 
 پیش‌تر گفتیم `mpsc` مخفف _multiple producer, single consumer_ است. بیایید از `mpsc` استفاده کنیم و کد در Listing 16-10 را گسترش دهیم تا چندین thread بسازیم که همگی مقادیر را به یک receiver می‌فرستند. می‌توانیم این کار را با clone کردن transmitter انجام دهیم، همان‌طور که در Listing 16-11 نشان داده شده.

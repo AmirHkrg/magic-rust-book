@@ -1,3 +1,4 @@
+<span id="advanced-traits"></span>
 ## تریت‌های پیشرفته
 
 ما ابتدا در بخش [«تعریف behavior مشترک با
@@ -10,6 +11,7 @@
 <a id="specifying-placeholder-types-in-trait-definitions-with-associated-types"></a>
 <a id="associated-types"></a>
 
+<span id="defining-traits-with-associated-types"></span>
 ### تعریف تریت‌ها با انواع مرتبط (associated typeها)
 
 _انواع مرتبط_ (associated typeها) یک placeholder نوع را به یک تریت
@@ -97,6 +99,7 @@ document کردن نوع مرتبط در مستندات API یک practice خوب
 
 <a id="default-generic-type-parameters-and-operator-overloading"></a>
 
+<span id="using-default-generic-parameters-and-operator-overloading"></span>
 ### استفاده از پارامترهای نوع پیش‌فرض و operator overloading
 
 وقتی از type parameterهای جنریک استفاده می‌کنیم، می‌توانیم یک concrete
@@ -196,6 +199,7 @@ extension functionality تریت بدون break کردن کد پیاده‌سا�
 <a id="fully-qualified-syntax-for-disambiguation-calling-methods-with-the-same-name"></a>
 <a id="disambiguating-between-methods-with-the-same-name"></a>
 
+<span id="disambiguating-between-identically-named-methods"></span>
 ### تمایز بین متدهایی با نام یکسان
 
 هیچ چیز در راست جلوی داشتن متدی با نام یکسان توسط یک تریت با متد
@@ -362,6 +366,7 @@ caseهایی که چند پیاده‌سازی با نام یکسان وجود �
 
 <a id="using-supertraits-to-require-one-traits-functionality-within-another-trait"></a>
 
+<span id="using-supertraits"></span>
 ### استفاده از supertraitها
 
 گاهی ممکن است تعریف تریتی بنویسید که به تریت دیگری وابسته است: برای
@@ -450,6 +455,7 @@ constraintای که `OutlinePrint` نیاز دارد را برآورده می‌
 <a id="using-the-newtype-pattern-to-implement-external-traits-on-external-types"></a>
 <a id="using-the-newtype-pattern-to-implement-external-traits"></a>
 
+<span id="implementing-external-traits-with-the-newtype-pattern"></span>
 ### پیاده‌سازی تریت‌های خارجی با الگوی Newtype
 
 در بخش [«پیاده‌سازی یک تریت روی یک نوع»][implementing-a-trait-on-a-type]<!--

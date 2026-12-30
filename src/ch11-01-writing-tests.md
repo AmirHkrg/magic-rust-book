@@ -1,3 +1,4 @@
+<span id="how-to-write-tests"></span>
 ## چگونه تست بنویسیم
 
 _تست‌ها_ توابع راست هستند که verify می‌کنند کد non-test به شیوهٔ expected کار می‌کند. بدنهٔ توابع تست معمولاً این سه action را انجام می‌دهند:
@@ -12,6 +13,7 @@ _تست‌ها_ توابع راست هستند که verify می‌کنند کد 
 
 <a id="the-anatomy-of-a-test-function"></a>
 
+<span id="structuring-test-functions"></span>
 ### ساختار توابع تست
 
 در ساده‌ترین شکل، تست در راست تابعی است که با attribute `test` annotate شده. Attributeها metadata دربارهٔ pieceهای کد راست هستند؛ یک مثال attribute `derive` است که با structها در فصل ۵ استفاده کردیم. برای تبدیل تابع به تابع تست، `#[test]` را در خط قبل از `fn` اضافه کنید. وقتی تست‌های خود را با دستور `cargo test` اجرا می‌کنید، راست binary test runnerی می‌سازد که توابع annotate‌شده را اجرا می‌کند و گزارش می‌دهد آیا هر تابع تست pass یا fail شده.
@@ -122,6 +124,7 @@ check the line number of the panic matches the line number in the following para
 
 <a id="checking-results-with-the-assert-macro"></a>
 
+<span id="checking-results-with-assert"></span>
 ### بررسی نتایج با `assert!`
 
 Macro `assert!`، فراهم‌شده توسط کتابخانهٔ استاندارد، وقتی می‌خواهید تضمین کنید که conditionی در تست به `true` evaluate می‌شود مفید است. به macro `assert!` آرگومانی می‌دهیم که به Boolean evaluate می‌شود. اگر مقدار `true` باشد، هیچ اتفاقی نمی‌افتد و تست pass می‌شود. اگر مقدار `false` باشد، macro `assert!` `panic!` را فراخوانی می‌کند تا تست fail شود. استفاده از macro `assert!` به ما کمک می‌کند تضمین کنیم کد ما به شیوه‌ای که intend می‌کنیم کار می‌کند.
@@ -186,6 +189,7 @@ Indeed pass می‌شود! بیایید تست دیگری اضافه کنیم، 
 
 <a id="testing-equality-with-the-assert_eq-and-assert_ne-macros"></a>
 
+<span id="testing-equality-with-assert_eq-and-assert_ne"></span>
 ### تست کردن equality با `assert_eq!` و `assert_ne!`
 
 راه رایج برای verify کردن functionality تست برای equality بین نتیجهٔ کد under test و مقداری است که expect می‌کنید کد برگرداند. می‌توانید این کار را با استفاده از macro `assert!` و پاس دادن expression استفاده‌کننده از عملگر `==` انجام دهید. با این حال، این آنقدر تست رایجی است که کتابخانهٔ استاندارد pair macro—`assert_eq!` و `assert_ne!`—را برای انجام این تست به‌طور راحت‌تر فراهم می‌کند. این macroها دو آرگومان را به ترتیب برای equality یا inequality مقایسه می‌کنند. همچنین وقتی assertion fail می‌شود دو مقدار را چاپ می‌کنند که تشخیص _چرا_ تست fail شد را آسان‌تر می‌سازد؛ برعکس، macro `assert!` تنها نشان می‌دهد که مقدار `false` برای expression `==` گرفته، بدون چاپ مقادیری که به `false` value منجر شدند.
@@ -228,6 +232,7 @@ Macro `assert_ne!` وقتی دو مقداری که به آن می‌دهیم ب�
 
 در زیر سطح، macroهای `assert_eq!` و `assert_ne!` به ترتیب از عملگرهای `==` و `!=` استفاده می‌کنند. وقتی assertionها fail می‌شوند، این macroها آرگومان‌های خود را با استفاده از debug formatting چاپ می‌کنند، به این معنی که مقادیر مقایسه‌شده باید traitهای `PartialEq` و `Debug` را پیاده‌سازی کنند. تمام انواع primitive و بیشتر انواع کتابخانهٔ استاندارد این traitها را پیاده‌سازی می‌کنند. برای structها و enumهایی که خودتان تعریف می‌کنید، باید `PartialEq` را برای assert کردن equality آن انواع پیاده‌سازی کنید. همچنین باید `Debug` را پیاده‌سازی کنید تا مقادیر را وقتی assertion fail می‌شود چاپ کنید. چون هر دو trait traitهای derivable هستند، همان‌طور که در list 5-12 فصل ۵ ذکر شد، این معمولاً به سادگی افزودن annotation `#[derive(PartialEq, Debug)]` به تعریف struct یا enum شماست. پیوست C، [«Derivable Traits»][derivable-traits]<!-- ignore -->، برای جزئیات بیشتر دربارهٔ این و دیگر traitهای derivable را ببینید.
 
+<span id="adding-custom-failure-messages"></span>
 ### افزودن پیام‌های failure سفارشی
 
 همچنین می‌توانید پیام سفارشی‌ای برای چاپ شدن با پیام failure به‌عنوان آرگومان‌های اختیاری به macroهای `assert!`، `assert_eq!` و `assert_ne!` اضافه کنید. هر آرگومان مشخص‌شده after آرگومان‌های required به macro `format!` (بحث‌شده در [«Concatenating with `+` or `format!`»][concatenating]<!-- ignore --> فصل ۸) پاس داده می‌شود، بنابراین می‌توانید format stringی که حاوی placeholderهای `{}` و مقدارهایی برای قرار گرفتن در آن placeholderها دارد پاس دهید. پیام‌های سفارشی برای مستندسازی اینکه assertion چه معنی دارد مفید هستند؛ وقتی تست fail می‌شود، idea بهتری دربارهٔ اینکه مشکل با کد چیست خواهید داشت.
@@ -268,6 +273,7 @@ requirementهای این برنامه هنوز agree نشده‌اند و ما p
 
 می‌توانیم مقداری را که در تست output actually گرفتیم ببینیم که به ما کمک می‌کند debug کنیم آنچه اتفاق افتاد به جای آنچه expect می‌کردیم اتفاق بیفتد.
 
+<span id="checking-for-panics-with-should_panic"></span>
 ### بررسی panicها با `should_panic`
 
 علاوه بر بررسی return valueها، مهم است بررسی کنیم که کد ما شرایط خطای را به شیوه‌ای که expect می‌کنیم مدیریت می‌کند. برای مثال، type `Guess` را که در فصل ۹، list 9-13 ایجاد کردیم در نظر بگیرید. کد دیگری که از `Guess` استفاده می‌کند به guarantee متکی است که نمونه‌های `Guess` تنها مقادیر بین ۱ و ۱۰۰ را خواهند داشت. می‌توانیم تستی بنویسیم که تضمین کند تلاش برای ایجاد نمونهٔ `Guess` با مقداری خارج از آن محدوده panic می‌کند.
@@ -330,6 +336,7 @@ Looks good! حال bugی را در کد خود با حذف conditionی که تا
 
 پیام failure نشان می‌دهد که این تست indeed به شکلی که expect می‌کردیم panic کرد، اما پیام panic حاوی string expected `less than or equal to 100` نبود. پیام panic که در این مورد گرفتیم `Guess value must be greater than or equal to 1, got 200` بود. حال می‌توانیم شروع به figuring out کنیم bug ما کجا است!
 
+<span id="using-resultt-e-in-tests"></span>
 ### استفاده از `Result<T, E>` در تست‌ها
 
 تمام تست‌های ما تا کنون وقتی fail می‌شوند panic می‌کنند. می‌توانیم همچنین تست‌هایی بنویسیم که از `Result<T, E>` استفاده می‌کنند! در اینجا تست list 11-1 است که برای استفاده از `Result<T, E>` و برگرداندن `Err` به جای panic بازنویسی شده:

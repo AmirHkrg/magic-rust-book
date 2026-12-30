@@ -1,3 +1,4 @@
+<span id="refactoring-to-improve-modularity-and-error-handling"></span>
 ## Refactoring برای بهبود modularity و error handling
 
 برای بهبود برنامهٔ خود، چهار problem را که با structure برنامه و نحوهٔ مدیریت potential errorها مرتبط هستند fix می‌کنیم. اول، تابع `main` ما اکنون دو task انجام می‌دهد: argumentها را parse می‌کند و فایل‌ها را می‌خواند. با رشد برنامه، تعداد taskهای separate که تابع `main` handle می‌کند افزایش می‌یابد. با کسب responsibility بیشتر توسط تابع، reason کردن دربارهٔ آن سخت‌تر، test کردن آن سخت‌تر و تغییر آن بدون break کردن یکی از بخش‌های آن سخت‌تر می‌شود. best است functionality را separate کنیم تا هر تابع responsible برای یک task باشد.
@@ -14,6 +15,7 @@
 
 <a id="separation-of-concerns-for-binary-projects"></a>
 
+<span id="separating-concerns-in-binary-projects"></span>
 ### Separating concerns در binary projectها
 
 problem سازمان‌دهی allocate کردن responsibility برای taskهای متعدد به تابع `main` در بسیاری از binary projectها common است. در نتیجه، بسیاری از برنامه‌نویسان راست مفید می‌یابند separate concernهای برنامهٔ binary را وقتی تابع `main` شروع به بزرگ شدن می‌کند split کنند. این فرآیند گام‌های زیر را دارد:
@@ -31,6 +33,7 @@ responsibilityهایی که after این فرآیند در تابع `main` با�
 
 این pattern دربارهٔ separating concernهاست: _main.rs_ running برنامه را handle می‌کند و _lib.rs_ تمام logic task at hand را handle می‌کند. چون نمی‌توانید تابع `main` را directly تست کنید، این structure به شما امکان می‌دهد تمام logic برنامهٔ خود را با move کردن آن از تابع `main` تست کنید. کدی که در تابع `main` باقی می‌ماند به اندازهٔ کافی کوچک خواهد بود تا correctness آن را با خواندن verify کنید. بیایید برنامهٔ خود را با دنبال کردن این فرآیند rework کنیم.
 
+<span id="extracting-the-argument-parser"></span>
 #### Extract کردن argument parser
 
 functionality برای parse کردن argumentها را به تابعی که `main` آن را فراخوانی می‌کند extract می‌کنیم. list 12-5 شروع جدید تابع `main` را نشان می‌دهد که تابع جدید `parse_config` را فراخوانی می‌کند که در _src/main.rs_ تعریف خواهیم کرد.
@@ -47,6 +50,7 @@ functionality برای parse کردن argumentها را به تابعی که `ma
 
 این rework ممکن است برای برنامهٔ کوچک ما overkill به نظر برسد، اما ما در گام‌های کوچک و incremental refactor می‌کنیم. پس از انجام این تغییر، برنامه را دوباره اجرا کنید تا verify کنید argument parsing همچنان کار می‌کند. بررسی progress اغلب خوب است تا شناسایی cause problemها وقتی رخ می‌دهند آسان‌تر شود.
 
+<span id="grouping-configuration-values"></span>
 #### گروه‌بندی مقادیر configuration
 
 می‌توانیم گام کوچک دیگری برای بهبود بیشتر تابع `parse_config` برداریم. در حال حاضر، tuple برمی‌گردانیم، اما سپس بلافاصله آن tuple را به بخش‌های individual again break می‌کنیم. این sign است که شاید abstraction درست را هنوز نداریم.
@@ -67,6 +71,7 @@ list 12-6 بهبودهای تابع `parse_config` را نشان می‌دهد.
 
 راه‌های بسیاری برای مدیریت دادهٔ `String` داریم؛ راحت‌ترین، اگرچه کمی inefficient، route فراخوانی متد `clone` روی مقادیر است. این کار copy کامل داده را برای ownership نمونهٔ `Config` ایجاد می‌کند که time و memory بیشتری از ذخیرهٔ reference به دادهٔ string می‌گیرد. با این حال، clone کردن داده همچنین کد ما را بسیار straightforward می‌سازد زیرا نیازی نیست lifetime referenceها را مدیریت کنیم؛ در این circumstance، صرف‌نظر کردن از کمی performance برای به دست آوردن simplicity trade-off worthwhile است.
 
+<span id="the-trade-offs-of-using-clone"></span>
 > ### trade-offهای استفاده از `clone`
 >
 > تمایلی در میان بسیاری از Rustaceanها برای avoid کردن استفاده از `clone` برای fix کردن problemهای ownership به دلیل runtime cost آن وجود دارد. در [فصل ۱۳][ch13]<!-- ignore -->، یاد می‌گیرید چگونه از methodهای efficientتر در این نوع situation استفاده کنید. اما فعلاً، کپی کردن چند string برای continue کردن progress خوب است زیرا این copyها را فقط یک بار انجام می‌دهید و file path و query string شما بسیار کوچک هستند. داشتن برنامهٔ working که کمی inefficient است بهتر از try کردن برای hyperoptimize کردن کد در اولین pass است. با کسب experience بیشتر با راست، شروع کردن با efficientترین solution آسان‌تر خواهد بود، اما فعلاً فراخوانی `clone` کاملاً acceptable است.
@@ -75,6 +80,7 @@ list 12-6 بهبودهای تابع `parse_config` را نشان می‌دهد.
 
 حال کد ما به‌طور clearتر convey می‌کند که `query` و `file_path` مرتبط هستند و purpose آن‌ها configure کردن نحوهٔ کار برنامه است. هر کدی که از این مقادیر استفاده می‌کند می‌داند آن‌ها را در نمونهٔ `config` در fieldهایی که برای purpose آن‌ها نام‌گذاری شده‌اند بیابد.
 
+<span id="creating-a-constructor-for-config"></span>
 #### ایجاد constructor برای `Config`
 
 تا اینجا، logic responsible برای parse کردن آرگومان‌های خط فرمان را از `main` extract کرده و در تابع `parse_config` قرار داده‌ایم. انجام این کار به ما کمک کرد ببینیم `query` و `file_path` مرتبط هستند و این relationship باید در کد ما convey شود. سپس struct `Config` را اضافه کردیم تا purpose مرتبط `query` و `file_path` را نام‌گذاری کند و بتوانیم نام مقادیر را به‌عنوان نام field struct از تابع `parse_config` برگردانیم.
@@ -91,6 +97,7 @@ list 12-6 بهبودهای تابع `parse_config` را نشان می‌دهد.
 
 ما `main` را where که `parse_config` را فراخوانی می‌کردیم به‌روزرسانی کردیم تا به جای آن `Config::new` را فراخوانی کند. نام `parse_config` را به `new` تغییر دادیم و آن را داخل بلوک `impl` منتقل کردیم که function `new` را با `Config` associate می‌کند. try کنید این کد را دوباره کامپایل کنید تا مطمئن شوید کار می‌کند.
 
+<span id="fixing-the-error-handling"></span>
 ### Fix کردن error handling
 
 حال روی fix کردن error handling خود کار می‌کنیم. یادآوری کنید تلاش برای دسترسی به مقادیر در vector `args` در index 1 یا index 2 باعث panic برنامه می‌شود اگر vector کمتر از سه item داشته باشد. برنامه را بدون هیچ آرگومانی امتحان کنید؛ به این شکل خواهد بود:
@@ -101,6 +108,7 @@ list 12-6 بهبودهای تابع `parse_config` را نشان می‌دهد.
 
 خط `index out of bounds: the len is 1 but the index is 1` پیام خطایی است که برای programmerها intended است. به end userهای ما کمک نمی‌کند بفهمند instead چه باید بکنند. بیایید حالا آن را fix کنیم.
 
+<span id="improving-the-error-message"></span>
 #### بهبود پیام خطا
 
 در list 12-8، checkی در تابع `new` اضافه می‌کنیم که slice را قبل از دسترسی به index 1 و index 2 بررسی می‌کند که به اندازهٔ کافی طولانی باشد. اگر slice به اندازهٔ کافی طولانی نباشد، برنامه panic می‌کند و پیام خطای بهتری نمایش می‌دهد.
@@ -127,6 +135,7 @@ list 12-6 بهبودهای تابع `parse_config` را نشان می‌دهد.
 
 <a id="returning-a-result-from-new-instead-of-calling-panic"></a>
 
+<span id="returning-a-result-instead-of-calling-panic"></span>
 #### برگرداندن `Result` به جای فراخوانی `panic!`
 
 به جای آن می‌توانیم مقدار `Result` برگردانیم که در success case نمونهٔ `Config` را contain می‌کند و در error case problem را describe می‌کند. همچنین نام تابع را از `new` به `build` تغییر می‌دهیم زیرا بسیاری از programmerها expect دارند functionهای `new` هرگز fail نکنند. وقتی `Config::build` به `main` communicate می‌کند، می‌توانیم از نوع `Result` برای signal دادن اینکه problemی بود استفاده کنیم. سپس می‌توانیم `main` را تغییر دهیم تا variant `Err` را به error عملی‌تری برای userهای ما بدون surrounding text دربارهٔ `thread 'main'` و `RUST_BACKTRACE` که فراخوانی `panic!` cause می‌کند تبدیل کند.
@@ -151,6 +160,7 @@ function `build` ما `Result` با نمونهٔ `Config` در success case و s
 
 <a id="calling-confignew-and-handling-errors"></a>
 
+<span id="calling-configbuild-and-handling-errors"></span>
 #### فراخوانی `Config::build` و مدیریت خطاها
 
 برای مدیریت error case و چاپ پیام user-friendly، باید `main` را به‌روزرسانی کنیم تا `Result` برگشتی از `Config::build` را مدیریت کند، همان‌طور که در list 12-10 نشان داده شده. ما همچنین responsibility exit کردن command line tool با nonzero error code را از `panic!` away می‌بریم و به جای آن آن را by hand implement می‌کنیم. nonzero exit status conventionی برای signal دادن به processی که برنامهٔ ما را فراخوانی کرده که برنامه با error state exit کرده است.
@@ -177,6 +187,7 @@ function `build` ما `Result` با نمونهٔ `Config` در success case و s
 
 <a id="extracting-logic-from-the-main-function"></a>
 
+<span id="extracting-logic-from-main"></span>
 ### Extract کردن logic از `main`
 
 حال که refactoring configuration parsing را به پایان رساندیم، به logic برنامه turn می‌کنیم. همان‌طور که در [«Separating Concerns in Binary Projects»](#separation-of-concerns-for-binary-projects)<!-- ignore --> بیان کردیم، functionی به نام `run` extract می‌کنیم که تمام logicی که right now در `main` است و با setting up configuration یا handling errorها مرتبط نیست را نگه می‌دارد. وقتی تمام شد، تابع `main` concise و آسان برای verify کردن by inspection خواهد بود و می‌توانیم برای تمام logic دیگر تست بنویسیم.
@@ -197,6 +208,7 @@ function `run` اکنون تمام logic باقی‌مانده از `main` را 
 
 <a id="returning-errors-from-the-run-function"></a>
 
+<span id="returning-errors-from-run"></span>
 #### برگرداندن خطاها از `run`
 
 با جدا شدن logic باقی‌ماندهٔ برنامه در function `run`، می‌توانیم error handling را بهبود دهیم، همان‌طور که با `Config::build` در list 12-9 انجام دادیم. به جای اجازه دادن به برنامه برای panic کردن با فراخوانی `expect`، function `run` `Result<T, E>` را وقتی چیزی اشتباه می‌شود برمی‌گرداند. این به ما امکان می‌دهد logic حول handling errorها را further در `main` در شیوهٔ user-friendly consolidate کنیم. list 12-12 تغییراتی را که برای signature و body `run` نیاز داریم نشان می‌دهد.
@@ -225,6 +237,7 @@ function `run` اکنون تمام logic باقی‌مانده از `main` را 
 
 راست به ما می‌گوید کد ما مقدار `Result` را ignore کرده و مقدار `Result` ممکن است نشان دهد errorی رخ داده. اما ما بررسی نمی‌کنیم آیا errorی بود یا نه و کامپایلر به ما یادآوری می‌کند که احتمالاً meant داشتیم error-handling code here داشته باشیم! بیایید حالا آن problem را rectify کنیم.
 
+<span id="handling-errors-returned-from-run-in-main"></span>
 #### مدیریت خطاها برگشتی از `run` در `main`
 
 ما errorها را بررسی و handle می‌کنیم با استفاده از techniqueای مشابه آنچه با `Config::build` در list 12-10 استفاده کردیم، اما با تفاوت کوچک:
@@ -239,6 +252,7 @@ function `run` اکنون تمام logic باقی‌مانده از `main` را 
 
 bodyهای `if let` و functionهای `unwrap_or_else` در هر دو case یکسان هستند: error را چاپ می‌کنیم و exit می‌کنیم.
 
+<span id="splitting-code-into-a-library-crate"></span>
 ### Split کردن کد به library crate
 
 پروژهٔ `minigrep` ما so far خوب به نظر می‌رسد! حال کد _src/main.rs_ را split می‌کنیم و برخی کد را در فایل _src/lib.rs_ قرار می‌دهیم. به این ترتیب، می‌توانیم کد را تست کنیم و فایل _src/main.rs_ با responsibilityهای کمتر داشته باشیم.

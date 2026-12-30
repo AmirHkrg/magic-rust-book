@@ -1,9 +1,11 @@
+<span id="pattern-syntax"></span>
 ## نحو پترن‌ها
 
 در این بخش، همهٔ نحوهٔ نوشتاری که در پترن‌ها معتبر است را گردآوری
 می‌کنیم و بحث می‌کنیم که چرا و چه زمانی ممکن است بخواهید از هر کدام
 استفاده کنید.
 
+<span id="matching-literals"></span>
 ### تطبیق با لیترال‌ها
 
 همان‌طور که در فصل ۶ دیدید، می‌توانید پترن‌ها را مستقیماً با
@@ -17,6 +19,7 @@
 وقتی مفید است که بخواهید کدتان در صورت دریافت یک مقدار concrete خاص
 کاری انجام دهد.
 
+<span id="matching-named-variables"></span>
 ### تطبیق با متغیرهای نام‌دار
 
 متغیرهای نام‌دار پترن‌های غیرقابل ردی هستند که با هر مقداری تطبیق
@@ -71,6 +74,7 @@ scope `y` داخلی نیز. آخرین `println!` مقدار
 <!-- Old headings. Do not remove or links may break. -->
 <a id="multiple-patterns"></a>
 
+<span id="matching-multiple-patterns"></span>
 ### تطبیق با چند پترن
 
 در عبارت‌های `match`، می‌توانید با استفاده از نحو `|` چند پترن را
@@ -85,6 +89,7 @@ _یا_ دارد، به این معنا که اگر مقدار `x` با هر یک
 
 این کد `one or two` را چاپ می‌کند.
 
+<span id="matching-ranges-of-values-with-"></span>
 ### تطبیق با بازه‌هایی از مقادیر با `..=`
 
 نحو `..=` به ما اجازه می‌دهد با یک بازهٔ inclusive از مقادیر تطبیق
@@ -115,6 +120,7 @@ _یا_ دارد، به این معنا که اگر مقدار `x` با هر یک
 
 راست می‌تواند بگوید `'c'` در بازهٔ اولین پترن است و `early ASCII letter` را چاپ می‌کند.
 
+<span id="destructuring-to-break-apart-values"></span>
 ### تجزیه برای شکستن مقادیر به بخش‌ها
 
 همچنین می‌توانیم از پترن‌ها برای تجزیهٔ structها، enumها و tupleها
@@ -125,6 +131,7 @@ _یا_ دارد، به این معنا که اگر مقدار `x` با هر یک
 
 <a id="destructuring-structs"></a>
 
+<span id="structs"></span>
 #### Structها
 
 Listing 19-12 یک struct `Point` با دو field به نام‌های `x` و `y` را
@@ -203,6 +210,7 @@ Listing 19-12 یک struct `Point` با دو field به نام‌های `x` و `y
 
 <a id="destructuring-enums"></a>
 
+<span id="enums"></span>
 #### Enumها
 
 ما در این کتاب enumها را تجزیه کرده‌ایم (برای مثال، Listing 6-5 در
@@ -246,6 +254,7 @@ Listing 19-12 یک struct `Point` با دو field به نام‌های `x` و `y
 
 <a id="destructuring-nested-structs-and-enums"></a>
 
+<span id="nested-structs-and-enums"></span>
 #### Structها و Enumهای تو در تو
 
 تاکنون، همهٔ مثال‌های ما structها یا enumها را یک سطح در عمق تطبیق
@@ -273,6 +282,7 @@ HSV در پیام `ChangeColor` پشتیبانی کند، همان‌طور که
 
 <a id="destructuring-structs-and-tuples"></a>
 
+<span id="structs-and-tuples"></span>
 #### Structها و Tupleها
 
 می‌توانیم پترن‌های تجزیه را به روش‌های حتی پیچیده‌تر ترکیب، تطبیق و
@@ -291,6 +301,7 @@ primitive را تجزیه می‌کنیم:
 تجزیه با پترن‌ها یک راه راحت برای استفاده از بخش‌های مقادیر، مانند
 مقدار هر field در یک struct، به‌صورت جدا از یکدیگر است.
 
+<span id="ignoring-values-in-a-pattern"></span>
 ### نادیده گرفتن مقادیر در یک پترن
 
 همان‌طور که دیده‌اید، گاهی مفید است که در یک پترن مقادیر را نادیده
@@ -307,6 +318,7 @@ primitive را تجزیه می‌کنیم:
 
 <a id="ignoring-an-entire-value-with-_"></a>
 
+<span id="an-entire-value-with-_"></span>
 #### یک مقدار کامل با `_`
 
 ما از underscore به‌عنوان یک پترن wildcard استفاده کرده‌ایم که با هر
@@ -340,6 +352,7 @@ signature را تغییر می‌دهید تا آن پارامتر استفاد�
 
 <a id="ignoring-parts-of-a-value-with-a-nested-_"></a>
 
+<span id="parts-of-a-value-with-a-nested-_"></span>
 #### بخش‌هایی از یک مقدار با `_` تو در تو
 
 همچنین می‌توانیم `_` را درون یک پترن دیگر استفاده کنیم تا فقط بخشی
@@ -390,6 +403,7 @@ signature را تغییر می‌دهید تا آن پارامتر استفاد�
 
 <a id="ignoring-an-unused-variable-by-starting-its-name-with-_"></a>
 
+<span id="an-unused-variable-by-starting-its-name-with-_"></span>
 #### یک متغیر استفاده‌نشده با شروع نام آن با `_`
 
 اگر متغیری ایجاد کنید اما آن را هیچ‌جا استفاده نکنید، راست معمولاً
@@ -444,6 +458,7 @@ move نمی‌شود.
 
 <a id="ignoring-remaining-parts-of-a-value-with-"></a>
 
+<span id="remaining-parts-of-a-value-with-"></span>
 #### بخش‌های باقی‌ماندهٔ یک مقدار با `..`
 
 با مقادیری که بخش‌های زیادی دارند، می‌توانیم از نحو `..` استفاده
@@ -516,6 +531,7 @@ structهایی کار می‌کنیم که fieldهای زیادی دارند د�
 
 <a id="extra-conditionals-with-match-guards"></a>
 
+<span id="adding-conditionals-with-match-guards"></span>
 ### افزودن شرط‌ها با Match Guardها
 
 یک _match guard_ یک شرط `if` اضافی است که پس از پترن در یک شاخهٔ
@@ -624,6 +640,7 @@ guard `if y` برابر `false` است، پس اولین شاخه انتخاب �
 
 <a id="-bindings"></a>
 
+<span id="using--bindings"></span>
 ### استفاده از bindها با `@`
 
 عملگر _at_ `@` به ما اجازه می‌دهد متغیری ایجاد کنیم که هم‌زمان با
@@ -661,6 +678,7 @@ guard `if y` برابر `false` است، پس اولین شاخه انتخاب �
 استفاده از `@` به ما اجازه می‌دهد یک مقدار را آزمایش کنیم و آن را در
 یک متغیر درون یک پترن ذخیره کنیم.
 
+<span id="summary"></span>
 ## خلاصه
 
 پترن‌های راست در تمایز بین انواع مختلف داده بسیار مفیدند. وقتی در

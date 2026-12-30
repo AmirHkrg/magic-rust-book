@@ -1,3 +1,4 @@
+<span id="refcellt-and-the-interior-mutability-pattern"></span>
 ## `RefCell<T>` و الگوی Interior Mutability
 
 _Interior mutability_ یک الگوی طراحی در راست است که به شما اجازه می‌دهد داده را تغییر دهید حتی وقتی به آن داده referenceهای immutable وجود دارند؛ به‌طور معمول، این عمل توسط قواعد borrowing ممنوع است. برای تغییر دادن داده، الگو از کد `unsafe` داخل یک ساختار داده استفاده می‌کند تا قواعد معمول راست دربارهٔ mutation و borrowing را کمی خم کند. کد unsafe به کامپایلر می‌گوید ما قواعد را به‌جای اعتماد به کامپایلر برای بررسی، به‌صورت دستی بررسی می‌کنیم؛ در فصل ۲۰ بیشتر دربارهٔ کد unsafe بحث خواهیم کرد.
@@ -10,6 +11,7 @@ _Interior mutability_ یک الگوی طراحی در راست است که به 
 
 <a id="enforcing-borrowing-rules-at-runtime-with-refcellt"></a>
 
+<span id="enforcing-borrowing-rules-at-runtime"></span>
 ### اعمال قواعد borrowing در زمان اجرا
 
 برخلاف `Rc<T>`، نوع `RefCell<T>` نمایندهٔ مالکیت واحد روی دادهٔ که نگه می‌دارد است. پس چه چیزی `RefCell<T>` را از نوعی مانند `Box<T>` متفاوت می‌کند؟ قواعد borrowing را که در فصل ۴ آموختید به یاد بیاورید:
@@ -39,6 +41,7 @@ _Interior mutability_ یک الگوی طراحی در راست است که به 
 
 <a id="interior-mutability-a-mutable-borrow-to-an-immutable-value"></a>
 
+<span id="using-interior-mutability"></span>
 ### استفاده از Interior Mutability
 
 یک پیامد قواعد borrowing این است که وقتی مقدار immutable دارید، نمی‌توانید آن را به‌صورت mutable borrow کنید. برای مثال، این کد کامپایل نمی‌شود:
@@ -61,6 +64,7 @@ _Interior mutability_ یک الگوی طراحی در راست است که به 
 
 <a id="a-use-case-for-interior-mutability-mock-objects"></a>
 
+<span id="testing-with-mock-objects"></span>
 #### آزمایش با Mock Objectها
 
 گاهی در حین آزمایش، برنامه‌نویس از یک نوع به‌جای نوع دیگر استفاده می‌کند تا رفتار خاصی را مشاهده کرده و assert کند که به‌درستی پیاده‌سازی شده است. این نوع جایگزین _test double_ نامیده می‌شود. آن را در معنای stunt double در فیلم‌سازی تصور کنید، که در آن شخصی جایگزین بازیگر می‌شود تا صحنهٔ به‌ویژه مشکلی را انجام دهد. Test doubleها در حین اجرای آزمایش‌ها جایگزین انواع دیگر می‌شوند. _Mock object_ها انواع خاصی از test doubleها هستند که آنچه در حین آزمایش رخ می‌دهد را ضبط می‌کنند تا بتوانید assert کنید که اقدامات صحیح انجام شده‌اند.
@@ -125,6 +129,7 @@ _Interior mutability_ یک الگوی طراحی در راست است که به 
 
 <a id="keeping-track-of-borrows-at-runtime-with-refcellt"></a>
 
+<span id="tracking-borrows-at-runtime"></span>
 #### پیگیری borrowingها در زمان اجرا
 
 وقتی referenceهای immutable و mutable ایجاد می‌کنیم، به‌ترتیب از syntax `&` و `&mut` استفاده می‌کنیم. با `RefCell<T>`، از متدهای `borrow` و `borrow_mut` استفاده می‌کنیم که بخشی از safe API متعلق به `RefCell<T>` هستند. متد `borrow` smart pointer type `Ref<T>` را برمی‌گرداند، و `borrow_mut` smart pointer type `RefMut<T>` را برمی‌گرداند. هر دو type trait `Deref` را پیاده‌سازی می‌کنند، بنابراین می‌توانیم آن‌ها را مانند referenceهای معمولی رفتار دهیم.
@@ -156,6 +161,7 @@ _Interior mutability_ یک الگوی طراحی در راست است که به 
 <a id="having-multiple-owners-of-mutable-data-by-combining-rc-t-and-ref-cell-t"></a>
 <a id="allowing-multiple-owners-of-mutable-data-with-rct-and-refcellt"></a>
 
+<span id="allowing-multiple-owners-of-mutable-data"></span>
 ### اجازه دادن به چند مالک برای دادهٔ mutable
 
 یک روش رایج برای استفاده از `RefCell<T>` ترکیب آن با `Rc<T>` است. به یاد بیاورید `Rc<T>` به شما اجازه می‌دهد چند مالک برای دادهٔ داشته باشید، اما تنها دسترسی immutable به آن داده را می‌دهد. اگر `Rc<T>`ی داشته باشید که `RefCell<T>` را نگه می‌دارد، می‌توانید مقداری به‌دست آورید که چند مالک داشته باشد _و_ بتوانید آن را تغییر دهید!

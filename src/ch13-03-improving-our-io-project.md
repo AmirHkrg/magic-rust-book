@@ -1,7 +1,9 @@
+<span id="improving-our-io-project"></span>
 ## بهبود پروژهٔ I/O ما
 
 با این دانش جدید دربارهٔ ایتریتورها، می‌توانیم پروژهٔ I/O فصل ۱۲ را با به‌کارگیری ایتریتورها بهبود دهیم تا جاهایی از کد شفاف‌تر و مختصرتر شوند. بیایید ببینیم ایتریتورها چگونه پیاده‌سازی تابع `Config::build` و تابع `search` را بهبود می‌دهند.
 
+<span id="removing-a-clone-using-an-iterator"></span>
 ### حذف یک `clone` با استفاده از ایتریتور
 
 در Listing 12-6، کدی افزودیم که یک slice از مقادیر `String` را می‌گرفت و یک نمونه از struct `Config` را با indexing در slice و clone کردن مقادیر ایجاد می‌کرد، تا struct `Config` صاحب آن مقادیر شود. در Listing 13-17، پیاده‌سازی تابع `Config::build` را همان‌طور که در Listing 12-23 بود بازتولید کرده‌ایم.
@@ -22,6 +24,7 @@
 
 وقتی `Config::build` مالکیت ایتریتور را بگیرد و دیگر از عملیات indexing که borrow می‌کنند استفاده نکند، می‌توانیم مقادیر `String` را از ایتریتور به `Config` منتقل کنیم (move) به جای فراخوانی `clone` و انجام یک allocation جدید.
 
+<span id="using-the-returned-iterator-directly"></span>
 #### استفادهٔ مستقیم از ایتریتور برگردانده‌شده
 
 فایل _src/main.rs_ پروژهٔ I/O خود را باز کنید که باید به این شکل باشد:
@@ -64,6 +67,7 @@
 
 <a id="using-iterator-trait-methods-instead-of-indexing"></a>
 
+<span id="using-iterator-trait-methods"></span>
 #### استفاده از متدهای trait `Iterator`
 
 در مرحلهٔ بعد، بدنهٔ `Config::build` را fix می‌کنیم. چون `args` trait `Iterator` را پیاده‌سازی می‌کند، می‌دانیم که می‌توانیم متد `next` را روی آن فراخوانی کنیم! Listing 13-20 کد Listing 12-23 را به استفاده از متد `next` به‌روزرسانی می‌کند.
@@ -82,6 +86,7 @@
 
 <a id="making-code-clearer-with-iterator-adapters"></a>
 
+<span id="clarifying-code-with-iterator-adapters"></span>
 ### شفاف‌سازی کد با iterator adapterها
 
 می‌توانیم از ایتریتورها در تابع `search` در پروژهٔ I/O خود نیز استفاده کنیم که در Listing 13-21 همان‌طور که در Listing 12-19 بود بازتولید شده است.
@@ -112,6 +117,7 @@
 
 <a id="choosing-between-loops-or-iterators"></a>
 
+<span id="choosing-between-loops-and-iterators"></span>
 ### انتخاب بین حلقه‌ها و ایتریتورها
 
 سؤال منطقی بعدی این است که در کد خود کدام style را انتخاب کنید و چرا: پیاده‌سازی اصلی در Listing 13-21 یا نسخهٔ استفاده از ایتریتورها در Listing 13-22 (با فرض اینکه پیش از برگرداندن ایتریتور، تمام نتایج را collect می‌کنیم). بیشتر برنامه‌نویسان راست ترجیح می‌دهند از style ایتریتور استفاده کنند. اوایل کار با آن کمی سخت‌تر است، اما وقتی حس adapterهای مختلف ایتریتور و آنچه را که انجام می‌دهند بگیرید، ایتریتورها می‌توانند درک آسان‌تری داشته باشند. به جای ور رفتن با بخش‌های مختلف حلقه و ساختن vectorهای جدید، کد روی هدف high-level حلقه تمرکز می‌کند. این برخی از کد common را abstract می‌کند تا دیدن مفاهیمی که برای این کد unique هستند، مانند شرط filtering که هر عنصر در ایتریتور باید از آن عبور کند، آسان‌تر شود.

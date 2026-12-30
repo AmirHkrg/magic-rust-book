@@ -1,3 +1,4 @@
+<span id="the-slice-type"></span>
 ## نوع Slice
 
 _Sliceها_ به شما امکان می‌دهند به دنبالهٔ contiguous عناصر در یک [کالکشن](ch08-00-common-collections.md)<!-- ignore --> reference بدهید. یک slice نوعی reference است، بنابراین مالکیت ندارد.
@@ -66,6 +67,7 @@ fn second_word(s: &String) -> (usize, usize) {
 
 خوشبختانه، راست راه‌حلی برای این مشکل دارد: string sliceها.
 
+<span id="string-slices"></span>
 ### String Sliceها
 
 یک _string slice_ reference به دنبالهٔ contiguous عناصر `String` است و به این شکل به نظر می‌رسد:
@@ -157,6 +159,7 @@ fn second_word(s: &String) -> &str {
 
 <a id="string-literals-are-slices"></a>
 
+<span id="string-literals-as-slices"></span>
 #### String Literalها به‌عنوان Sliceها
 
 به یاد دارید گفتیم string literalها داخل باینری ذخیره می‌شوند. اکنون که sliceها را می‌دانیم، می‌توانیم string literalها را به‌درستی بفهمیم:
@@ -167,6 +170,7 @@ let s = "Hello, world!";
 
 نوع `s` در اینجا `&str` است: sliceای که به آن نقطهٔ خاص باینری اشاره می‌کند. این همچنین است که چرا string literalها تغییرناپذیرند؛ `&str` immutable reference است.
 
+<span id="string-slices-as-parameters"></span>
 #### String Sliceها به‌عنوان پارامترها
 
 دانستن اینکه می‌توانید sliceهای literalها و مقادیر `String` بگیرید ما را به یک بهبود دیگر در `first_word` می‌رساند و آن signature آن است:
@@ -197,6 +201,7 @@ fn first_word(s: &String) -> &str {
 
 </Listing>
 
+<span id="other-slices"></span>
 ### Sliceهای دیگر
 
 String sliceها، همان‌طور که ممکن است حدس بزنید، خاص رشته‌ها هستند. اما نوع slice کلی‌تری نیز وجود دارد. این array را در نظر بگیرید:
@@ -217,6 +222,7 @@ assert_eq!(slice, &[2, 3]);
 
 این slice نوع `&[i32]` دارد. همان‌طور که string sliceها کار می‌کنند کار می‌کند، با ذخیرهٔ reference به اولین عنصر و طول. این نوع slice را برای انواع کالکشن‌های دیگر استفاده خواهید کرد. ما این کالکشن‌ها را با جزئیات بررسی خواهیم کرد وقتی در فصل ۸ دربارهٔ vectorها صحبت می‌کنیم.
 
+<span id="summary"></span>
 ## خلاصه
 
 مفاهیم مالکیت، قرض‌گیری و sliceها امنیت حافظه را در برنامه‌های راست در زمان کامپایل تضمین می‌کنند. زبان راست به شما کنترل بر استفاده حافظهٔ خود را به همان شیوهٔ دیگر زبان‌های برنامه‌نویسی سیستمی می‌دهد. اما داشتن مالک داده که به‌طور خودکار داده را وقتی مالک از scope خارج می‌شود پاکسازی می‌کند به این معنی است که نیازی ندارید کد اضافی برای به دست آوردن این کنترل بنویسید و دیباگ کنید.

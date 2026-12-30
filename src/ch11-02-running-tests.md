@@ -1,3 +1,4 @@
+<span id="controlling-how-tests-are-run"></span>
 ## کنترل نحوهٔ اجرای تست‌ها
 
 درست مانند اینکه `cargo run` کد شما را کامپایل و سپس binary حاصل را اجرا می‌کند، `cargo test` کد شما را در test mode کامپایل و binary test حاصل را اجرا می‌کند. behavior پیش‌فرض binary تولیدشده توسط `cargo test` اجرای تمام تست‌ها به‌طور parallel و capture کردن output تولیدشده در طول اجرای تست است که از نمایش output جلوگیری می‌کند و خواندن output مرتبط با نتایج تست را آسان‌تر می‌سازد. با این حال، می‌توانید گزینه‌های command line را برای تغییر این behavior پیش‌فرض مشخص کنید.
@@ -6,6 +7,7 @@
 
 [tests]: https://doc.rust-lang.org/rustc/tests/index.html
 
+<span id="running-tests-in-parallel-or-consecutively"></span>
 ### اجرای تست‌ها به‌طور parallel یا متوالی
 
 وقتی تست‌های متعددی اجرا می‌کنید، به‌طور پیش‌فرض آن‌ها با استفاده از threadها به‌طور parallel اجرا می‌شوند، به این معنی که سریع‌تر به پایان می‌رسند و feedback زودتر می‌گیرید. چون تست‌ها همزمان اجرا می‌شوند، باید مطمئن شوید تست‌های شما به یکدیگر یا به هر state مشترکی، از جمله environment مشترک مانند current working directory یا environment variableها وابسته نیستند.
@@ -20,6 +22,7 @@ $ cargo test -- --test-threads=1
 
 تعداد test threadها را به `1` تنظیم می‌کنیم و به برنامه می‌گوییم از هیچ parallelismی استفاده نکند. اجرای تست‌ها با یک thread طولانی‌تر از اجرای آن‌ها به‌طور parallel خواهد بود، اما تست‌ها اگر state مشترک داشته باشند در کار یکدیگر تداخل نمی‌کنند.
 
+<span id="showing-function-output"></span>
 ### نمایش خروجی تابع
 
 به‌طور پیش‌فرض، اگر تستی pass شود، کتابخانهٔ تست راست هر چیزی را که به standard output چاپ شده capture می‌کند. برای مثال، اگر در تست `println!` فراخوانی کنیم و تست pass شود، output `println!` را در terminal نمی‌بینیم؛ تنها خطی که نشان می‌دهد تست pass شده را می‌بینیم. اگر تستی fail شود، هر آنچه به standard output چاپ شده را به‌علاوهٔ بقیهٔ پیام failure می‌بینیم.
@@ -54,6 +57,7 @@ $ cargo test -- --show-output
 {{#include ../listings/ch11-writing-automated-tests/output-only-01-show-output/output.txt}}
 ```
 
+<span id="running-a-subset-of-tests-by-name"></span>
 ### اجرای زیرمجموعهٔ تست‌ها با نام
 
 اجرای full test suite گاهی وقت‌گیر است. اگر روی کد در بخش خاصی کار می‌کنید، ممکن است بخواهید تنها تست‌های مربوط به آن کد را اجرا کنید. می‌توانید با پاس دادن `cargo test` نام یا نام‌های تست(های)ی که می‌خواهید اجرا کنید به‌عنوان آرگومان انتخاب کنید کدام تست‌ها اجرا شوند.
@@ -74,6 +78,7 @@ $ cargo test -- --show-output
 {{#include ../listings/ch11-writing-automated-tests/listing-11-11/output.txt}}
 ```
 
+<span id="running-single-tests"></span>
 #### اجرای تست‌های تکی
 
 می‌توانیم نام هر تابع تست را به `cargo test` پاس دهیم تا تنها آن تست اجرا شود:
@@ -86,6 +91,7 @@ $ cargo test -- --show-output
 
 نمی‌توانیم نام‌های چند تست را به این شکل مشخص کنیم؛ تنها اولین مقدار داده‌شده به `cargo test` استفاده می‌شود. اما راهی برای اجرای چند تست وجود دارد.
 
+<span id="filtering-to-run-multiple-tests"></span>
 #### فیلتر کردن برای اجرای چند تست
 
 می‌توانیم بخشی از نام تست را مشخص کنیم و هر تستی که نامش با آن مقدار match شود اجرا خواهد شد. برای مثال، چون نام دو تست ما حاوی `add` است، می‌توانیم آن دو را با اجرای `cargo test add` اجرا کنیم:
@@ -100,6 +106,7 @@ $ cargo test -- --show-output
 
 <a id="ignoring-some-tests-unless-specifically-requested"></a>
 
+<span id="ignoring-tests-unless-specifically-requested"></span>
 ### نادیده گرفتن تست‌ها مگر اینکه به‌طور خاص درخواست شوند
 
 گاهی چند تست خاص می‌توانند برای اجرا بسیار time-consuming باشند، بنابراین ممکن است بخواهید آن‌ها را در بیشتر اجرای `cargo test` exclude کنید. به جای فهرست کردن به‌عنوان آرگومان تمام تست‌هایی که می‌خواهید اجرا کنید، می‌توانید تست‌های time-consuming را با استفاده از attribute `ignore` annotate کنید تا آن‌ها را exclude کنید، به این شکل:

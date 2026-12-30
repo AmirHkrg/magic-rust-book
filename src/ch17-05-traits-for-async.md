@@ -2,6 +2,7 @@
 
 <a id="digging-into-the-traits-for-async"></a>
 
+<span id="a-closer-look-at-the-traits-for-async"></span>
 ## نگاهی دقیق‌تر به traitهای Async
 
 در طول این فصل، traitهای `Future`، `Stream` و `StreamExt` را به شیوه‌های
@@ -16,6 +17,7 @@
 
 <a id="future"></a>
 
+<span id="the-future-trait"></span>
 ### trait `Future`
 
 بیایید با نگاهی دقیق‌تر به نحوهٔ کار trait `Future` شروع کنیم. راست آن را
@@ -126,6 +128,7 @@ runtime می‌داند فیوچر _آماده_ است و آن را پیش می�
 <a id="pinning-and-the-pin-and-unpin-traits"></a>
 <a id="the-pin-and-unpin-traits"></a>
 
+<span id="the-pin-type-and-the-unpin-trait"></span>
 ### type `Pin` و trait `Unpin`
 
 در Listing 17-13، از macro `trpl::join!` برای await کردن سه فیوچر استفاده
@@ -444,6 +447,7 @@ traitها را در پیامهای error می‌بینید، اکنون ایده
 > [4][pinning]<!-- ignore --> از
 > [_Asynchronous Programming in Rust_][async-book] مراجعه کنید.
 
+<span id="the-stream-trait"></span>
 ### trait `Stream`
 
 اکنون که grasp عمیق‌تری از traitهای `Future`، `Pin` و `Unpin` دارید،

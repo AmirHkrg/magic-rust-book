@@ -2,6 +2,7 @@
 
 <a id="using-trait-objects-that-allow-for-values-of-different-types"></a>
 
+<span id="using-trait-objects-to-abstract-over-shared-behavior"></span>
 ## استفاده از Trait Objectها برای انتزاع روی رفتار مشترک
 
 در فصل ۸، اشاره کردیم که یکی از محدودیت‌های vectorها این است که فقط
@@ -41,6 +42,7 @@ draw کردن هستند ایجاد کنند: برای مثال، یک programme
 که به کاربران اجازهٔ ایجاد typeهای جدید سازگار با library را بدهد به راه
 دیگری نیاز داریم.
 
+<span id="defining-a-trait-for-common-behavior"></span>
 ### تعریف یک صفت برای رفتار مشترک
 
 برای پیاده‌سازی behaviorی که می‌خواهیم `gui` داشته باشد، صفتی به نام `Draw`
@@ -130,6 +132,7 @@ monomorphized خواهند شد.
 خود دارد. ببینیم این چگونه کار می‌کند و سپس دربارهٔ implications کارایی
 runtime صحبت خواهیم کرد.
 
+<span id="implementing-the-trait"></span>
 ### پیاده‌سازی صفت
 
 حال چند type که صفت `Draw` را پیاده‌سازی می‌کنند اضافه می‌کنیم. type `Button`
@@ -232,6 +235,7 @@ vector `components`، `Screen` را طوری تعریف کرده‌ایم که �
 
 <a id="trait-objects-perform-dynamic-dispatch"></a>
 
+<span id="performing-dynamic-dispatch"></span>
 ### انجام Dynamic Dispatch
 
 به یاد داشته باشید در [«Performance of Code Using

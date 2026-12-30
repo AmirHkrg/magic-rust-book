@@ -1,3 +1,4 @@
+<span id="defining-and-instantiating-structs"></span>
 ## تعریف و نمونه‌سازی Structها
 
 Structها شبیه tupleها هستند، که در بخش [«نوع Tuple»][tuples]<!-- ignore --> بحث شدند، در اینکه هر دو چندین مقدار مرتبط را نگه می‌دارند. مانند tupleها، بخش‌های یک struct می‌توانند انواع متفاوتی داشته باشند. برخلاف tupleها، در struct شما هر بخش داده را نام‌گذاری می‌کنید تا روشن باشد مقادیر چه معنایی دارند. افزودن این نام‌ها به این معنی است که structها از tupleها انعطاف‌پذیرترند: نیازی ندارید به ترتیب داده برای مشخص یا دسترسی به مقادیر یک نمونه تکیه کنید.
@@ -50,6 +51,7 @@ list 5-4 تابع `build_user` را نشان می‌دهد که نمونهٔ `Us
 
 <a id="using-the-field-init-shorthand-when-variables-and-fields-have-the-same-name"></a>
 
+<span id="using-the-field-init-shorthand"></span>
 ### استفاده Field Init Shorthand
 
 از آنجا که نام‌های پارامتر و نام‌های field struct دقیقاً در list 5-4 یکسان هستند، می‌توانیم از syntax _field init shorthand_ برای بازنویسی `build_user` استفاده کنیم تا دقیقاً همان رفتار را داشته باشد اما بدون تکرار `username` و `email`، همان‌طور که در list 5-5 نشان داده شده.
@@ -68,6 +70,7 @@ list 5-4 تابع `build_user` را نشان می‌دهد که نمونهٔ `Us
 
 <a id="creating-instances-from-other-instances-with-struct-update-syntax"></a>
 
+<span id="creating-instances-with-struct-update-syntax"></span>
 ### ایجاد نمونه‌ها با Struct Update Syntax
 
 اغلب مفید است که نمونهٔ جدیدی از struct بسازیم که بیشتر مقادیر را از نمونهٔ دیگری از همان نوع شامل شود، اما برخی را تغییر دهد. می‌توانید این کار را با struct update syntax انجام دهید.
@@ -100,6 +103,7 @@ list 5-4 تابع `build_user` را نشان می‌دهد که نمونهٔ `Us
 
 <a id="using-tuple-structs-without-named-fields-to-create-different-types"></a>
 
+<span id="creating-different-types-with-tuple-structs"></span>
 ### ایجاد انواع مختلف با Tuple Structها
 
 راست همچنین structهایی را پشتیبانی می‌کند که شبیه tupleها به نظر می‌رسند، به نام _tuple struct_ها. tuple structها معنای اضافی‌ای که نام struct فراهم می‌کند را دارند اما نام‌هایی مرتبط با fieldهای خود ندارند؛ در عوض، فقط انواع fieldها را دارند. tuple structها مفید هستند وقتی می‌خواهید کل tuple را نام‌گذاری کنید و tuple را نوعی متفاوت از tupleهای دیگر بسازید و وقتی نام‌گذاری هر field مانند struct عادی verbose یا redundant خواهد بود.
@@ -120,6 +124,7 @@ list 5-4 تابع `build_user` را نشان می‌دهد که نمونهٔ `Us
 
 <a id="unit-like-structs-without-any-fields"></a>
 
+<span id="defining-unit-like-structs"></span>
 ### تعریف Unit-Like Structها
 
 همچنین می‌توانید structهایی تعریف کنید که هیچ fieldی ندارند! این‌ها _unit-like struct_ها نامیده می‌شوند زیرا شبیه `()`، نوع unit که در بخش [«نوع Tuple»][tuples]<!-- ignore --> ذکر کردیم، رفتار می‌کنند. unit-like structها می‌توانند مفید باشند وقتی نیاز دارید traitی را روی نوعی پیاده‌سازی کنید اما هیچ داده‌ای ندارید که بخواهید در خود نوع ذخیره کنید. ما در فصل ۱۰ traitها را بررسی خواهیم کرد. در اینجا مثالی از اعلان و نمونه‌سازی unit struct به نام `AlwaysEqual`:
@@ -134,6 +139,7 @@ list 5-4 تابع `build_user` را نشان می‌دهد که نمونهٔ `Us
 
 برای تعریف `AlwaysEqual`، از کلیدواژهٔ `struct`، نام مورد نظر و سپس semicolon استفاده می‌کنیم. نیازی به آکولاد یا پرانتز نیست! سپس می‌توانیم نمونهٔ `AlwaysEqual` را در متغیر `subject` به شیوهٔ مشابه بگیریم: با استفاده نامی که تعریف کردیم، بدون آکولاد یا پرانتز. تصور کنید بعداً رفتاری برای این نوع پیاده‌سازی خواهیم کرد که هر نمونهٔ `AlwaysEqual` همیشه با هر نمونهٔ هر نوع دیگری برابر است، شاید برای داشتن نتیجهٔ شناخته‌شده برای اهداف تست. ما به هیچ داده‌ای برای پیاده‌سازی آن رفتار نیاز نداریم! در فصل ۱۰ خواهید دید چگونه traitها را تعریف و روی هر نوع، از جمله unit-like structها، پیاده‌سازی کنید.
 
+<span id="ownership-of-struct-data"></span>
 > ### مالکیت دادهٔ Struct
 >
 > در تعریف struct `User` در list 5-1، ما از نوع owned `String` استفاده کردیم به جای نوع `&str` string slice. این انتخاب عمدی است زیرا می‌خواهیم هر نمونهٔ این struct تمام دادهٔ خود را مالک باشد و آن داده تا وقتی کل struct معتبر است معتبر بماند.

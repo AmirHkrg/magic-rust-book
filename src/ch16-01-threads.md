@@ -1,3 +1,4 @@
+<span id="using-threads-to-run-code-simultaneously"></span>
 ## استفاده از نخ‌ها برای اجرای کد به‌طور همزمان
 
 در بیشتر سیستم‌عامل‌های امروزی، کد یک برنامهٔ اجراشده در یک
@@ -33,6 +34,7 @@ _فرآیند_ اجرا می‌شود و سیستم‌عامل چندین فرآ
 مدل 1:1 دارند. (سیستم async راست، که در فصل بعد خواهیم دید، رویکرد دیگری
 به concurrency نیز فراهم می‌کند.)
 
+<span id="creating-a-new-thread-with-spawn"></span>
 ### ایجاد یک نخ جدید با `spawn`
 
 برای ایجاد یک نخ جدید، تابع `thread::spawn` را فراخوانی می‌کنیم و به آن
@@ -85,6 +87,7 @@ overlapی نبینید، تلاش کنید اعداد در بازه‌ها را 
 
 <a id="waiting-for-all-threads-to-finish-using-join-handles"></a>
 
+<span id="waiting-for-all-threads-to-finish"></span>
 ### انتظار برای پایان تمام نخ‌ها
 
 کد در Listing 16-1 نه‌تنها در بیشتر مواقع نخ spawn شده را زودتر از موعد
@@ -176,6 +179,7 @@ hi number 4 from the main thread!
 جزئیات کوچک، مانند جایی که `join` فراخوانی می‌شود، می‌تواند بر اینکه
 آیا نخ‌های شما همزمان اجرا می‌شوند یا نه اثر بگذارد.
 
+<span id="using-move-closures-with-threads"></span>
 ### استفاده از closureهای `move` با نخ‌ها
 
 اغلب از کلمهٔ کلیدی `move` با closureهایی که به `thread::spawn` پاس

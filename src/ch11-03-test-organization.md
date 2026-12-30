@@ -1,13 +1,16 @@
+<span id="test-organization"></span>
 ## سازمان‌دهی تست‌ها
 
 همان‌طور که در ابتدای فصل ذکر شد، تست کردن discipline پیچیده‌ای است و افراد مختلف terminology و organization متفاوتی استفاده می‌کنند. جامعهٔ راست تست‌ها را به‌عنوان دو category اصلی می‌بیند: unit testها و integration testها. _unit testها_ کوچک‌تر و focusedتر هستند، یک ماژول را در یک زمان به‌طور isolated تست می‌کنند و می‌توانند private interfaceها را تست کنند. _integration testها_ کاملاً external به library شما هستند و کد شما را به همان شکلی که هر کد external دیگری استفاده می‌کند استفاده می‌کنند، تنها از public interface استفاده می‌کنند و potentially چند ماژول را در هر تست exercise می‌کنند.
 
 نوشتن هر دو نوع تست برای تضمین اینکه pieceهای library شما همان‌طور که expect می‌کنید، separately و together، کار می‌کنند مهم است.
 
+<span id="unit-tests"></span>
 ### Unit Testها
 
 purpose unit testها تست کردن هر unit کد به‌طور isolated از بقیهٔ کد برای pinpoint کردن سریع اینکه کد کجا کار می‌کند و کجا کار نمی‌کند است. unit testها را در پوشهٔ _src_ در هر فایل با کدی که تست می‌کنند قرار می‌دهید. convention ایجاد ماژولی به نام `tests` در هر فایل برای contain کردن توابع تست و annotate کردن ماژول با `cfg(test)` است.
 
+<span id="the-tests-module-and-cfgtest"></span>
 #### ماژول `tests` و `#[cfg(test)]`
 
 annotation `#[cfg(test)]` روی ماژول `tests` به راست می‌گوید کد تست را تنها وقتی `cargo test` را اجرا می‌کنید کامپایل و اجرا کند، نه وقتی `cargo build` را اجرا می‌کنید. این compile time را هنگامی که تنها می‌خواهید library را build کنید ذخیره می‌کند و فضای artifact کامپایل‌شدهٔ حاصل را ذخیره می‌کند زیرا تست‌ها included نیستند. خواهید دید که چون integration testها در پوشهٔ متفاوتی قرار دارند، نیازی به annotation `#[cfg(test)]` ندارند. با این حال، چون unit testها در همان فایل‌های کد قرار دارند، از `#[cfg(test)]` برای مشخص کردن اینکه آن‌ها نباید در نتیجهٔ کامپایل‌شده included شوند استفاده می‌کنید.
@@ -26,6 +29,7 @@ annotation `#[cfg(test)]` روی ماژول `tests` به راست می‌گوی�
 
 <a id="testing-private-functions"></a>
 
+<span id="private-function-tests"></span>
 #### تست‌های تابع private
 
 در جامعهٔ تست debate وجود دارد که آیا توابع private باید directly تست شوند یا نه و دیگر زبان‌ها تست کردن توابع private را دشوار یا impossible می‌سازند. صرف‌نظر از اینکه کدام ideology تست را adhere می‌کنید، ruleهای privacy راست به شما امکان می‌دهند توابع private را تست کنید. کد list 11-12 با تابع private `internal_adder` را در نظر بگیرید.
@@ -40,10 +44,12 @@ annotation `#[cfg(test)]` روی ماژول `tests` به راست می‌گوی�
 
 توجه کنید تابع `internal_adder` به‌عنوان `pub` mark نشده است. تست‌ها فقط کد راست هستند و ماژول `tests` فقط ماژول دیگری است. همان‌طور که در [«Paths for Referring to an Item in the Module Tree»][paths]<!-- ignore --> بحث کردیم، آیتم‌های در child moduleها می‌توانند از آیتم‌های در ancestor moduleهای خود استفاده کنند. در این تست، تمام آیتم‌های متعلق به parent ماژول `tests` را با `use super::*` به scope می‌آوریم و سپس تست می‌تواند `internal_adder` را فراخوانی کند. اگر فکر نمی‌کنید توابع private باید تست شوند، چیزی در راست نیست که شما را وادار به انجام آن کند.
 
+<span id="integration-tests"></span>
 ### Integration Testها
 
 در راست، integration testها کاملاً external به library شما هستند. آن‌ها library شما را به همان شکلی که هر کد دیگری استفاده می‌کند استفاده می‌کنند، که به این معنی است که تنها می‌توانند توابعی را که بخشی از public API library شما هستند فراخوانی کنند. purpose آن‌ها تست کردن این است که آیا بسیاری از بخش‌های library شما به‌طور correct با هم کار می‌کنند. Unitهای کد که به‌طور جداگانه correct کار می‌کنند ممکن است هنگام integrate مشکل داشته باشند، بنابراین test coverage کد integrate‌شده نیز مهم است. برای ایجاد integration testها، اول به پوشهٔ _tests_ نیاز دارید.
 
+<span id="the-tests-directory"></span>
 #### پوشهٔ _tests_
 
 پوشهٔ _tests_ را در top level پوشهٔ پروژهٔ خود، next to _src_ ایجاد می‌کنیم. Cargo می‌داند integration test fileها را در این پوشه جستجو کند. سپس می‌توانیم به تعداد دلخواه test file ایجاد کنیم و Cargo هر فایل را به‌عنوان individual crate کامپایل می‌کند.
@@ -94,6 +100,7 @@ adder
 
 این دستور تنها تست‌ها را در فایل _tests/integration_test.rs_ اجرا می‌کند.
 
+<span id="submodules-in-integration-tests"></span>
 #### زیرماژول‌ها در integration testها
 
 با افزودن integration testهای بیشتر، ممکن است بخواهید فایل‌های بیشتری در پوشهٔ _tests_ برای کمک به organize کردن آن‌ها ایجاد کنید؛ برای مثال، می‌توانید توابع تست را بر اساس functionality که تست می‌کنند گروه‌بندی کنید. همان‌طور که پیش‌تر ذکر شد، هر فایل در پوشهٔ _tests_ به‌عنوان crate جداگانه کامپایل می‌شود که برای ایجاد scopeهای جداگانه برای تقلید دقیق‌تر از نحوهٔ استفادهٔ end userها از crate شما مفید است. با این حال، این به این معنی است که فایل‌های در پوشهٔ _tests_ behavior یکسانی با فایل‌های در _src_ ندارند، همان‌طور که در فصل ۷ دربارهٔ جدا کردن کد به ماژول‌ها و فایل‌ها یاد گرفتید.
@@ -137,12 +144,14 @@ behavior متفاوت فایل‌های پوشهٔ _tests_ بیشتر وقتی �
 
 توجه کنید declaration `mod common;` همان module declarationی است که در list 7-21 نشان دادیم. سپس، در تابع تست، می‌توانیم تابع `common::setup()` را فراخوانی کنیم.
 
+<span id="integration-tests-for-binary-crates"></span>
 #### Integration Testها برای binary crateها
 
 اگر پروژهٔ ما binary crateای است که تنها فایل _src/main.rs_ دارد و فایل _src/lib.rs_ ندارد، نمی‌توانیم integration testها را در پوشهٔ _tests_ ایجاد کنیم و توابع تعریف‌شده در فایل _src/main.rs_ را با statement `use` به scope بیاوریم. تنها library crateها توابعی را که crateهای دیگر می‌توانند استفاده کنند expose می‌کنند؛ binary crateها meant to be run on their own هستند.
 
 این یکی از دلایلی است که پروژه‌های راست که binary فراهم می‌کنند فایل _src/main.rs_ ساده‌ای دارند که logic را که در فایل _src/lib.rs_ زندگی می‌کند فراخوانی می‌کند. با استفاده از آن structure، integration testها _می‌توانند_ library crate را با `use` تست کنند تا functionality مهم در دسترس قرار گیرد. اگر functionality مهم کار کند، مقدار کم کد در فایل _src/main.rs_ نیز کار خواهد کرد و آن مقدار کم کد نیازی به تست ندارد.
 
+<span id="summary"></span>
 ## خلاصه
 
 امکانات تست راست راهی برای مشخص کردن چگونگی عملکرد کد فراهم می‌کنند تا تضمین کنید همان‌طور که expect می‌کنید کار می‌کند، حتی وقتی تغییراتی می‌دهید. Unit testها بخش‌های مختلف library را separately exercise می‌کنند و می‌توانند private implementation detailها را تست کنند. Integration testها بررسی می‌کنند که بسیاری از بخش‌های library به‌طور correct با هم کار می‌کنند و آن‌ها از public API library برای تست کد به همان شکلی که کد external آن را استفاده خواهد کرد استفاده می‌کنند. حتی اگر type system و ownership ruleهای راست به جلوگیری از برخی kindهای bug کمک می‌کنند، تست‌ها همچنان برای کاهش logic bugهای مرتبط با چگونگی expected behavior کد شما مهم هستند.

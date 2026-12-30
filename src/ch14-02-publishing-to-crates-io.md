@@ -1,9 +1,11 @@
+<span id="publishing-a-crate-to-cratesio"></span>
 ## انتشار یک کریت در Crates.io
 
 ما بسته‌ها را از [crates.io](https://crates.io/)<!-- ignore --> به‌عنوان وابستگی‌های پروژهٔ خود استفاده کرده‌ایم، اما می‌توانید با انتشار بسته‌های خود نیز کد خود را با دیگران به اشتراک بگذارید. رجیستری کریت در [crates.io](https://crates.io/)<!-- ignore --> کد منبع بسته‌های شما را توزیع می‌کند، بنابراین بیشتر میزبان کدهایی است که متن‌باز هستند.
 
 راست و Cargo ویژگی‌هایی دارند که انتشار بستهٔ شما را برای دیگران آسان‌تر می‌کنند تا آن را بیابند و استفاده کنند. ما برخی از این ویژگی‌ها را در ادامه بررسی می‌کنیم و سپس توضیح می‌دهیم چگونه یک بسته را منتشر کنید.
 
+<span id="making-useful-documentation-comments"></span>
 ### نوشتن documentation commentهای مفید
 
 مستندسازی دقیق بسته‌های شما به دیگر کاربران کمک می‌کند بدانند چگونه و چه زمانی از آن‌ها استفاده کنند، بنابراین ارزش دارد زمانی صرف نوشتن مستندات کنید. در فصل ۳، بحث کردیم چگونه با استفاده از دو slash، `//`، کد راست را کامنت کنیم. راست همچنین نوع خاصی از کامنت برای مستندسازی دارد، که به‌طور مناسب _documentation comment_ نامیده می‌شود و مستندات HTML تولید می‌کند. HTML محتوای documentation commentها را برای آیتم‌های public API نمایش می‌دهد که برای برنامه‌نویسانی که می‌خواهند بدانند چگونه از کریت شما _استفاده_ کنند در نظر گرفته شده است، نه اینکه کریت شما چگونه _پیاده‌سازی_ شده است.
@@ -26,6 +28,7 @@ documentation commentها از سه slash، `///`، به جای دو slash اس�
 
 <span class="caption">شکل 14-1: مستندات HTML برای تابع `add_one`</span>
 
+<span id="commonly-used-sections"></span>
 #### بخش‌های رایج استفاده‌شده
 
 ما از عنوان Markdown `# Examples` در Listing 14-1 استفاده کردیم تا بخشی در HTML با عنوان “Examples” ایجاد کنیم. در اینجا برخی دیگر از بخش‌هایی که نویسندگان کریت معمولاً در مستندات خود استفاده می‌کنند آمده است:
@@ -36,6 +39,7 @@ documentation commentها از سه slash، `///`، به جای دو slash اس�
 
 بیشتر documentation commentها نیازی به همهٔ این بخش‌ها ندارند، اما این یک checklist خوب است تا شما را به یاد aspectsهایی از کد شما بیندازد که کاربران علاقه‌مند خواهند بود بدانند.
 
+<span id="documentation-comments-as-tests"></span>
 #### Documentation Comments as Tests
 
 افزودن code blockهای example در documentation commentهای شما می‌تواند نحوهٔ استفاده از library شما را نشان دهد و یک bonus اضافی نیز دارد: اجرای `cargo test` code exampleهای در مستندات شما را به‌عنوان تست اجرا می‌کند! چیزی بهتر از مستندات با exampleها وجود ندارد. اما چیزی بدتر از exampleهایی که کار نمی‌کنند وجود ندارد زیرا کد از زمان نوشتن مستندات تغییر کرده است. اگر `cargo test` را با مستندات تابع `add_one` از Listing 14-1 اجرا کنیم، بخشی در نتایج تست خواهیم دید که به این شکل است:
@@ -61,6 +65,7 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 <a id="commenting-contained-items"></a>
 
+<span id="contained-item-comments"></span>
 #### Contained Item Comments
 
 سبک doc comment `//!` مستندات را به آیتمی که *حاوی* کامنت‌ها است اضافه می‌کند به جای آیتم‌هایی که *دنبال* کامنت‌ها می‌آیند. ما معمولاً از این doc commentها داخل فایل ریشهٔ کریت (_src/lib.rs_ به‌طور قراردادی) یا داخل یک ماژول برای مستندسازی کل کریت یا ماژول استفاده می‌کنیم.
@@ -89,6 +94,7 @@ documentation commentهای داخل آیتم‌ها برای توضیح کری�
 
 <a id="exporting-a-convenient-public-api-with-pub-use"></a>
 
+<span id="exporting-a-convenient-public-api"></span>
 ### Export کردن public API راحت
 
 ساختار public API شما یکی از ملاحظات اصلی هنگام انتشار یک کریت است. افرادی که از کریت شما استفاده می‌کنند با ساختار آن به اندازهٔ شما آشنا نیستند و اگر کریت شما hierarchy ماژول بزرگی داشته باشد ممکن است در یافتن بخش‌هایی که می‌خواهند استفاده کنند دچار مشکل شوند.
@@ -157,6 +163,7 @@ documentation commentهای داخل آیتم‌ها برای توضیح کری�
 
 ایجاد یک ساختار public API مفید بیشتر هنر است تا علم، و می‌توانید iterate کنید تا APIای که برای کاربران شما بهترین کار می‌کند را بیابید. انتخاب `pub use` به شما flexibility در نحوهٔ سازمان‌دهی داخلی کریت خود می‌دهد و آن ساختار داخلی را از آنچه به کاربران خود present می‌کنید decouple می‌کند. کد برخی از کریت‌هایی که نصب کرده‌اید را ببینید تا ببینید آیا ساختار داخلی آن‌ها با public API آن‌ها متفاوت است یا نه.
 
+<span id="setting-up-a-cratesio-account"></span>
 ### راه‌اندازی یک حساب Crates.io
 
 پیش از اینکه هر کریتی را منتشر کنید، باید یک حساب در [crates.io](https://crates.io/)<!-- ignore --> ایجاد کنید و یک API token بگیرید. برای این کار، به صفحهٔ اصلی [crates.io](https://crates.io/)<!-- ignore --> بروید و از طریق حساب GitHub لاگین کنید. (حساب GitHub در حال حاضر یک requirement است، اما سایت ممکن است در آینده روش‌های دیگری برای ایجاد حساب پشتیبانی کند.) پس از لاگین، به تنظیمات حساب خود در [https://crates.io/me/](https://crates.io/me/)<!-- ignore --> بروید و API key خود را دریافت کنید. سپس، دستور `cargo login` را اجرا کنید و API key خود را هنگام prompt شدن paste کنید، مانند این:
@@ -168,6 +175,7 @@ abcdefghijklmnopqrstuvwxyz012345
 
 این دستور به Cargo اطلاع می‌دهد که API token شما چیست و آن را به‌طور محلی در _~/.cargo/credentials.toml_ ذخیره می‌کند. توجه کنید این token یک secret است: آن را با هیچ‌کس دیگری share نکنید. اگر به هر دلیلی آن را با کسی share کردید، باید آن را revoke کنید و token جدیدی در [crates.io](https://crates.io/)<!-- ignore --> تولید کنید.
 
+<span id="adding-metadata-to-a-new-crate"></span>
 ### افزودن Metadata به یک کریت جدید
 
 فرض کنید کریتی دارید که می‌خواهید آن را منتشر کنید. پیش از انتشار، باید برخی metadata را در بخش `[package]` فایل _Cargo.toml_ کریت خود اضافه کنید.
@@ -233,6 +241,7 @@ license = "MIT OR Apache-2.0"
 
 [مستندات Cargo](https://doc.rust-lang.org/cargo/) metadataهای دیگری که می‌توانید مشخص کنید را توضیح می‌دهد تا دیگران بتوانند کریت شما را راحت‌تر بیابند و استفاده کنند.
 
+<span id="publishing-to-cratesio"></span>
 ### انتشار در Crates.io
 
 اکنون که یک حساب ایجاد کرده‌اید، API token خود را ذخیره کرده‌اید، نامی برای کریت خود انتخاب کرده‌اید و metadata ضروری را مشخص کرده‌اید، آمادهٔ انتشار هستید! انتشار یک کریت یک version خاص را در [crates.io](https://crates.io/)<!-- ignore --> بارگذاری می‌کند تا دیگران بتوانند از آن استفاده کنند.
@@ -266,6 +275,7 @@ You may press ctrl-c to skip waiting; the crate should be available shortly.
 
 تبریک! کد خود را با جامعهٔ راست به اشتراک گذاشته‌اید و هر کسی می‌تواند به‌راحتی کریت شما را به‌عنوان وابستگی پروژهٔ خود اضافه کند.
 
+<span id="publishing-a-new-version-of-an-existing-crate"></span>
 ### انتشار یک version جدید از یک کریت موجود
 
 وقتی تغییراتی در کریت خود داده‌اید و آمادهٔ release یک version جدید هستید، مقدار `version` مشخص‌شده در فایل _Cargo.toml_ خود را تغییر دهید و دوباره منتشر کنید. از [Semantic Versioning rules][semver] برای تصمیم‌گیری دربارهٔ version number بعدی appropriate، بر اساس kind تغییراتی که داده‌اید، استفاده کنید. سپس، `cargo publish` را اجرا کنید تا version جدید بارگذاری شود.
@@ -275,6 +285,7 @@ You may press ctrl-c to skip waiting; the crate should be available shortly.
 <a id="removing-versions-from-cratesio-with-cargo-yank"></a>
 <a id="deprecating-versions-from-cratesio-with-cargo-yank"></a>
 
+<span id="deprecating-versions-from-cratesio"></span>
 ### Deprecating versionها از Crates.io
 
 اگرچه نمی‌توانید versionهای قبلی یک کریت را حذف کنید، می‌توانید جلوی افزودن آن‌ها به‌عنوان وابستگی جدید در پروژه‌های آینده را بگیرید. این وقتی مفید است که یک version کریت به یک دلیل یا دلیل دیگری broken باشد. در چنین situationهایی، Cargo yank کردن یک version کریت را پشتیبانی می‌کند.

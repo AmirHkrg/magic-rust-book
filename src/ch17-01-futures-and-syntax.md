@@ -1,3 +1,4 @@
+<span id="futures-and-the-async-syntax"></span>
 ## فیوچرها و نحو Async
 
 عناصر کلیدی برنامه‌نویسی ناهمگام در راست، _فیوچرها_ و کلمات کلیدی `async` و
@@ -41,6 +42,7 @@ async خود را بنویسیم: یک scraper وب کوچک. ما دو URL را
 برمی‌گردانیم. این مثال مقداری syntax جدید خواهد داشت، اما نگران نباشید—همهٔ
 چیزهایی که باید بدانید را در مسیر توضیح می‌دهیم.
 
+<span id="our-first-async-program"></span>
 ## اولین برنامهٔ Async ما
 
 برای اینکه تمرکز این فصل روی یادگیری async باشد نه سروکله زدن با بخش‌های
@@ -75,6 +77,7 @@ async خود استفاده کنیم. یک ابزار خط فرمان کوچک �
 fetch می‌کند، عنصر `<title>` را از هر کدام استخراج می‌کند و عنوان صفحه‌ای را
 که آن فرآیند را اول تمام می‌کند چاپ می‌کند.
 
+<span id="defining-the-page_title-function"></span>
 ### تعریف تابع page_title
 
 بیایید با نوشتن تابعی شروع کنیم که یک URL صفحه را به‌عنوان پارامتر می‌گیرد،
@@ -202,6 +205,7 @@ fn page_title(url: &str) -> impl Future<Output = Option<String>> {
 
 <a id ="determining-a-single-pages-title"></a>
 
+<span id="executing-an-async-function-with-a-runtime"></span>
 ### اجرای یک تابع Async با یک Runtime
 
 برای شروع، عنوان یک صفحهٔ تنها را می‌گیریم، همان‌طور که در Listing 17-3 نشان
@@ -346,6 +350,7 @@ concurrent بنویسیم.
 
 <a id="racing-our-two-urls-against-each-other"></a>
 
+<span id="racing-two-urls-against-each-other-concurrently"></span>
 ### مسابقهٔ دو URL با یکدیگر به‌طور همزمان
 
 در Listing 17-5، `page_title` را با دو URL متفاوت که از خط فرمان پاس داده

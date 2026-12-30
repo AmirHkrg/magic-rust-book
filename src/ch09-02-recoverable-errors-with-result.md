@@ -1,3 +1,4 @@
+<span id="recoverable-errors-with-result"></span>
 ## خطاهای recoverable با `Result`
 
 بیشتر خطاها به اندازه‌ای جدی نیستند که کل برنامه را متوقف کنند. گاهی وقتی تابعی شکست می‌خورد، به دلیلی است که می‌توانید به‌راحتی تفسیر و پاسخ دهید. برای مثال، اگر تلاش کنید فایلی را باز کنید و آن عملیات به این دلیل شکست بخورد که فایل وجود ندارد، ممکن است بخواهید به جای termination پردازش، فایل را ایجاد کنید.
@@ -49,6 +50,7 @@ arm دیگر `match` caseای را مدیریت می‌کند که `Err` value �
 
 همان‌طور که معمول است، این خروجی دقیقاً می‌گوید چه چیزی اشتباه رفته.
 
+<span id="matching-on-different-errors"></span>
 ### match کردن روی خطاهای مختلف
 
 کد list 9-4 در هر صورت `panic!` می‌کند، هر دلیلی که `File::open` شکست خورده باشد. با این حال، می‌خواهیم actionهای متفاوتی برای دلایل شکست متفاوت انجام دهیم. اگر `File::open` به این دلیل شکست خورد که فایل وجود ندارد، می‌خواهیم فایل را ایجاد کنیم و handle به فایل جدید را برگردانیم. اگر `File::open` به هر دلیل دیگری شکست خورد—برای مثال، چون permission برای باز کردن فایل نداشتیم—می‌خواهیم کد همچنان `panic!` کند همان‌طور که در list 9-4 انجام داد. برای این، عبارت `match` داخلی اضافه می‌کنیم، همان‌طور که در list 9-5 نشان داده شده.
@@ -68,6 +70,7 @@ tests to fail lol -->
 
 شرطی که در match داخلی می‌خواهیم بررسی کنیم این است که آیا مقدار برگشتی `error.kind()` variant `NotFound` enum `ErrorKind` است. اگر هست، تلاش می‌کنیم فایل را با `File::create` ایجاد کنیم. با این حال، چون `File::create` نیز ممکن است شکست بخورد، نیاز به arm دوم در عبارت `match` داخلی داریم. وقتی فایل نمی‌تواند ایجاد شود، پیام خطای متفاوتی چاپ می‌شود. arm دوم `match` بیرونی همان‌طور باقی می‌ماند، بنابراین برنامه روی هر خطایی جز خطای فایل گم‌شده panic می‌کند.
 
+<span id="alternatives-to-using-match-with-resultt-e"></span>
 > #### جایگزین‌های استفاده از `match` با `Result<T, E>`
 >
 > That’s a lot of `match`! عبارت `match` بسیار مفید است اما بسیار primitive نیز هست. در فصل ۱۳، دربارهٔ closureها یاد خواهید گرفت که با بسیاری از متدهای تعریف‌شده روی `Result<T, E>` استفاده می‌شوند. این متدها می‌توانند مختصرتر از استفاده از `match` هنگام مدیریت مقادیر `Result<T, E>` در کد شما باشند.
@@ -99,6 +102,7 @@ tests to fail lol -->
 
 <a id="shortcuts-for-panic-on-error-unwrap-and-expect"></a>
 
+<span id="shortcuts-for-panic-on-error"></span>
 #### میانبرهای panic on error
 
 استفاده از `match` به اندازهٔ کافی کار می‌کند، اما می‌تواند کمی verbose باشد و intent را همیشه به خوبی communicate نمی‌کند. نوع `Result<T, E>` بسیاری از helper methodها را روی خود تعریف کرده برای انجام وظایف مختلف و خاص‌تر. متد `unwrap` میانبری است که دقیقاً مانند عبارت `match` که در list 9-4 نوشتیم پیاده‌سازی شده. اگر مقدار `Result` variant `Ok` باشد، `unwrap` مقدار درون `Ok` را برمی‌گرداند. اگر `Result` variant `Err` باشد، `unwrap` ماکرو `panic!` را برای ما فراخوانی می‌کند. در اینجا مثالی از `unwrap` در عمل:
@@ -149,6 +153,7 @@ hello.txt should be included in this project: Os { code: 2, kind: NotFound, mess
 
 در کد production-quality، بیشتر راستی‌ها `expect` را به جای `unwrap` انتخاب می‌کنند و context بیشتری دربارهٔ اینکه چرا عملیات همیشه باید succeed شود فراهم می‌کنند. به این ترتیب، اگر فرضیات شما هرگز اشتباه از آب درآیند، اطلاعات بیشتری برای استفاده در debugging خواهید داشت.
 
+<span id="propagating-errors"></span>
 ### propagate کردن خطاها
 
 وقتی implementation تابعی چیزی را فراخوانی می‌کند که ممکن است شکست بخورد، به جای مدیریت خطا درون خود تابع، می‌توانید خطا را به کد فراخواننده برگردانید تا آن تصمیم بگیرد چه کاری انجام دهد. این _propagate کردن_ خطا نامیده می‌شود و کنترل بیشتری به کد فراخواننده می‌دهد که ممکن است اطلاعات یا منطق بیشتری داشته باشد که dictate می‌کند چگونه خطا مدیریت شود نسبت به آنچه در context کد شما در دسترس است.
@@ -183,6 +188,7 @@ don't want to include it for rustdoc testing purposes. -->
 
 <a id="a-shortcut-for-propagating-errors-the--operator"></a>
 
+<span id="the--operator-shortcut"></span>
 #### میانبر عملگر `?`
 
 list 9-7 implementation `read_username_from_file` را نشان می‌دهد که functionality یکسانی با list 9-6 دارد، اما این implementation از عملگر `?` استفاده می‌کند.
@@ -243,6 +249,7 @@ don't want to include it for rustdoc testing purposes. -->
 
 <a id="where-the--operator-can-be-used"></a>
 
+<span id="where-to-use-the--operator"></span>
 #### کجا از عملگر `?` استفاده کنیم
 
 عملگر `?` تنها می‌تواند در توابعی استفاده شود که return type آن‌ها با مقداری که `?` روی آن استفاده می‌شود compatible باشد. این به این دلیل است که عملگر `?` تعریف شده تا early return مقداری از تابع را perform کند، به همان شیوهٔ عبارت `match` که در list 9-6 تعریف کردیم. در list 9-6، `match` از مقدار `Result` استفاده می‌کرد و arm early return مقدار `Err(e)` را برگرداند. return type تابع باید `Result` باشد تا با این `return` compatible باشد.

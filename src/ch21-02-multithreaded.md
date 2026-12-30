@@ -3,6 +3,7 @@
 <a id="turning-our-single-threaded-server-into-a-multithreaded-server"></a>
 <a id="from-single-threaded-to-multithreaded-server"></a>
 
+<span id="from-a-single-threaded-to-a-multithreaded-server"></span>
 ## از یک سرور تک‌نخی به یک سرور چندنخی
 
 در حال حاضر، سرور هر درخواست را به ترتیب پردازش می‌کند، به این معنا که تا
@@ -17,6 +18,7 @@
 
 <a id="simulating-a-slow-request-in-the-current-server-implementation"></a>
 
+<span id="simulating-a-slow-request"></span>
 ### شبیه‌سازی یک درخواست کند
 
 نگاهی می‌اندازیم به چگونگی تأثیر یک درخواست با پردازش کند بر دیگر
@@ -55,6 +57,7 @@ _/ باقی صفحه را چند بار وارد کنید، همان‌طور ک
 درخواست کند استفاده کنیم، از جمله استفاده از async همان‌طور که در فصل ۱۷
 انجام دادیم؛ آنچه ما پیاده‌سازی می‌کنیم یک thread pool است.
 
+<span id="improving-throughput-with-a-thread-pool"></span>
 ### بهبود توان عملیاتی با یک Thread Pool
 
 یک _thread pool_ گروهی از نخ‌های spawn‌شده است که آماده و منتظر مدیریت یک task
@@ -104,6 +107,7 @@ Pool یک صف از درخواست‌های ورودی نگه می‌دارد. �
 
 <a id="code-structure-if-we-could-spawn-a-thread-for-each-request"></a>
 
+<span id="spawning-a-thread-for-each-request"></span>
 #### spawn کردن یک نخ برای هر درخواست
 
 اول، بیایید بررسی کنیم کد ما در صورتی که برای هر اتصال یک نخ جدید می‌ساخت
@@ -139,6 +143,7 @@ pool را می‌سازیم و فکر می‌کنیم چگونه چیزها با
 
 <a id="creating-a-similar-interface-for-a-finite-number-of-threads"></a>
 
+<span id="creating-a-finite-number-of-threads"></span>
 #### ساخت تعداد محدودی نخ
 
 می‌خواهیم thread pool ما به شکلی مشابه و آشنا کار کند تا تعویض از نخ‌ها به
@@ -165,6 +170,7 @@ thread pool تغییرات بزرگی در کدی که از API ما استفا�
 
 <a id="building-the-threadpool-struct-using-compiler-driven-development"></a>
 
+<span id="building-threadpool-using-compiler-driven-development"></span>
 #### ساخت `ThreadPool` با استفاده از توسعهٔ کامپایلرمحور
 
 تغییرات Listing 21-12 را در _src/main.rs_ اعمال کنید و سپس بیایید از خطاهای
@@ -311,6 +317,7 @@ pub fn spawn<F, T>(f: F) -> JoinHandle<T>
 > در نظر داشته باشید: در اینجا اگر قرار بود به‌جای یک closure یک future را اجرا کنیم چه
 > چیزی متفاوت می‌بود؟
 
+<span id="validating-the-number-of-threads-in-new"></span>
 #### اعتبارسنجی تعداد نخ‌ها در `new`
 
 ما کاری با پارامترهای `new` و `execute` انجام نمی‌دهیم. بیایید بدنهٔ این
@@ -347,6 +354,7 @@ I/O در Listing 12-9 انجام دادیم. اما در این مورد تصم�
 pub fn build(size: usize) -> Result<ThreadPool, PoolCreationError> {
 ```
 
+<span id="creating-space-to-store-the-threads"></span>
 #### ساخت فضایی برای نگه‌داری نخ‌ها
 
 اکنون که راهی برای دانستن اینکه تعداد معتبر نخ برای نگه‌داری در pool داریم،
@@ -397,6 +405,7 @@ pub fn spawn<F, T>(f: F) -> JoinHandle<T>
 <!-- Old headings. Do not remove or links may break. -->
 <a id ="a-worker-struct-responsible-for-sending-code-from-the-threadpool-to-a-thread"></a>
 
+<span id="sending-code-from-the-threadpool-to-a-thread"></span>
 #### فرستادن کد از `ThreadPool` به یک نخ
 
 ما یک comment در حلقهٔ `for` در Listing 21-14 دربارهٔ ساخت نخ‌ها گذاشتیم.
@@ -471,6 +480,7 @@ spawn کردن یک نخ جدید با استفاده از یک closure خالی
 `execute` دریافت می‌کنیم پردازش نمی‌کنیم. بیایید در مرحلهٔ بعد ببینیم چگونه
 این کار را انجام دهیم.
 
+<span id="sending-requests-to-threads-via-channels"></span>
 #### فرستادن درخواست‌ها به نخ‌ها از طریق Channelها
 
 مشکل بعدی این است که closureهای داده‌شده به `thread::spawn` عملاً هیچ کاری
@@ -566,6 +576,7 @@ smart pointerهای thread-safe را که در فصل ۱۶ بحث شدند به 
 
 با این تغییرات، کد کامپایل می‌شود! ما داریم پیشرفت می‌کنیم!
 
+<span id="implementing-the-execute-method"></span>
 #### پیاده‌سازی متد `execute`
 
 بیایید بالاخره متد `execute` را روی `ThreadPool` پیاده‌سازی کنیم. همچنین

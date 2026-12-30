@@ -1,3 +1,4 @@
+<span id="validating-references-with-lifetimes"></span>
 ## اعتبارسنجی referenceها با طول عمرها
 
 طول عمرها (lifetime) نوع دیگری از جنریک هستند که قبلاً استفاده کرده‌ایم. به جای تضمین اینکه نوع behavior مورد نظر ما را دارد، طول عمرها تضمین می‌کنند referenceها تا زمانی که به آن‌ها نیاز داریم valid بمانند.
@@ -10,6 +11,7 @@ annotate کردن طول عمرها حتی مفهومی نیست که بیشتر
 
 <a id="preventing-dangling-references-with-lifetimes"></a>
 
+<span id="dangling-references"></span>
 ### referenceهای dangling
 
 هدف اصلی طول عمرها جلوگیری از dangling referenceهاست که اگر اجازهٔ وجود داشتن داشتند، برنامه را وادار می‌کردند به داده‌ای غیر از دادهٔ مورد نظر اشاره کند. برنامهٔ list 10-16 را در نظر بگیرید که scope بیرونی و scope داخلی دارد.
@@ -32,6 +34,7 @@ scope بیرونی متغیری به نام `r` بدون مقدار اولیه �
 
 پیام خطا بیان می‌کند متغیر `x` “does not live long enough.” دلیل این است که `x` وقتی scope داخلی در خط ۷ پایان می‌یابد از scope خارج می‌شود. اما `r` همچنان برای scope بیرونی valid است؛ چون scope آن بزرگ‌تر است، می‌گوییم “lives longer.” اگر راست اجازه می‌داد این کد کار کند، `r` به حافظه‌ای اشاره می‌کرد که هنگام خروج `x` از scope deallocate شده و هر کاری که با `r` تلاش می‌کردیم به‌درستی کار نمی‌کرد. پس راست چگونه تعیین می‌کند این کد invalid است؟ از borrow checker استفاده می‌کند.
 
+<span id="the-borrow-checker"></span>
 ### Borrow Checker
 
 کامپایلر راست _borrow checker_ دارد که scopeها را مقایسه می‌کند تا تعیین کند آیا تمام borrowها valid هستند. list 10-17 همان کد list 10-16 را با annotationهای نشان‌دهندهٔ طول عمر متغیرها نشان می‌دهد.
@@ -60,6 +63,7 @@ list 10-18 کد را fix می‌کند تا dangling reference نداشته با
 
 حال که می‌دانید طول عمر referenceها کجا هستند و راست چگونه طول عمرها را تحلیل می‌کند تا تضمین کند referenceها همیشه valid خواهند بود، بیایید generic lifetimeها را در پارامترها و return valueهای تابع بررسی کنیم.
 
+<span id="generic-lifetimes-in-functions"></span>
 ### طول عمرهای جنریک در توابع
 
 تابعی می‌نویسیم که longer از دو string slice را برمی‌گرداند. این تابع دو string slice می‌گیرد و یک string slice برمی‌گرداند. پس از پیاده‌سازی تابع `longest`، کد list 10-19 باید `The longest string is abcd` را چاپ کند.
@@ -94,6 +98,7 @@ help text آشکار می‌کند return type نیاز به generic lifetime pa
 
 وقتی این تابع را تعریف می‌کنیم، مقادیر concreteای که به این تابع پاس داده می‌شوند را نمی‌دانیم، بنابراین نمی‌دانیم آیا case `if` یا case `else` اجرا می‌شود. همچنین concrete lifetimeهای referenceهایی که پاس داده می‌شوند را نمی‌دانیم، بنابراین نمی‌توانیم scopeها را همان‌طور که در listهای 10-17 و 10-18 انجام دادیم بررسی کنیم تا تعیین کنیم آیا reference برگشتی همیشه valid خواهد بود. borrow checker هم نمی‌تواند این را تعیین کند، زیرا نمی‌داند طول عمرهای `x` و `y` چگونه با طول عمر return value مرتبط‌اند. برای رفع این خطا، generic lifetime parameterهایی اضافه می‌کنیم که relationship بین referenceها را تعریف می‌کنند تا borrow checker بتواند analysis خود را انجام دهد.
 
+<span id="lifetime-annotation-syntax"></span>
 ### syntax annotation طول عمر
 
 annotationهای طول عمر lifetime هیچ referenceای را تغییر نمی‌دهند. در عوض، relationship طول عمر چند reference را به یکدیگر بدون تأثیر بر طول عمرها توصیف می‌کنند. دقیقاً مانند اینکه توابع می‌توانند هر نوعی را وقتی signature type parameter جنریک مشخص می‌کند بپذیرند، توابع می‌توانند referenceهایی با هر طول عمر را با مشخص کردن generic lifetime parameter بپذیرند.
@@ -114,6 +119,7 @@ annotationهای طول عمر syntax کمی unusual دارند: نام‌های
 
 <a id="lifetime-annotations-in-function-signatures"></a>
 
+<span id="in-function-signatures"></span>
 ### در signatureهای تابع
 
 برای استفاده از lifetime annotationها در signatureهای تابع، باید generic lifetime parameterها را inside angle bracketها بین نام تابع و parameter list اعلان کنیم، دقیقاً مانند آنچه برای generic type parameterها انجام دادیم.
@@ -174,6 +180,7 @@ signature تابع اکنون به راست می‌گوید برای lifetimeی 
 
 <a id="thinking-in-terms-of-lifetimes"></a>
 
+<span id="relationships"></span>
 ### relationshipها
 
 شیوهٔ مشخص کردن lifetime parameterها بستگی به آنچه تابع شما انجام می‌دهد دارد. برای مثال، اگر implementation تابع `longest` را تغییر دهیم تا همیشه اولین پارامتر را به جای longest string slice برگرداند، نیازی نداشتیم lifetime را روی پارامتر `y` مشخص کنیم. کد زیر کامپایل می‌شود:
@@ -212,6 +219,7 @@ signature تابع اکنون به راست می‌گوید برای lifetimeی 
 
 <a id="lifetime-annotations-in-struct-definitions"></a>
 
+<span id="in-struct-definitions"></span>
 ### در تعاریف struct
 
 تا اینجا، structهایی که تعریف کرده‌ایم همگی انواع owned را نگه می‌دارند. می‌توانیم structها را تعریف کنیم تا referenceها را نگه‌دارند، اما در آن مورد، باید lifetime annotation را روی هر reference در تعریف struct اضافه کنیم. list 10-24 structی به نام `ImportantExcerpt` دارد که string slice را نگه می‌دارد.
@@ -228,6 +236,7 @@ signature تابع اکنون به راست می‌گوید برای lifetimeی 
 
 تابع `main` در اینجا نمونهٔ `ImportantExcerpt` ایجاد می‌کند که reference به اولین جملهٔ `String` متعلق به متغیر `novel` را نگه می‌دارد. دادهٔ در `novel` پیش از ایجاد نمونهٔ `ImportantExcerpt` وجود دارد. علاوه بر این، `novel` تا بعد از خروج `ImportantExcerpt` از scope خارج نمی‌شود، بنابراین reference در نمونهٔ `ImportantExcerpt` valid است.
 
+<span id="lifetime-elision"></span>
 ### Lifetime Elision
 
 یاد گرفته‌اید که هر reference طول عمری دارد و باید lifetime parameterها را برای توابع یا structهایی که از referenceها استفاده می‌کنند مشخص کنید. با این حال، تابعی در list 4-9 داشتیم که بدون lifetime annotation کامپایل شد، همان‌طور که دوباره در list 10-25 نشان داده شده.
@@ -304,6 +313,7 @@ fn longest<'a, 'b>(x: &'a str, y: &'b str) -> &str {
 
 <a id="lifetime-annotations-in-method-definitions"></a>
 
+<span id="in-method-definitions"></span>
 ### در تعاریف متد
 
 وقتی متدها را روی struct با lifetimeها پیاده‌سازی می‌کنیم، از همان syntax generic type parameterها استفاده می‌کنیم، همان‌طور که در list 10-11 نشان داده شده. جایی که lifetime parameterها را اعلان و استفاده می‌کنیم بستگی به این دارد که آیا آن‌ها با fieldهای struct مرتبط‌اند یا با پارامترها و return valueهای متد.
@@ -328,6 +338,7 @@ lifetime parameter declaration after `impl` و استفادهٔ آن after نا�
 
 دو input lifetime وجود دارد، بنابراین راست rule اول elision را اعمال می‌کند و به هر دو `&self` و `announcement` lifetime خود را می‌دهد. سپس، چون یکی از پارامترها `&self` است، return type lifetime `&self` را می‌گیرد و تمام lifetimeها accounted for شده‌اند.
 
+<span id="the-static-lifetime"></span>
 ### Static Lifetime
 
 یک lifetime خاص که باید بحث کنیم `'static` است که denote می‌کند reference affected _می‌تواند_ برای entire duration برنامه عمر کند. تمام string literalها lifetime `'static` دارند که می‌توانیم به این شکل annotate کنیم:
@@ -344,6 +355,7 @@ let s: &'static str = "I have a static lifetime.";
 
 <a id="generic-type-parameters-trait-bounds-and-lifetimes-together"></a>
 
+<span id="generic-type-parameters-trait-bounds-and-lifetimes"></span>
 ## Generic Type Parameterها، Trait Boundها و طول عمرها با هم
 
 بیایید briefly syntax مشخص کردن generic type parameterها، trait boundها و lifetimeها را all in one function بررسی کنیم!
@@ -354,6 +366,7 @@ let s: &'static str = "I have a static lifetime.";
 
 این تابع `longest` از list 10-21 است که longer از دو string slice را برمی‌گرداند. اما حالا پارامتر اضافی به نام `ann` از نوع جنریک `T` دارد که می‌تواند با هر نوعی که صفت `Display` را پیاده‌سازی می‌کند پر شود همان‌طور که توسط `where` clause مشخص شده. این پارامتر اضافی با استفاده از `{}` چاپ می‌شود، که دلیل necessary بودن trait bound `Display` است. چون lifetimeها نوعی از جنریک هستند، اعلان lifetime parameter `'a` و type parameter جنریک `T` در یک list داخل angle bracketها after نام تابع می‌روند.
 
+<span id="summary"></span>
 ## خلاصه
 
 ما در این فصل بسیار پوشش دادیم! حال که دربارهٔ generic type parameterها، صفت‌ها و trait boundها و generic lifetime parameterها می‌دانید، آمادهٔ نوشتن کد بدون تکرار هستید که در situationهای بسیار متفاوت کار می‌کند. generic type parameterها به شما امکان می‌دهند کد را روی انواع متفاوت apply کنید. صفت‌ها و trait boundها تضمین می‌کنند که حتی اگر انواع جنریک باشند، behaviorی را که کد نیاز دارد خواهند داشت. یاد گرفتید چگونه از lifetime annotationها استفاده کنید تا این کد flexible هیچ dangling reference نداشته باشد. و تمام این analysis در compile time اتفاق می‌افتد که بر performance runtime تأثیر نمی‌گذارد!

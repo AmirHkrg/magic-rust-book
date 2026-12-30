@@ -2,12 +2,14 @@
 
 <a id="traits-defining-shared-behavior"></a>
 
+<span id="defining-shared-behavior-with-traits"></span>
 ## تعریف behavior مشترک با صفت‌ها (trait)
 
 _صفت_ (trait) functionalityای را که نوع خاصی دارد و می‌تواند با دیگر انواع به اشتراک بگذارد تعریف می‌کند. می‌توانیم از صفت‌ها برای تعریف behavior مشترک به شیوهٔ abstract استفاده کنیم. می‌توانیم از _trait boundها_ استفاده کنیم تا مشخص کنیم نوع جنریک می‌تواند هر نوعی باشد که behavior خاصی دارد.
 
 > نکته: صفت‌ها شبیه ویژگی‌ای هستند که اغلب در دیگر زبان‌ها _interface_ نامیده می‌شود، اگرچه با برخی تفاوت‌ها.
 
+<span id="defining-a-trait"></span>
 ### تعریف یک صفت
 
 behavior یک نوع شامل متدهایی است که می‌توانیم روی آن نوع فراخوانی کنیم. انواع مختلف behavior یکسانی را به اشتراک می‌گذارند اگر بتوانیم همان متدها را روی تمام آن انواع فراخوانی کنیم. تعریف صفت راهی برای گروه‌بندی signature های متد با هم برای تعریف مجموعه‌ای از behaviorهای لازم برای accomplish کردن purpose خاصی است.
@@ -30,6 +32,7 @@ behavior یک نوع شامل متدهایی است که می‌توانیم ر�
 
 صفت می‌تواند چند متد در بدنهٔ خود داشته باشد: signature های متد یکی در هر خط فهرست می‌شوند و هر خط با semicolon پایان می‌یابد.
 
+<span id="implementing-a-trait-on-a-type"></span>
 ### پیاده‌سازی صفت روی نوع
 
 حال که signature های مورد نظر متدهای صفت `Summary` را تعریف کردیم، می‌توانیم آن را روی انواع در media aggregator ما پیاده‌سازی کنیم. list 10-13 پیاده‌سازی صفت `Summary` روی struct `NewsArticle` را نشان می‌دهد که از headline، author و location برای ایجاد return value `summarize` استفاده می‌کند. برای struct `SocialPost`، `summarize` را به‌عنوان username و سپس کل متن پست تعریف می‌کنیم، با فرض اینکه محتوای پست قبلاً به ۲۸۰ کاراکتر محدود شده است.
@@ -60,6 +63,7 @@ crateهای دیگری که به crate `aggregator` وابسته‌اند همچ
 
 <a id="default-implementations"></a>
 
+<span id="using-default-implementations"></span>
 ### استفاده از پیاده‌سازی‌های پیش‌فرض
 
 گاهی مفید است behavior پیش‌فرض برای برخی یا همهٔ متدهای صفت داشته باشیم به جای required کردن پیاده‌سازی برای همهٔ متدها روی هر نوع. سپس، هنگام پیاده‌سازی صفت روی نوع خاص، می‌توانیم behavior پیش‌فرض هر متد را keep یا override کنیم.
@@ -112,6 +116,7 @@ crateهای دیگری که به crate `aggregator` وابسته‌اند همچ
 
 <a id="traits-as-parameters"></a>
 
+<span id="using-traits-as-parameters"></span>
 ### استفاده از صفت‌ها به‌عنوان پارامتر
 
 حال که می‌دانید چگونه صفت‌ها را تعریف و پیاده‌سازی کنید، می‌توانیم بررسی کنیم چگونه از صفت‌ها برای تعریف توابعی که انواع بسیار متفاوت را می‌پذیرند استفاده کنیم. ما از صفت `Summary` که روی انواع `NewsArticle` و `SocialPost` در list 10-13 پیاده‌سازی کردیم استفاده می‌کنیم تا تابع `notify` را تعریف کنیم که متد `summarize` را روی پارامتر `item` خود فراخوانی می‌کند که از نوعی است که صفت `Summary` را پیاده‌سازی می‌کند. برای انجام این کار، از syntax `impl Trait` استفاده می‌کنیم، به این شکل:
@@ -126,6 +131,7 @@ crateهای دیگری که به crate `aggregator` وابسته‌اند همچ
 
 <a id="fixing-the-largest-function-with-trait-bounds"></a>
 
+<span id="trait-bound-syntax"></span>
 #### syntax trait bound
 
 syntax `impl Trait` برای caseهای straightforward کار می‌کند اما در واقع syntax sugar برای فرم طولانی‌تری به نام _trait bound_ است؛ به این شکل:
@@ -156,6 +162,7 @@ type جنریک `T` مشخص‌شده به‌عنوان نوع پارامتره�
 
 <a id="specifying-multiple-trait-bounds-with-the--syntax"></a>
 
+<span id="multiple-trait-bounds-with-the--syntax"></span>
 #### چند trait bound با syntax `+`
 
 همچنین می‌توانیم بیش از یک trait bound مشخص کنیم. فرض کنید می‌خواستیم `notify` علاوه بر `summarize` از display formatting نیز روی `item` استفاده کند: در تعریف `notify` مشخص می‌کنیم که `item` باید هم `Display` و هم `Summary` را پیاده‌سازی کند. می‌توانیم این کار را با syntax `+` انجام دهیم:
@@ -172,6 +179,7 @@ pub fn notify<T: Summary + Display>(item: &T) {
 
 با دو trait bound مشخص‌شده، بدنهٔ `notify` می‌تواند `summarize` را فراخوانی کند و از `{}` برای format کردن `item` استفاده کند.
 
+<span id="clearer-trait-bounds-with-where-clauses"></span>
 #### trait boundهای clearتر با `where` clauseها
 
 استفاده از trait boundهای بسیار معایبی دارد. هر جنریک trait boundهای خود را دارد، بنابراین توابع با چند type parameter جنریک می‌توانند اطلاعات trait bound بسیاری بین نام تابع و parameter list آن داشته باشند که signature تابع را سخت‌خوان می‌کند. به این دلیل، راست syntax جایگزین برای مشخص کردن trait boundها داخل `where` clause after signature تابع دارد. بنابراین، به جای نوشتن این:
@@ -188,6 +196,7 @@ fn some_function<T: Display + Clone, U: Clone + Debug>(t: &T, u: &U) -> i32 {
 
 signature این تابع کمتر cluttered است: نام تابع، parameter list و return type نزدیک به هم هستند، شبیه تابعی بدون trait boundهای بسیار.
 
+<span id="returning-types-that-implement-traits"></span>
 ### برگرداندن انواعی که صفت‌ها را پیاده‌سازی می‌کنند
 
 همچنین می‌توانیم از syntax `impl Trait` در موقعیت return برای برگرداندن مقداری از نوعی که صفتی را پیاده‌سازی می‌کند استفاده کنیم، به این شکل:
@@ -208,6 +217,7 @@ signature این تابع کمتر cluttered است: نام تابع، parameter
 
 برگرداندن یا `NewsArticle` یا `SocialPost` به دلیل محدودیت‌هایی دربارهٔ نحوهٔ پیاده‌سازی syntax `impl Trait` در کامپایلر مجاز نیست. در [«استفاده از Trait Objectها برای Abstract کردن روی Behavior مشترک»][trait-objects]<!-- ignore --> در فصل ۱۸ نحوهٔ نوشتن تابعی با این behavior را پوشش خواهیم داد.
 
+<span id="using-trait-bounds-to-conditionally-implement-methods"></span>
 ### استفاده از trait boundها برای پیاده‌سازی شرطی متدها
 
 با استفاده از trait bound با بلوک `impl` که از type parameterهای جنریک استفاده می‌کند، می‌توانیم متدها را به‌طور شرطی برای انواعی که صفت‌های مشخص‌شده را پیاده‌سازی می‌کنند implement کنیم. برای مثال، نوع `Pair<T>` در list 10-15 همیشه متد `new` را پیاده‌سازی می‌کند تا نمونهٔ جدیدی از `Pair<T>` برگرداند (یادآوری کنید از بخش [«Method Syntax»][methods]<!-- ignore --> فصل ۵ که `Self` type alias برای نوع بلوک `impl` است که در این مورد `Pair<T>` است). اما در بلوک `impl` بعدی، `Pair<T>` تنها وقتی متد `cmp_display` را پیاده‌سازی می‌کند که نوع داخلی آن `T` صفت `PartialOrd` که comparison را فعال می‌کند _و_ صفت `Display` که printing را فعال می‌کند را پیاده‌سازی کند.

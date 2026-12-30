@@ -1,3 +1,4 @@
+<span id="unsafe-rust"></span>
 ## راست ناامن
 
 تمام کدی که تاکنون بحث کردیم تضمین‌های ایمنی حافظهٔ راست را در زمان کامپایل
@@ -26,6 +27,7 @@
 
 <a id="unsafe-superpowers"></a>
 
+<span id="performing-unsafe-superpowers"></span>
 ### انجام ابرقدرت‌های ناامن
 
 برای تغییر به راست ناامن، از کلیدواژهٔ `unsafe` استفاده کنید و سپس یک بلوک
@@ -68,6 +70,7 @@ blockها را کوچک نگه دارید؛ بعداً وقتی مشکلات ح�
 بیایید هر یک از پنج ابرقدرت ناامن را به ترتیب بررسی کنیم. همچنین به برخی
 انتزاع‌هایی که یک interface امن برای کد ناامن فراهم می‌کنند نگاه خواهیم کرد.
 
+<span id="dereferencing-a-raw-pointer"></span>
 ### dereference کردن یک Raw Pointer
 
 در فصل ۴، در بخش [«Referenceهای Dangling»][dangling-references]<!-- ignore
@@ -160,6 +163,7 @@ immutable به یک مکان بسازیم و از طریق pointer mutable دا�
 ما unsafe functionها را معرفی می‌کنیم و سپس به یک مثال از یک انتزاع امن که
 از کد ناامن استفاده می‌کند نگاه می‌کنیم.
 
+<span id="calling-an-unsafe-function-or-method"></span>
 ### صدا زدن یک Unsafe Function یا Method
 
 دومین نوع عملیاتی که می‌توانید در یک unsafe block انجام دهید صدا زدن unsafe
@@ -196,6 +200,7 @@ block نیاز دارید، دقیقاً مانند یک function معمولی،
 نگه داریم، زیرا ممکن است عملیات ناامن در کل بدنهٔ function مورد نیاز
 نباشد.
 
+<span id="creating-a-safe-abstraction-over-unsafe-code"></span>
 #### ساختن یک انتزاع امن روی کد ناامن
 
 فقط به این دلیل که یک function حاوی کد ناامن است، لزوماً نیاز نیست کل
@@ -308,6 +313,7 @@ pointer معتبر است. بنابراین، مجبور بودیم یک `unsafe
 که این کد می‌سازد حاوی مقادیر معتبر `i32` باشد. تلاش برای استفاده از `values`
 گویی که یک slice معتبر است به undefined behavior می‌انجامد.
 
+<span id="using-extern-functions-to-call-external-code"></span>
 #### استفاده از functionهای `extern` برای صدا زدن کد خارجی
 
 گاهی کد راست شما ممکن است نیاز داشته باشد با کدی که به زبان دیگر نوشته شده
@@ -358,6 +364,7 @@ block است، امن برای صدا زدن است. پس از انجام این
 در عوض، مانند یک قول است که شما به راست می‌دهید که امن است. همچنان مسئولیت
 شماست که مطمئن شوید آن قول حفظ می‌شود!
 
+<span id="calling-rust-functions-from-other-languages"></span>
 #### صدا زدن functionهای راست از زبان‌های دیگر
 
 همچنین می‌توانیم از `extern` برای ایجاد یک interface استفاده کنیم که به
@@ -387,6 +394,7 @@ pub extern "C" fn call_from_c() {
 این استفاده از `extern` فقط در attribute به `unsafe` نیاز دارد، نه در `extern`
 block.
 
+<span id="accessing-or-modifying-a-mutable-static-variable"></span>
 ### دسترسی یا تغییر یک Mutable Static Variable
 
 در این کتاب، تاکنون دربارهٔ متغیرهای سراسری صحبت نکرده‌ایم، که راست از آن‌ها
@@ -459,6 +467,7 @@ raw pointerها ساخته شوند کمک می‌کند الزامات ایمن
 smart pointerهای thread-safe که در فصل ۱۶ بحث کردیم استفاده کنیم تا کامپایلر
 بررسی کند که دسترسی به داده از threadهای مختلف به‌طور امن انجام می‌شود.
 
+<span id="implementing-an-unsafe-trait"></span>
 ### پیاده‌سازی یک Unsafe Trait
 
 می‌توانیم از `unsafe` برای پیاده‌سازی یک unsafe trait استفاده کنیم. یک trait
@@ -489,6 +498,7 @@ smart pointerهای thread-safe که در فصل ۱۶ بحث کردیم استف
 چندین thread را رعایت می‌کند؛ بنابراین باید این بررسی‌ها را به‌طور دستی
 انجام دهیم و با `unsafe` آن را نشان دهیم.
 
+<span id="accessing-fields-of-a-union"></span>
 ### دسترسی به Fieldهای یک Union
 
 آخرین کاری که فقط با `unsafe` کار می‌کند دسترسی به fieldهای یک union است.
@@ -498,6 +508,7 @@ smart pointerهای thread-safe که در فصل ۱۶ بحث کردیم استف
 داده‌ای که در حال حاضر در instance union ذخیره شده است را تضمین کند. می‌توانید
 اطلاعات بیشتر دربارهٔ unionها را در [the Rust Reference][unions] بیاموزید.
 
+<span id="using-miri-to-check-unsafe-code"></span>
 ### استفاده از Miri برای بررسی کد ناامن
 
 وقتی کد ناامن می‌نویسید، ممکن است بخواهید بررسی کنید که آنچه نوشته‌اید
@@ -549,6 +560,7 @@ Miri همهٔ چیزهایی را که ممکن است هنگام نوشتن ک�
 
 <a id="when-to-use-unsafe-code"></a>
 
+<span id="using-unsafe-code-correctly"></span>
 ### استفادهٔ صحیح از کد ناامن
 
 استفاده از `unsafe` برای استفاده از یکی از پنج ابرقدرتی که بحث کردیم اشتباه
