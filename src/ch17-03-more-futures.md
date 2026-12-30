@@ -1,28 +1,26 @@
-
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="yielding"></a>
 
-### Yielding Control to the Runtime
+### واگذاری کنترل به runtime
 
-Recall from the [“Our First Async Program”][async-program]<!-- ignore -->
-section that at each await point, Rust gives a runtime a chance to pause the
-task and switch to another one if the future being awaited isn’t ready. The
-inverse is also true: Rust _only_ pauses async blocks and hands control back to
-a runtime at an await point. Everything between await points is synchronous.
+یادآوری از بخش [«اولین برنامهٔ Async ما»][async-program]<!-- ignore --> که در هر await point،
+راست به runtime شانس می‌دهد task را pause کند و اگر فیوچری که await می‌شود آماده
+نباشد به دیگری سوییچ کند. عکس این هم صادق است: راست فقط بلوک‌های async را
+pause می‌کند و کنترل را به runtime در یک await point برمی‌گرداند. هر چیز بین
+await pointها sync است.
 
-That means if you do a bunch of work in an async block without an await point,
-that future will block any other futures from making progress. You may sometimes
-hear this referred to as one future _starving_ other futures. In some cases,
-that may not be a big deal. However, if you are doing some kind of expensive
-setup or long-running work, or if you have a future that will keep doing some
-particular task indefinitely, you’ll need to think about when and where to hand
-control back to the runtime.
+یعنی اگر در یک بلوک async کار زیادی بدون await point انجام دهید، آن فیوچر
+پیشرفت هر فیوچر دیگری را block می‌کند. گاهی این را _starving_ کردن فیوچرها
+می‌نامند. در برخی موارد، ممکن است چندان مهم نباشد. اما اگر کار گران یا
+long-running انجام می‌دهید، یا فیوچری دارید که بی‌نهایت کار خاصی را ادامه
+می‌دهد، باید فکر کنید کنترل را چه وقت و کجا به runtime برگردانید.
 
-Let’s simulate a long-running operation to illustrate the starvation problem,
-then explore how to solve it. Listing 17-14 introduces a `slow` function.
+بیایید یک عملیات long-running را شبیه‌سازی کنیم تا مشکل starvation را نشان
+دهیم، سپس بررسی کنیم چگونه آن را حل کنیم. Listing 17-14 تابع `slow` را معرفی
+می‌کند.
 
-<Listing number="17-14" caption="Using `thread::sleep` to simulate slow operations" file-name="src/main.rs">
+<Listing number="17-14" caption="استفاده از `thread::sleep` برای شبیه‌سازی عملیات‌های کند" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-14/src/main.rs:slow}}
@@ -30,15 +28,14 @@ then explore how to solve it. Listing 17-14 introduces a `slow` function.
 
 </Listing>
 
-This code uses `std::thread::sleep` instead of `trpl::sleep` so that calling
-`slow` will block the current thread for some number of milliseconds. We can
-use `slow` to stand in for real-world operations that are both long-running and
-blocking.
+این کد از `std::thread::sleep` به‌جای `trpl::sleep` استفاده می‌کند تا فراخوانی
+`slow` thread جاری را برای تعدادی میلی‌ثانیه block کند. می‌توانیم از `slow` به‌عنوان
+جایگزین عملیات‌های واقعی که هم long-running و هم blocking هستند استفاده کنیم.
 
-In Listing 17-15, we use `slow` to emulate doing this kind of CPU-bound work in
-a pair of futures.
+در Listing 17-15، از `slow` برای شبیه‌سازی انجام این نوع کار CPU-bound در یک
+جفت فیوچر استفاده می‌کنیم.
 
-<Listing number="17-15" caption="Calling the `slow` function to simulate slow operations" file-name="src/main.rs">
+<Listing number="17-15" caption="فراخوانی تابع `slow` برای شبیه‌سازی عملیات‌های کند" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-15/src/main.rs:slow-futures}}
@@ -46,8 +43,8 @@ a pair of futures.
 
 </Listing>
 
-Each future hands control back to the runtime only _after_ carrying out a bunch
-of slow operations. If you run this code, you will see this output:
+هر فیوچر کنترل را به runtime فقط _پس از_ انجام bunchی از عملیات کند
+برمی‌گرداند. اگر این کد را اجرا کنید، این خروجی را خواهید دید:
 
 <!-- manual-regeneration
 cd listings/ch17-async-await/listing-17-15/
@@ -68,22 +65,22 @@ copy just the output
 'a' finished.
 ```
 
-As with Listing 17-5 where we used `trpl::select` to race futures fetching two
-URLs, `select` still finishes as soon as `a` is done. There’s no interleaving
-between the calls to `slow` in the two futures, though. The `a` future does all
-of its work until the `trpl::sleep` call is awaited, then the `b` future does
-all of its work until its own `trpl::sleep` call is awaited, and finally the
-`a` future completes. To allow both futures to make progress between their slow
-tasks, we need await points so we can hand control back to the runtime. That
-means we need something we can await!
+همان‌طور که در Listing 17-5 که از `trpl::select` برای مسابقهٔ فیوچرهای fetch
+کردن دو URL استفاده کردیم، `select` همچنان به محض اینکه `a` تمام می‌شود به پایان
+می‌رسد. هیچ interleaving بین فراخوانی‌های `slow` در دو فیوچر وجود ندارد.
+فیوچر `a` همهٔ کار خود را تا فراخوانی `trpl::sleep` await شده انجام می‌دهد،
+سپس فیوچر `b` همهٔ کار خود را تا await شدن `trpl::sleep` خود انجام می‌دهد، و
+در نهایت فیوچر `a` تکمیل می‌شود. برای اینکه هر دو فیوچر بتوانند بین taskهای
+کند خود پیشرفت کنند، به await pointها نیاز داریم تا کنترل را به runtime
+برگردانیم. یعنی به چیزی نیاز داریم که بتوانیم await کنیم!
 
-We can already see this kind of handoff happening in Listing 17-15: if we
-removed the `trpl::sleep` at the end of the `a` future, it would complete
-without the `b` future running _at all_. Let’s try using the `trpl::sleep`
-function as a starting point for letting operations switch off making progress,
-as shown in Listing 17-16.
+می‌توانیم این واگذاری (handoff) را در Listing 17-15 هم ببینیم: اگر `trpl::sleep`
+انتهای فیوچر `a` را حذف می‌کردیم، بدون اینکه فیوچر `b` _اصلاً_ اجرا شود تکمیل
+می‌شد. بیایید `trpl::sleep` را به‌عنوان نقطهٔ شروع برای اجازه دادن به
+عملیات‌ها برای واگذاری پیشرفت استفاده کنیم، همان‌طور که در Listing
+17-16 نشان داده شده است.
 
-<Listing number="17-16" caption="Using `trpl::sleep` to let operations switch off making progress" file-name="src/main.rs">
+<Listing number="17-16" caption="استفاده از `trpl::sleep` برای اجازه دادن به عملیات‌ها برای واگذاری پیشرفت" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-16/src/main.rs:here}}
@@ -91,8 +88,8 @@ as shown in Listing 17-16.
 
 </Listing>
 
-We’ve added `trpl::sleep` calls with await points between each call to `slow`.
-Now the two futures’ work is interleaved:
+ما فراخوانی‌های `trpl::sleep` با await pointها را بین هر فراخوانی `slow` اضافه
+کرده‌ایم. اکنون کار دو فیوچر interleaved است:
 
 <!-- manual-regeneration
 cd listings/ch17-async-await/listing-17-16
@@ -112,18 +109,17 @@ copy just the output
 'a' finished.
 ```
 
-The `a` future still runs for a bit before handing off control to `b`, because
-it calls `slow` before ever calling `trpl::sleep`, but after that the futures
-swap back and forth each time one of them hits an await point. In this case, we
-have done that after every call to `slow`, but we could break up the work in
-whatever way makes the most sense to us.
+فیوچر `a` هنوز کمی پیش از واگذاری کنترل به `b` اجرا می‌شود، زیرا پیش از هر
+فراخوانی `trpl::sleep` `slow` را فراخوانی می‌کند، اما پس از آن فیوچرها هر بار
+که یکی از آن‌ها به await point می‌رسد swap می‌شوند. در این مورد، این را پس از
+هر فراخوانی `slow` انجام داده‌ایم، اما می‌توانیم کار را به هر شکلی که برای ما معنادارتر است break up کنیم.
 
-We don’t really want to _sleep_ here, though: we want to make progress as fast
-as we can. We just need to hand back control to the runtime. We can do that
-directly, using the `trpl::yield_now` function. In Listing 17-17, we replace
-all those `trpl::sleep` calls with `trpl::yield_now`.
+با این حال ما واقعاً نمی‌خواهیم اینجا _sleep_ کنیم: می‌خواهیم تا جایی که
+می‌توانیم سریع پیشرفت کنیم. فقط باید کنترل را به runtime برگردانیم. می‌توانیم
+این کار را مستقیماً با تابع `trpl::yield_now` انجام دهیم. در Listing 17-17،
+همهٔ آن فراخوانی‌های `trpl::sleep` را با `trpl::yield_now` جایگزین می‌کنیم.
 
-<Listing number="17-17" caption="Using `yield_now` to let operations switch off making progress" file-name="src/main.rs">
+<Listing number="17-17" caption="استفاده از `yield_now` برای اجازه دادن به عملیات‌ها برای واگذاری پیشرفت" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-17/src/main.rs:yields}}
@@ -131,42 +127,41 @@ all those `trpl::sleep` calls with `trpl::yield_now`.
 
 </Listing>
 
-This code is both clearer about the actual intent and can be significantly
-faster than using `sleep`, because timers such as the one used by `sleep` often
-have limits on how granular they can be. The version of `sleep` we are using,
-for example, will always sleep for at least a millisecond, even if we pass it a
-`Duration` of one nanosecond. Again, modern computers are _fast_: they can do a
-lot in one millisecond!
+این کد هم دربارهٔ intent واقعی واضح‌تر است و هم می‌تواند به‌طور قابل‌توجهی
+سریع‌تر از استفاده از `sleep` باشد، زیرا timerهایی مانند timer مورد استفاده
+توسط `sleep` اغلب محدودیت‌هایی روی granularity خود دارند. نسخهٔ `sleep` که ما
+استفاده می‌کنیم، برای مثال، همیشه حداقل یک میلی‌ثانیه sleep می‌کند، حتی اگر
+`Duration` یک نانوثانیه به آن پاس دهیم. دوباره، کامپیوترهای مدرن _سریع_ هستند:
+می‌توانند در یک میلی‌ثانیه کار زیادی انجام دهند!
 
-This means that async can be useful even for compute-bound tasks, depending on
-what else your program is doing, because it provides a useful tool for
-structuring the relationships between different parts of the program (but at a
-cost of the overhead of the async state machine). This is a form of
-_cooperative multitasking_, where each future has the power to determine when
-it hands over control via await points. Each future therefore also has the
-responsibility to avoid blocking for too long. In some Rust-based embedded
-operating systems, this is the _only_ kind of multitasking!
+این یعنی async حتی برای taskهای compute-bound هم می‌تواند مفید باشد، بسته به
+اینکه برنامهٔ شما چه کار دیگری انجام می‌دهد، زیرا یک ابزار مفید برای ساخت
+ساختار روابط بین بخش‌های مختلف برنامه فراهم می‌کند (اما با هزینهٔ overhead
+ماشین حالت async). این یک شکل از _cooperative multitasking_ است، که در آن هر
+فیوچر قدرت تعیین زمان واگذاری کنترل از طریق await pointها را دارد. بنابراین
+هر فیوچر همچنین مسئولیت اجتناب از block شدن برای مدت طولانی را دارد. در برخی
+سیستم‌عامل‌های embedded مبتنی بر راست، این _تنها_ نوع multitasking است!
 
-In real-world code, you won’t usually be alternating function calls with await
-points on every single line, of course. While yielding control in this way is
-relatively inexpensive, it’s not free. In many cases, trying to break up a
-compute-bound task might make it significantly slower, so sometimes it’s better
-for _overall_ performance to let an operation block briefly. Always
-measure to see what your code’s actual performance bottlenecks are. The
-underlying dynamic is important to keep in mind, though, if you _are_ seeing a
-lot of work happening in serial that you expected to happen concurrently!
+در کد دنیای واقعی، البته به‌ندرت function callها را با await pointها در هر خط
+واگذار می‌کنید. اگرچه واگذاری کنترل به این روش نسبتاً ارزان است، اما رایگان
+نیست. در بسیاری از موارد، تلاش برای break up کردن یک task compute-bound می‌تواند
+آن را به‌طور قابل‌توجهی کندتر کند، پس گاهی برای _کارایی کلی_ بهتر است یک عملیات
+کوتاه block شود. همیشه _اندازه‌گیری_ کنید تا ببینید bottleneckهای کارایی
+واقعی کد شما کجا هستند. با این حال، dynamic زیربنایی را باید در ذهن داشته
+باشید، اگر _انتظار_ داشتید کار به‌صورت concurrent اتفاق بیفتد اما در serial
+پیش می‌رود!
 
-### Building Our Own Async Abstractions
+### ساخت انتزاع‌های async خودمان
 
-We can also compose futures together to create new patterns. For example, we can
-build a `timeout` function with async building blocks we already have. When
-we’re done, the result will be another building block we could use to create
-still more async abstractions.
+همچنین می‌توانیم فیوچرها را با هم compose کنیم تا patternهای جدیدی بسازیم. برای
+مثال، می‌توانیم یک تابع `timeout` را با async building blockهایی که از پیش
+داریم بسازیم. وقتی تمام شد، نتیجه یک building block دیگر خواهد بود که
+می‌توانستیم برای ساخت انتزاع‌های async بیشتر استفاده کنیم.
 
-Listing 17-18 shows how we would expect this `timeout` to work with a slow
-future.
+Listing 17-18 نشان می‌دهد چگونه انتظار داریم این `timeout` با یک فیوچر کند
+کار کند.
 
-<Listing number="17-18" caption="Using our imagined `timeout` to run a slow operation with a time limit" file-name="src/main.rs">
+<Listing number="17-18" caption="استفاده از `timeout` تصوری ما برای اجرای یک عملیات کند با یک time limit" file-name="src/main.rs">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-18/src/main.rs:here}}
@@ -174,23 +169,23 @@ future.
 
 </Listing>
 
-Let’s implement this! To begin, let’s think about the API for `timeout`:
+بیایید این را پیاده‌سازی کنیم! برای شروع، بیایید دربارهٔ API تابع `timeout`
+فکر کنیم:
 
-- It needs to be an async function itself so we can await it.
-- Its first parameter should be a future to run. We can make it generic to allow
-  it to work with any future.
-- Its second parameter will be the maximum time to wait. If we use a `Duration`,
-  that will make it easy to pass along to `trpl::sleep`.
-- It should return a `Result`. If the future completes successfully, the
-  `Result` will be `Ok` with the value produced by the future. If the timeout
-  elapses first, the `Result` will be `Err` with the duration that the timeout
-  waited for.
+- باید خودش یک تابع async باشد تا بتوانیم آن را await کنیم.
+- پارامتر اول آن باید یک فیوچر برای اجرا باشد. می‌توانیم آن را generic کنیم
+  تا با هر فیوچری کار کند.
+- پارامتر دوم حداکثر زمان انتظار خواهد بود. اگر از `Duration` استفاده کنیم،
+  پاس دادن آن به `trpl::sleep` آسان خواهد بود.
+- باید یک `Result` برگرداند. اگر فیوچر با موفقیت تکمیل شود، `Result` برابر
+  `Ok` با مقدار تولیدشده توسط فیوچر خواهد بود. اگر timeout اول تمام شود،
+  `Result` برابر `Err` با durationی که timeout برای آن منتظر ماند خواهد بود.
 
-Listing 17-19 shows this declaration.
+Listing 17-19 این declaration را نشان می‌دهد.
 
 <!-- This is not tested because it intentionally does not compile. -->
 
-<Listing number="17-19" caption="Defining the signature of `timeout`" file-name="src/main.rs">
+<Listing number="17-19" caption="تعریف signature تابع `timeout`" file-name="src/main.rs">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-19/src/main.rs:declaration}}
@@ -198,15 +193,16 @@ Listing 17-19 shows this declaration.
 
 </Listing>
 
-That satisfies our goals for the types. Now let’s think about the _behavior_ we
-need: we want to race the future passed in against the duration. We can use
-`trpl::sleep` to make a timer future from the duration, and use `trpl::select`
-to run that timer with the future the caller passes in.
+این goals ما را برای types برآورده می‌کند. حالا بیایید دربارهٔ _behavior_ که
+نیاز داریم فکر کنیم: می‌خواهیم فیوچر پاس‌داده‌شده را در برابر duration مسابقه
+دهیم. می‌توانیم از `trpl::sleep` برای ساختن یک timer future از duration
+استفاده کنیم و از `trpl::select` برای اجرای آن timer با فیوچری که caller پاس
+می‌دهد استفاده کنیم.
 
-In Listing 17-20, we implement `timeout` by matching on the result of awaiting
-`trpl::select`.
+در Listing 17-20، `timeout` را با match کردن روی نتیجهٔ await کردن `trpl::select`
+پیاده‌سازی می‌کنیم.
 
-<Listing number="17-20" caption="Defining `timeout` with `select` and `sleep`" file-name="src/main.rs">
+<Listing number="17-20" caption="تعریف `timeout` با `select` و `sleep`" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-20/src/main.rs:implementation}}
@@ -214,36 +210,37 @@ In Listing 17-20, we implement `timeout` by matching on the result of awaiting
 
 </Listing>
 
-The implementation of `trpl::select` is not fair: it always polls arguments in
-the order in which they are passed (other `select` implementations will
-randomly choose which argument to poll first). Thus, we pass `future_to_try` to
-`select` first so it gets a chance to complete even if `max_time` is a very
-short duration. If `future_to_try` finishes first, `select` will return `Left`
-with the output from `future_to_try`. If `timer` finishes first, `select` will
-return `Right` with the timer’s output of `()`.
+پیاده‌سازی `trpl::select` منصفانه (fair) نیست: همیشه آرگومان‌ها را به ترتیبی
+که پاس داده شده‌اند poll می‌کند (دیگر پیاده‌سازی‌های `select` به‌طور تصادفی
+انتخاب می‌کنند کدام آرگومان را اول poll کنند). بنابراین، ما `future_to_try` را
+ابتدا به `select` پاس می‌دهیم تا chance داشته باشد حتی اگر `max_time` duration
+بسیار کوتاهی باشد تکمیل شود. اگر `future_to_try` اول تمام شود، `select` مقدار
+`Left` را با خروجی `future_to_try` برمی‌گرداند. اگر `timer` اول تمام شود،
+`select` مقدار `Right` را با خروجی timer که `()` است برمی‌گرداند.
 
-If the `future_to_try` succeeds and we get a `Left(output)`, we return
-`Ok(output)`. If the sleep timer elapses instead and we get a `Right(())`, we
-ignore the `()` with `_` and return `Err(max_time)` instead.
+اگر `future_to_try` موفق شود و `Left(output)` بگیریم، `Ok(output)` برمی‌گردانیم.
+اگر timer sleep به‌جای آن elapse کند و `Right(())` بگیریم، `()` را با `_`
+نادیده می‌گیریم و به‌جای آن `Err(max_time)` برمی‌گردانیم.
 
-With that, we have a working `timeout` built out of two other async helpers. If
-we run our code, it will print the failure mode after the timeout:
+با این، یک `timeout` کارکردنی ساخته‌ایم که از دو async helper دیگر بنا شده
+است. اگر کد خود را اجرا کنیم، حالت شکست را پس از timeout چاپ می‌کند:
 
 ```text
 Failed after 2 seconds
 ```
 
-Because futures compose with other futures, you can build really powerful tools
-using smaller async building blocks. For example, you can use this same
-approach to combine timeouts with retries, and in turn use those with
-operations such as network calls (such as those in Listing 17-5).
+از آنجا که فیوچرها با فیوچرهای دیگر compose می‌شوند، می‌توانید با استفاده از
+async building blockهای کوچکتر ابزارهای بسیار powerful بسازید. برای مثال،
+می‌توانید از همین رویکرد برای ترکیب timeoutها با retryها استفاده کنید، و به
+نوبهٔ خود آن‌ها را با عملیات‌هایی مانند network callها (مانند آن‌هایی که در
+Listing 17-5 بودند) استفاده کنید.
 
-In practice, you’ll usually work directly with `async` and `await`, and
-secondarily with functions such as `select` and macros such as the `join!`
-macro to control how the outermost futures are executed.
+در practice، معمولاً مستقیماً با `async` و `await` کار می‌کنید، و secondarily با
+توابعی مانند `select` و macroهایی مانند macro `join!` برای کنترل اینکه
+فیوچرهای outermost چگونه اجرا می‌شوند.
 
-We’ve now seen a number of ways to work with multiple futures at the same time.
-Up next, we’ll look at how we can work with multiple futures in a sequence over
-time with _streams_.
+ما اکنون چندین راه برای کار با multiple futures به‌طور همزمان را دیدیم. در
+ادامه، بررسی می‌کنیم چگونه با multiple futures به‌صورت sequence در طول زمان با
+_استریم‌ها_ کار کنیم.
 
 [async-program]: ch17-01-futures-and-syntax.html#our-first-async-program

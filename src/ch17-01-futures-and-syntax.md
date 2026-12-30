@@ -1,65 +1,68 @@
-## Futures and the Async Syntax
+## فیوچرها و نحو Async
 
-The key elements of asynchronous programming in Rust are _futures_ and Rust’s
-`async` and `await` keywords.
+عناصر کلیدی برنامه‌نویسی ناهمگام در راست، _فیوچرها_ و کلمات کلیدی `async` و
+`await` راست هستند.
 
-A _future_ is a value that may not be ready now but will become ready at some
-point in the future. (This same concept shows up in many languages, sometimes
-under other names such as _task_ or _promise_.) Rust provides a `Future` trait
-as a building block so that different async operations can be implemented with
-different data structures but with a common interface. In Rust, futures are
-types that implement the `Future` trait. Each future holds its own information
-about the progress that has been made and what “ready” means.
+یک _فیوچر_ مقداری است که ممکن است هم‌اکنون آماده نباشد اما در نقطه‌ای در
+آینده آماده خواهد شد. (این همان مفهوم در بسیاری از زبان‌ها ظاهر می‌شود،
+گاهی با نام‌های دیگر مانند _task_ یا _promise_.) راست یک trait به نام
+`Future` به‌عنوان بلوک ساختاری فراهم می‌کند تا عملیات‌های async مختلف
+بتوانند با ساختارهای دادهٔ متفاوت اما رابط مشترکی پیاده‌سازی شوند. در راست،
+فیوچرها انواعی هستند که trait `Future` را پیاده‌سازی می‌کنند. هر فیوچر
+اطلاعات خود را دربارهٔ پیشرفتی که حاصل شده و «آماده بودن» به چه معناست
+نگه می‌دارد.
 
-You can apply the `async` keyword to blocks and functions to specify that they
-can be interrupted and resumed. Within an async block or async function, you
-can use the `await` keyword to _await a future_ (that is, wait for it to become
-ready). Any point where you await a future within an async block or function is
-a potential spot for that block or function to pause and resume. The process of
-checking with a future to see if its value is available yet is called _polling_.
+می‌توانید کلمهٔ کلیدی `async` را روی بلوک‌ها و توابع اعمال کنید تا مشخص
+کنید می‌توانند قطع و از سر گرفته شوند. درون یک بلوک یا تابع async، می‌توانید
+از کلمهٔ کلیدی `await` برای _await کردن یک فیوچر_ (یعنی منتظر آماده شدنش
+ماندن) استفاده کنید. هر نقطه‌ای که در یک بلوک یا تابع async یک فیوچر را await
+می‌کنید، نقطه‌ای بالقوه برای توقف و از سرگیری آن بلوک یا تابع است. فرآیند
+بررسی یک فیوچر برای دیدن اینکه آیا مقدارش هم‌اکنون در دسترس است یا نه
+_polling_ نامیده می‌شود.
 
-Some other languages, such as C# and JavaScript, also use `async` and `await`
-keywords for async programming. If you’re familiar with those languages, you
-may notice some significant differences in how Rust handles the syntax. That’s
-for good reason, as we’ll see!
+برخی زبان‌های دیگر، مانند C# و JavaScript، نیز از کلمات کلیدی `async` و
+`await` برای برنامه‌نویسی ناهمگام استفاده می‌کنند. اگر با آن زبان‌ها آشنا
+باشید، ممکن است تفاوت‌های قابل‌توجهی در نحوهٔ مدیریت syntax توسط راست ببینید.
+این به دلیل خوبی است، همان‌طور که خواهیم دید!
 
-When writing async Rust, we use the `async` and `await` keywords most of the
-time. Rust compiles them into equivalent code using the `Future` trait, much as
-it compiles `for` loops into equivalent code using the `Iterator` trait.
-Because Rust provides the `Future` trait, though, you can also implement it for
-your own data types when you need to. Many of the functions we’ll see
-throughout this chapter return types with their own implementations of
-`Future`. We’ll return to the definition of the trait at the end of the chapter
-and dig into more of how it works, but this is enough detail to keep us moving
-forward.
+وقتی async راست می‌نویسیم، بیشتر اوقات از کلمات کلیدی `async` و `await`
+استفاده می‌کنیم. راست آن‌ها را به کد معادلی با استفاده از trait `Future`
+کامپایل می‌کند، همان‌طور که `for` loopها را به کد معادلی با استفاده از
+trait `Iterator` کامپایل می‌کند. با این حال، از آنجا که راست trait `Future`
+را فراهم می‌کند، می‌توانید آن را برای انواع دادهٔ خودتان هم پیاده‌سازی کنید
+وقتی نیاز دارید. بسیاری از توابعی که در این فصل خواهیم دید انواعی را
+برمی‌گردانند که پیاده‌سازی‌های خودشان از `Future` را دارند. ما در پایان فصل
+به تعریف trait بازمی‌گردیم و بیشتر دربارهٔ نحوهٔ کار آن کاوش می‌کنیم، اما
+این مقدار جزئیات برای ادامهٔ حرکت کافی است.
 
-This may all feel a bit abstract, so let’s write our first async program: a
-little web scraper. We’ll pass in two URLs from the command line, fetch both of
-them concurrently, and return the result of whichever one finishes first. This
-example will have a fair bit of new syntax, but don’t worry—we’ll explain
-everything you need to know as we go.
+همهٔ این ممکن است کمی انتزاعی به نظر برسد، بنابراین بیایید اولین برنامهٔ
+async خود را بنویسیم: یک scraper وب کوچک. ما دو URL را از خط فرمان می‌گیریم،
+هر دو را به‌طور همزمان fetch می‌کنیم و نتیجهٔ هر کدام که اول تمام شود را
+برمی‌گردانیم. این مثال مقداری syntax جدید خواهد داشت، اما نگران نباشید—همهٔ
+چیزهایی که باید بدانید را در مسیر توضیح می‌دهیم.
 
-## Our First Async Program
+## اولین برنامهٔ Async ما
 
-To keep the focus of this chapter on learning async rather than juggling parts
-of the ecosystem, we’ve created the `trpl` crate (`trpl` is short for “The Rust
-Programming Language”). It re-exports all the types, traits, and functions
-you’ll need, primarily from the [`futures`][futures-crate]<!-- ignore --> and
-[`tokio`][tokio]<!-- ignore --> crates. The `futures` crate is an official home
-for Rust experimentation for async code, and it’s actually where the `Future`
-trait was originally designed. Tokio is the most widely used async runtime in
-Rust today, especially for web applications. There are other great runtimes out
-there, and they may be more suitable for your purposes. We use the `tokio`
-crate under the hood for `trpl` because it’s well tested and widely used.
+برای اینکه تمرکز این فصل روی یادگیری async باشد نه سروکله زدن با بخش‌های
+گوناگون اکوسیستم، crateای به نام `trpl` (`trpl` مخفف “The Rust Programming
+Language” است) ایجاد کرده‌ایم. این crate همهٔ انواع، traitها و توابعی را که
+نیاز خواهید داشت re-export می‌کند، عمدتاً از crateهای
+[`futures`][futures-crate]<!-- ignore --> و [`tokio`][tokio]<!-- ignore -->.
+crate‌ی `futures` خانهٔ رسمی آزمایش راست برای کد async است و در واقع جایی بود
+که trait `Future` ابتدا طراحی شد. Tokio پرکاربردترین async runtime در راست
+امروز است، به‌ویژه برای برنامه‌های وب. runtimeهای عالی دیگری هم وجود دارند و
+ممکن است برای اهداف شما مناسب‌تر باشند. ما در زیرساخت `trpl` از crate‌ی
+`tokio` استفاده می‌کنیم زیرا به‌خوبی آزموده شده و به‌طور گسترده استفاده
+می‌شود.
 
-In some cases, `trpl` also renames or wraps the original APIs to keep you
-focused on the details relevant to this chapter. If you want to understand what
-the crate does, we encourage you to check out [its source code][crate-source].
-You’ll be able to see what crate each re-export comes from, and we’ve left
-extensive comments explaining what the crate does.
+در برخی موارد، `trpl` همچنین APIهای اصلی را rename یا wrap می‌کند تا شما را
+روی جزئیات مرتبط با این فصل متمرکز نگه دارد. اگر می‌خواهید بفهمید این crate
+چه می‌کند، شما را تشویق می‌کنیم [source code آن][crate-source] را بررسی
+کنید. خواهید توانست ببینید هر re-export از کدام crate می‌آید و ما توضیحات
+گسترده‌ای گذاشته‌ایم که crate چه می‌کند.
 
-Create a new binary project named `hello-async` and add the `trpl` crate as a
-dependency:
+پروژهٔ باینری جدیدی به نام `hello-async` ایجاد کنید و crate‌ی `trpl` را
+به‌عنوان dependency اضافه کنید:
 
 ```console
 $ cargo new hello-async
@@ -67,16 +70,16 @@ $ cd hello-async
 $ cargo add trpl
 ```
 
-Now we can use the various pieces provided by `trpl` to write our first async
-program. We’ll build a little command line tool that fetches two web pages,
-pulls the `<title>` element from each, and prints out the title of whichever
-page finishes that whole process first.
+حالا می‌توانیم از قطعات مختلف فراهم‌شده توسط `trpl` برای نوشتن اولین برنامهٔ
+async خود استفاده کنیم. یک ابزار خط فرمان کوچک می‌سازیم که دو صفحهٔ وب را
+fetch می‌کند، عنصر `<title>` را از هر کدام استخراج می‌کند و عنوان صفحه‌ای را
+که آن فرآیند را اول تمام می‌کند چاپ می‌کند.
 
-### Defining the page_title Function
+### تعریف تابع page_title
 
-Let’s start by writing a function that takes one page URL as a parameter, makes
-a request to it, and returns the text of the `<title>` element (see Listing
-17-1).
+بیایید با نوشتن تابعی شروع کنیم که یک URL صفحه را به‌عنوان پارامتر می‌گیرد،
+درخواستی به آن می‌فرستد و متن عنصر `<title>` را برمی‌گرداند (به Listing 17-1
+نگاه کنید).
 
 <Listing number="17-1" file-name="src/main.rs" caption="Defining an async function to get the title element from an HTML page">
 
@@ -86,53 +89,57 @@ a request to it, and returns the text of the `<title>` element (see Listing
 
 </Listing>
 
-First, we define a function named `page_title` and mark it with the `async`
-keyword. Then we use the `trpl::get` function to fetch whatever URL is passed
-in and add the `await` keyword to await the response. To get the text of the
-`response`, we call its `text` method and once again await it with the `await`
-keyword. Both of these steps are asynchronous. For the `get` function, we have
-to wait for the server to send back the first part of its response, which will
-include HTTP headers, cookies, and so on and can be delivered separately from
-the response body. Especially if the body is very large, it can take some time
-for it all to arrive. Because we have to wait for the _entirety_ of the
-response to arrive, the `text` method is also async.
+ابتدا تابعی به نام `page_title` تعریف می‌کنیم و آن را با کلمهٔ کلیدی `async`
+علامت‌گذاری می‌کنیم. سپس از تابع `trpl::get` برای fetch کردن هر URLی که پاس
+داده شده استفاده می‌کنیم و کلمهٔ کلیدی `await` را برای await کردن پاسخ اضافه
+می‌کنیم. برای گرفتن متن `response`، متد `text` آن را فراخوانی می‌کنیم و
+دوباره با کلمهٔ کلیدی `await` آن را await می‌کنیم. هر دوی این مراحل
+ناهمگام هستند. برای تابع `get`، باید منتظر بمانیم سرور اولین بخش پاسخ خود را
+بفرستد، که شامل HTTP headerها، cookieها و غیره خواهد بود و می‌تواند جدا از
+body پاسخ تحویل داده شود. به‌ویژه اگر body بسیار بزرگ باشد، رسیدن همهٔ آن
+می‌تواند مدتی طول بکشد. از آنجا که باید منتظر _تمامیت_ پاسخ بمانیم، متد
+`text` نیز async است.
 
-We have to explicitly await both of these futures, because futures in Rust are
-_lazy_: they don’t do anything until you ask them to with the `await` keyword.
-(In fact, Rust will show a compiler warning if you don’t use a future.) This
-might remind you of the discussion of iterators in the [“Processing a Series of
-Items with Iterators”][iterators-lazy]<!-- ignore --> section in Chapter 13.
-Iterators do nothing unless you call their `next` method—whether directly or by
-using `for` loops or methods such as `map` that use `next` under the hood.
-Likewise, futures do nothing unless you explicitly ask them to. This laziness
-allows Rust to avoid running async code until it’s actually needed.
+باید هر دو این فیوچرها را به‌طور صریح await کنیم، زیرا فیوچرها در راست
+_lazy_ هستند: تا وقتی با کلمهٔ کلیدی `await` از آن‌ها نخواهید، هیچ کاری
+انجام نمی‌دهند. (در واقع، راست در صورت عدم استفاده از یک فیوچر یک هشدار
+کامپایلر نشان می‌دهد.) این ممکن است شما را به یاد بحث دربارهٔ iteratorها در
+بخش [«Processing a Series of Items with Iterators»][iterators-lazy]<!--
+ignore --> در فصل ۱۳ بیندازد. iteratorها هیچ کاری انجام نمی‌دهند مگر اینکه
+متد `next` آن‌ها را فراخوانی کنید—چه مستقیماً و چه با استفاده از `for`
+loopها یا متدهایی مانند `map` که در زیرساخت از `next` استفاده می‌کنند. به
+همین ترتیب، فیوچرها هیچ کاری انجام نمی‌دهند مگر اینکه به‌طور صریح از آن‌ها
+بخواهید. این تنبلی به راست اجازه می‌دهد از اجرای کد async تا زمانی که واقعاً
+نیاز است خودداری کند.
 
-> Note: This is different from the behavior we saw when using `thread::spawn`
-> in the [“Creating a New Thread with spawn”][thread-spawn]<!-- ignore -->
-> section in Chapter 16, where the closure we passed to another thread started
-> running immediately. It’s also different from how many other languages
-> approach async. But it’s important for Rust to be able to provide its
-> performance guarantees, just as it is with iterators.
+> یادداشت: این متفاوت از رفتاری است که هنگام استفاده از `thread::spawn` در
+> بخش [«Creating a New Thread with spawn»][thread-spawn]<!-- ignore --> در فصل
+> ۱۶ دیدیم، جایی که closureای که به نخ دیگر پاس دادیم بلافاصله شروع به اجرا
+> کرد. همچنین متفاوت از نحوهٔ رویکرد بسیاری از زبان‌های دیگر به async است. اما
+> برای راست مهم است که بتواند تضمین‌های کارایی خود را فراهم کند، همان‌طور که
+> دربارهٔ iteratorها هم همین‌طور است.
 
-Once we have `response_text`, we can parse it into an instance of the `Html`
-type using `Html::parse`. Instead of a raw string, we now have a data type we
-can use to work with the HTML as a richer data structure. In particular, we can
-use the `select_first` method to find the first instance of a given CSS
-selector. By passing the string `"title"`, we’ll get the first `<title>`
-element in the document, if there is one. Because there may not be any matching
-element, `select_first` returns an `Option<ElementRef>`. Finally, we use the
-`Option::map` method, which lets us work with the item in the `Option` if it’s
-present, and do nothing if it isn’t. (We could also use a `match` expression
-here, but `map` is more idiomatic.) In the body of the function we supply to
-`map`, we call `inner_html` on the `title` to get its content, which is a
-`String`. When all is said and done, we have an `Option<String>`.
+وقتی `response_text` را داریم، می‌توانیم آن را با استفاده از `Html::parse` به
+یک instance از نوع `Html` parse کنیم. به‌جای یک رشتهٔ خام، حالا یک نوع داده
+داریم که می‌توانیم با HTML به‌عنوان یک ساختار دادهٔ غنی‌تر کار کنیم.
+به‌ویژه، می‌توانیم از متد `select_first` برای یافتن اولین instance از یک CSS
+selector داده‌شده استفاده کنیم. با پاس دادن رشتهٔ `"title"`، اولین عنصر
+`<title>` در document را دریافت می‌کنیم، اگر وجود داشته باشد. از آنجا که ممکن
+است هیچ عنصر matchingای وجود نداشته باشد، `select_first` یک `Option<ElementRef>`
+برمی‌گرداند. در نهایت، از متد `Option::map` استفاده می‌کنیم، که به ما اجازه
+می‌دهد با item در `Option` کار کنیم اگر موجود باشد و اگر نبود هیچ کاری نکنیم.
+(می‌توانستیم اینجا از یک `match` expression هم استفاده کنیم، اما `map`
+اصطلاحی‌تر است.) در body تابعی که به `map` می‌دهیم، `inner_html` را روی `title`
+فراخوانی می‌کنیم تا محتوای آن را بگیریم، که یک `String` است. وقتی همه چیز
+تمام شد، یک `Option<String>` داریم.
 
-Notice that Rust’s `await` keyword goes _after_ the expression you’re awaiting,
-not before it. That is, it’s a _postfix_ keyword. This may differ from what
-you’re used to if you’ve used `async` in other languages, but in Rust it makes
-chains of methods much nicer to work with. As a result, we could change the
-body of `page_title` to chain the `trpl::get` and `text` function calls
-together with `await` between them, as shown in Listing 17-2.
+توجه داشته باشید کلمهٔ کلیدی `await` راست _پس از_ expressionی که await
+می‌کنید می‌آید، نه پیش از آن. یعنی یک کلمهٔ کلیدی _postfix_ است. این ممکن
+است با آنچه در صورت استفاده از `async` در زبان‌های دیگر به آن عادت دارید
+متفاوت باشد، اما در راست زنجیره‌سازی methodها را بسیار خوشایندتر می‌کند. در
+نتیجه، می‌توانستیم body تابع `page_title` را تغییر دهیم تا فراخوانی‌های
+تابع `trpl::get` و `text` را با `await` بین آن‌ها به هم زنجیر کنیم، همان‌طور
+که در Listing 17-2 نشان داده شده است.
 
 <Listing number="17-2" file-name="src/main.rs" caption="Chaining with the `await` keyword">
 
@@ -142,20 +149,20 @@ together with `await` between them, as shown in Listing 17-2.
 
 </Listing>
 
-With that, we have successfully written our first async function! Before we add
-some code in `main` to call it, let’s talk a little more about what we’ve
-written and what it means.
+با این، ما با موفقیت اولین تابع async خود را نوشتیم! پیش از آنکه کدی در
+`main` برای فراخوانی آن اضافه کنیم، بیایید کمی بیشتر دربارهٔ آنچه نوشتیم و
+معنایش صحبت کنیم.
 
-When Rust sees a _block_ marked with the `async` keyword, it compiles it into a
-unique, anonymous data type that implements the `Future` trait. When Rust sees
-a _function_ marked with `async`, it compiles it into a non-async function
-whose body is an async block. An async function’s return type is the type of
-the anonymous data type the compiler creates for that async block.
+وقتی راست یک _بلوک_ علامت‌گذاری‌شده با کلمهٔ کلیدی `async` می‌بیند، آن را به
+یک نوع دادهٔ یکتا و anonymous که trait `Future` را پیاده‌سازی می‌کند کامپایل
+می‌کند. وقتی راست یک _تابع_ علامت‌گذاری‌شده با `async` می‌بیند، آن را به یک
+تابع non-async کامپایل می‌کند که body آن یک بلوک async است. نوع بازگشتی یک
+تابع async، نوع آن نوع دادهٔ anonymous است که کامپایلر برای آن بلوک async
+ایجاد می‌کند.
 
-Thus, writing `async fn` is equivalent to writing a function that returns a
-_future_ of the return type. To the compiler, a function definition such as the
-`async fn page_title` in Listing 17-1 is roughly equivalent to a non-async
-function defined like this:
+بنابراین، نوشتن `async fn` معادل نوشتن تابعی است که یک _فیوچر_ از نوع بازگشتی
+را برمی‌گرداند. از نظر کامپایلر، تعریف تابعی مانند `async fn page_title` در
+Listing 17-1 تقریباً معادل یک تابع non-async تعریف‌شده به این شکل است:
 
 ```rust
 # extern crate trpl; // required for mdbook test
@@ -172,33 +179,33 @@ fn page_title(url: &str) -> impl Future<Output = Option<String>> {
 }
 ```
 
-Let’s walk through each part of the transformed version:
+بیایید هر بخش از نسخهٔ تبدیل‌شده را بررسی کنیم:
 
-- It uses the `impl Trait` syntax we discussed back in Chapter 10 in the
-  [“Traits as Parameters”][impl-trait]<!-- ignore --> section.
-- The returned value implements the `Future` trait with an associated type of
-  `Output`. Notice that the `Output` type is `Option<String>`, which is the
-  same as the original return type from the `async fn` version of `page_title`.
-- All of the code called in the body of the original function is wrapped in
-  an `async move` block. Remember that blocks are expressions. This whole block
-  is the expression returned from the function.
-- This async block produces a value with the type `Option<String>`, as just
-  described. That value matches the `Output` type in the return type. This is
-  just like other blocks you have seen.
-- The new function body is an `async move` block because of how it uses the
-  `url` parameter. (We’ll talk much more about `async` versus `async move`
-  later in the chapter.)
+- از syntax `impl Trait` استفاده می‌کند که در فصل ۱۰ در بخش
+  [«Traits as Parameters»][impl-trait]<!-- ignore --> دربارهٔ آن صحبت کردیم.
+- مقدار بازگشتی trait `Future` را با یک associated type به نام `Output`
+  پیاده‌سازی می‌کند. توجه داشته باشید `Output` type برابر `Option<String>`
+  است، که همان نوع بازگشتی اصلی از نسخهٔ `async fn` تابع `page_title` است.
+- همهٔ کد فراخوانی‌شده در body تابع اصلی در یک بلوک `async move` پیچیده شده
+  است. به یاد داشته باشید بلوک‌ها expression هستند. این کل بلوک expressionی است
+  که از تابع برگردانده می‌شود.
+- این بلوک async یک مقدار با نوع `Option<String>` تولید می‌کند، همان‌طور که
+  در بالا توضیح داده شد. آن مقدار با `Output` type در نوع بازگشتی مطابقت
+  دارد. این دقیقاً مانند بلوک‌های دیگری است که دیده‌اید.
+- body جدید تابع یک بلوک `async move` است زیرا چگونه از پارامتر `url`
+  استفاده می‌کند. (ما بعداً در فصل بسیار بیشتر دربارهٔ `async` در برابر
+  `async move` صحبت خواهیم کرد.)
 
-Now we can call `page_title` in `main`.
+حالا می‌توانیم `page_title` را در `main` فراخوانی کنیم.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id ="determining-a-single-pages-title"></a>
 
-### Executing an Async Function with a Runtime
+### اجرای یک تابع Async با یک Runtime
 
-To start, we’ll get the title for a single page, shown in Listing 17-3.
-Unfortunately, this code doesn’t compile yet.
+برای شروع، عنوان یک صفحهٔ تنها را می‌گیریم، همان‌طور که در Listing 17-3 نشان
+داده شده است. متأسفانه، این کد هنوز compile نمی‌شود.
 
 <Listing number="17-3" file-name="src/main.rs" caption="Calling the `page_title` function from `main` with a user-supplied argument">
 
@@ -208,15 +215,16 @@ Unfortunately, this code doesn’t compile yet.
 
 </Listing>
 
-We follow the same pattern we used to get command line arguments in the
-[“Accepting Command Line Arguments”][cli-args]<!-- ignore --> section in
-Chapter 12. Then we pass the URL argument to `page_title` and await the result.
-Because the value produced by the future is an `Option<String>`, we use a
-`match` expression to print different messages to account for whether the page
-had a `<title>`.
+همان patternای را دنبال می‌کنیم که برای گرفتن آرگومان‌های خط فرمان در بخش
+[«Accepting Command Line Arguments»][cli-args]<!-- ignore --> در فصل ۱۲ استفاده
+کردیم. سپس آرگومان URL را به `page_title` پاس می‌دهیم و نتیجه را await
+می‌کنیم. از آنجا که مقدار تولیدشده توسط فیوچر یک `Option<String>` است، از یک
+`match` expression برای چاپ پیام‌های متفاوت استفاده می‌کنیم تا اینکه آیا صفحه
+یک `<title>` داشته یا نه را لحاظ کنیم.
 
-The only place we can use the `await` keyword is in async functions or blocks,
-and Rust won’t let us mark the special `main` function as `async`.
+تنها جایی که می‌توانیم از کلمهٔ کلیدی `await` استفاده کنیم در توابع یا
+بلوک‌های async است و راست به ما اجازه نمی‌دهد تابع ویژهٔ `main` را `async`
+علامت‌گذاری کنیم.
 
 <!-- manual-regeneration
 cd listings/ch17-async-await/listing-17-03
@@ -227,40 +235,41 @@ copy just the compiler error
 ```text
 error[E0752]: `main` function is not allowed to be `async`
  --> src/main.rs:6:1
-  |
+   |
 6 | async fn main() {
-  | ^^^^^^^^^^^^^^^ `main` function is not allowed to be `async`
+   | ^^^^^^^^^^^^^^^ `main` function is not allowed to be `async`
 ```
 
-The reason `main` can’t be marked `async` is that async code needs a _runtime_:
-a Rust crate that manages the details of executing asynchronous code. A
-program’s `main` function can _initialize_ a runtime, but it’s not a runtime
-_itself_. (We’ll see more about why this is the case in a bit.) Every Rust
-program that executes async code has at least one place where it sets up a
-runtime that executes the futures.
+دلیل اینکه `main` نمی‌تواند `async` علامت‌گذاری شود این است که کد async به
+یک _runtime_ نیاز دارد: یک crate راست که جزئیات اجرای کد ناهمگام را مدیریت
+می‌کند. تابع `main` یک برنامه می‌تواند یک runtime را _initialize_ کند، اما
+خودش یک runtime _نیست_. (کمی بعد بیشتر دربارهٔ اینکه چرا این‌طور است
+خواهیم دید.) هر برنامهٔ راست که کد async اجرا می‌کند حداقل یک جا دارد که در
+آن یک runtime راه‌اندازی می‌کند که فیوچرها را اجرا می‌کند.
 
-Most languages that support async bundle a runtime, but Rust does not. Instead,
-there are many different async runtimes available, each of which makes different
-tradeoffs suitable to the use case it targets. For example, a high-throughput
-web server with many CPU cores and a large amount of RAM has very different
-needs than a microcontroller with a single core, a small amount of RAM, and no
-heap allocation ability. The crates that provide those runtimes also often
-supply async versions of common functionality such as file or network I/O.
+بیشتر زبان‌هایی که از async پشتیبانی می‌کنند یک runtime را bundle می‌کنند،
+اما راست این کار را نمی‌کند. در عوض، runtimeهای async بسیار متفاوتی در دسترس
+هستند، که هر کدام trade-offهای متفاوتی مناسب مورد استفادهٔ هدف خود می‌کنند.
+برای مثال، یک وب‌سرور high-throughput با بسیاری از هسته‌های CPU و مقدار
+زیادی RAM نیازهای بسیار متفاوتی نسبت به یک microcontroller با یک هسته، مقدار
+کمی RAM و بدون توانایی heap allocation دارد. crateهایی که آن runtimeها را
+فراهم می‌کنند اغلب نسخه‌های async از functionality رایج مانند I/O فایل یا
+شبکه را نیز فراهم می‌کنند.
 
-Here, and throughout the rest of this chapter, we’ll use the `block_on`
-function from the `trpl` crate, which takes a future as an argument and blocks
-the current thread until this future runs to completion. Behind the scenes,
-calling `block_on` sets up a runtime using the `tokio` crate that’s used to run
-the future passed in (the `trpl` crate’s `block_on` behavior is similar to
-other runtime crates’ `block_on` functions). Once the future completes,
-`block_on` returns whatever value the future produced.
+در اینجا و در باقی این فصل، از تابع `block_on` در crate‌ی `trpl` استفاده
+خواهیم کرد، که یک فیوچر را به‌عنوان آرگومان می‌گیرد و نخ جاری را تا وقتی آن
+فیوچر به completion برسد بلوک می‌کند. پشت صحنه، فراخوانی `block_on` یک runtime
+با استفاده از crate‌ی `tokio` راه‌اندازی می‌کند که برای اجرای فیوچر
+پاس‌داده‌شده استفاده می‌شود (رفتار `block_on` crate‌ی `trpl` مشابه توابع
+`block_on` crateهای runtime دیگر است). وقتی فیوچر کامل می‌شود، `block_on` هر
+مقداری را که فیوچر تولید کرده بازگرداند.
 
-We could pass the future returned by `page_title` directly to `block_on` and,
-once it completed, we could match on the resulting `Option<String>` as we tried
-to do in Listing 17-3. However, for most of the examples in the chapter (and
-most async code in the real world), we’ll be doing more than just one async
-function call, so instead we’ll pass an `async` block and explicitly await the
-result of the `page_title` call, as in Listing 17-4.
+می‌توانستیم فیوچر برگردانده‌شده توسط `page_title` را مستقیماً به `block_on`
+پاس دهیم و پس از completion، روی `Option<String>` حاصل match کنیم همان‌طور که
+در Listing 17-3 تلاش کردیم. با این حال، برای بیشتر مثال‌های این فصل (و بیشتر
+کد async در دنیای واقعی)، کاری بیش از یک فراخوانی تابع async انجام خواهیم
+داد، بنابراین به‌جای آن یک بلوک `async` پاس می‌دهیم و صراحتاً نتیجهٔ فراخوانی
+`page_title` را await می‌کنیم، همان‌طور که در Listing 17-4.
 
 <Listing number="17-4" caption="Awaiting an async block with `trpl::block_on`" file-name="src/main.rs">
 
@@ -272,7 +281,8 @@ result of the `page_title` call, as in Listing 17-4.
 
 </Listing>
 
-When we run this code, we get the behavior we expected initially:
+وقتی این کد را اجرا می‌کنیم، رفتاری را که ابتدا انتظار داشتیم دریافت
+می‌کنیم:
 
 <!-- manual-regeneration
 cd listings/ch17-async-await/listing-17-04
@@ -289,57 +299,58 @@ The title for https://www.rust-lang.org was
             Rust Programming Language
 ```
 
-Phew—we finally have some working async code! But before we add the code to
-race two sites against each other, let’s briefly turn our attention back to how
-futures work.
+فو—بالاخره کد async کارکردنی داریم! اما پیش از آنکه کد برای مسابقهٔ دو سایت
+با یکدیگر اضافه کنیم، بیایید توجه خود را کوتاه به این برگردانیم که فیوچرها
+چگونه کار می‌کنند.
 
-Each _await point_—that is, every place where the code uses the `await`
-keyword—represents a place where control is handed back to the runtime. To make
-that work, Rust needs to keep track of the state involved in the async block so
-that the runtime could kick off some other work and then come back when it’s
-ready to try advancing the first one again. This is an invisible state machine,
-as if you’d written an enum like this to save the current state at each await
-point:
+هر _await point_—یعنی هر جایی که کد از کلمهٔ کلیدی `await` استفاده
+می‌کند—نشان‌دهندهٔ جایی است که کنترل به runtime بازگردانده می‌شود. برای
+اینکه این کار انجام شود، راست باید state درگیر در بلوک async را پیگیری کند تا
+runtime بتواند کار دیگری را شروع کند و سپس وقتی آمادهٔ تلاش برای پیشرفت
+دوبارهٔ اولی بود برگردد. این یک ماشین حالت نامرئی است، گویی enumای مانند این
+نوشته‌اید تا state جاری را در هر await point ذخیره کند:
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/no-listing-state-machine/src/lib.rs:enum}}
 ```
 
-Writing the code to transition between each state by hand would be tedious and
-error-prone, however, especially when you need to add more functionality and
-more states to the code later. Fortunately, the Rust compiler creates and
-manages the state machine data structures for async code automatically. The
-normal borrowing and ownership rules around data structures all still apply,
-and happily, the compiler also handles checking those for us and provides
-useful error messages. We’ll work through a few of those later in the chapter.
+با این حال، نوشتن کد برای transition بین هر state به‌صورت دستی tedious و
+error-prone خواهد بود، به‌ویژه وقتی بعداً نیاز دارید functionality و stateهای
+بیشتری به کد اضافه کنید. خوشبختانه، کامپایلر راست ساختارهای دادهٔ ماشین
+حالت را برای کد async به‌طور خودکار ایجاد و مدیریت می‌کند. قوانین عادی
+borrowing و ownership پیرامون ساختارهای داده همچنان اعمال می‌شوند و خوشبختانه،
+کامپایلر هم بررسی آن‌ها را برای ما انجام می‌دهد و پیام‌های خطای مفیدی فراهم
+می‌کند. ما کمی بعد در این فصل چند مورد از آن‌ها را بررسی خواهیم کرد.
 
-Ultimately, something has to execute this state machine, and that something is
-a runtime. (This is why you may come across mentions of _executors_ when
-looking into runtimes: an executor is the part of a runtime responsible for
-executing the async code.)
+در نهایت، چیزی باید این ماشین حالت را اجرا کند و آن چیز یک runtime است. (به
+همین دلیل ممکن است هنگام بررسی runtimeها به اشاراتی به _executorها_ برخورد
+کنید: یک executor بخشی از یک runtime است که مسئول اجرای کد async است.)
 
-Now you can see why the compiler stopped us from making `main` itself an async
-function back in Listing 17-3. If `main` were an async function, something else
-would need to manage the state machine for whatever future `main` returned, but
-`main` is the starting point for the program! Instead, we called the
-`trpl::block_on` function in `main` to set up a runtime and run the future
-returned by the `async` block until it’s done.
+حالا می‌توانید ببینید چرا کامپایلر ما را از async کردن خود `main` در Listing
+17-3 بازداشت. اگر `main` یک تابع async بود، چیز دیگری باید ماشین حالت فیوچری
+را که `main` برمی‌گرداند مدیریت می‌کرد، اما `main` نقطهٔ شروع برنامه است! در
+عوض، تابع `trpl::block_on` را در `main` فراخوانی کردیم تا یک runtime
+راه‌اندازی کند و فیوچر برگردانده‌شده توسط بلوک `async` را تا وقتی done شود
+اجرا کند.
 
-> Note: Some runtimes provide macros so you _can_ write an async `main`
-> function. Those macros rewrite `async fn main() { ... }` to be a normal `fn
-> main`, which does the same thing we did by hand in Listing 17-4: call a
-> function that runs a future to completion the way `trpl::block_on` does.
+> یادداشت: برخی runtimeها macroهایی فراهم می‌کنند تا بتوانید یک تابع `main`
+> async بنویسید. آن macroها `async fn main() { ... }` را به یک `fn main` عادی
+> بازنویسی می‌کنند، که همان کاری را انجام می‌دهد که ما در Listing 17-4
+> به‌صورت دستی انجام دادیم: فراخوانی یک تابع که یک فیوچر را تا completion اجرا
+> می‌کند به همان روشی که `trpl::block_on` انجام می‌دهد.
 
-Now let’s put these pieces together and see how we can write concurrent code.
+حالا بیایید این قطعات را کنار هم بگذاریم و ببینیم چگونه می‌توانیم کد
+concurrent بنویسیم.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="racing-our-two-urls-against-each-other"></a>
 
-### Racing Two URLs Against Each Other Concurrently
+### مسابقهٔ دو URL با یکدیگر به‌طور همزمان
 
-In Listing 17-5, we call `page_title` with two different URLs passed in from the
-command line and race them by selecting whichever future finishes first.
+در Listing 17-5، `page_title` را با دو URL متفاوت که از خط فرمان پاس داده
+شده‌اند فراخوانی می‌کنیم و آن‌ها را با انتخاب هر فیوچری که اول تمام می‌شود
+مسابقه می‌دهیم.
 
 <Listing number="17-5" caption="Calling `page_title` for two URLs to see which returns first" file-name="src/main.rs">
 
@@ -351,23 +362,24 @@ command line and race them by selecting whichever future finishes first.
 
 </Listing>
 
-We begin by calling `page_title` for each of the user-supplied URLs. We save
-the resulting futures as `title_fut_1` and `title_fut_2`. Remember, these don’t
-do anything yet, because futures are lazy and we haven’t yet awaited them. Then
-we pass the futures to `trpl::select`, which returns a value to indicate which
-of the futures passed to it finishes first.
+با فراخوانی `page_title` برای هر یک از URLهایی که کاربر داده است شروع
+می‌کنیم. فیوچرهای حاصل را به‌عنوان `title_fut_1` و `title_fut_2` ذخیره
+می‌کنیم. به یاد داشته باشید، این‌ها هنوز هیچ کاری انجام نمی‌دهند، زیرا
+فیوچرها lazy هستند و ما هنوز آن‌ها را await نکرده‌ایم. سپس فیوچرها را به
+`trpl::select` پاس می‌دهیم، که مقداری برمی‌گرداند تا نشان دهد کدام یک از
+فیوچرهای پاس‌داده‌شده به آن اول تمام می‌شود.
 
-> Note: Under the hood, `trpl::select` is built on a more general `select`
-> function defined in the `futures` crate. The `futures` crate’s `select`
-> function can do a lot of things that the `trpl::select` function can’t, but
-> it also has some additional complexity that we can skip over for now.
+> یادداشت: زیرساخت `trpl::select` روی یک تابع `select` عمومی‌تر تعریف‌شده در
+> crate‌ی `futures` بنا شده است. تابع `select` crate‌ی `futures` می‌تواند
+> کارهای بسیاری انجام دهد که `trpl::select` نمی‌تواند، اما پیچیدگی اضافی هم
+> دارد که فعلاً از آن صرف‌نظر می‌کنیم.
 
-Either future can legitimately “win,” so it doesn’t make sense to return a
-`Result`. Instead, `trpl::select` returns a type we haven’t seen before,
-`trpl::Either`. The `Either` type is somewhat similar to a `Result` in that it
-has two cases. Unlike `Result`, though, there is no notion of success or
-failure baked into `Either`. Instead, it uses `Left` and `Right` to indicate
-“one or the other”:
+هر فیوچری می‌تواند به‌طور مشروع «برنده» شود، بنابراین بازگرداندن یک `Result`
+معنا ندارد. در عوض، `trpl::select` نوعی را که پیش از این ندیده‌ایم
+برمی‌گرداند: `trpl::Either`. نوع `Either` تا حدی شبیه `Result` است چون دو
+case دارد. با این حال، برخلاف `Result`، هیچ مفهوم success یا failureای در
+`Either` bake نشده است. در عوض، از `Left` و `Right` برای نشان دادن «یکی یا
+دیگری» استفاده می‌کند:
 
 ```rust
 enum Either<A, B> {
@@ -376,22 +388,23 @@ enum Either<A, B> {
 }
 ```
 
-The `select` function returns `Left` with that future’s output if the first
-argument wins, and `Right` with the second future argument’s output if _that_
-one wins. This matches the order the arguments appear in when calling the
-function: the first argument is to the left of the second argument.
+تابع `select` اگر اولین آرگومان برنده شود `Left` را با خروجی آن فیوچر و اگر
+_آن_ یکی (دومین) برنده شود `Right` را با خروجی فیوچر دومین آرگومان
+برمی‌گرداند. این با ترتیبی که آرگومان‌ها هنگام فراخوانی تابع ظاهر می‌شوند
+مطابقت دارد: اولین آرگومان در سمت چپ دومین آرگومان است.
 
-We also update `page_title` to return the same URL passed in. That way, if the
-page that returns first does not have a `<title>` we can resolve, we can still
-print a meaningful message. With that information available, we wrap up by
-updating our `println!` output to indicate both which URL finished first and
-what, if any, the `<title>` is for the web page at that URL.
+همچنین `page_title` را به‌روزرسانی می‌کنیم تا همان URL پاس‌داده‌شده را
+برگرداند. به این ترتیب، اگر صفحه‌ای که اول برمی‌گردد `<title>`ای نداشته باشد
+که بتوانیم resolve کنیم، همچنان می‌توانیم پیامی معنادار چاپ کنیم. با در
+دسترس بودن آن اطلاعات، کار را با به‌روزرسانی خروجی `println!` خود به پایان
+می‌رسانیم تا هم نشان دهد کدام URL اول تمام شد و هم `<title>` صفحهٔ وب در آن
+URL، اگر وجود داشته باشد، چیست.
 
-You have built a small working web scraper now! Pick a couple URLs and run the
-command line tool. You may discover that some sites are consistently faster
-than others, while in other cases the faster site varies from run to run. More
-importantly, you’ve learned the basics of working with futures, so now we can
-dig deeper into what we can do with async.
+حالا یک web scraper کوچک و کارکردنی ساخته‌اید! چند URL انتخاب کنید و ابزار
+خط فرمان را اجرا کنید. ممکن است کشف کنید برخی سایت‌ها به‌طور consistent
+سریع‌تر از دیگران هستند، در حالی که در موارد دیگر سایت سریع‌تر از run به run
+متفاوت است. مهم‌تر از آن، شما پایه‌های کار با فیوچرها را یاد گرفته‌اید،
+بنابراین حالا می‌توانیم عمیق‌تر کاوش کنیم که با async چه می‌توانیم بکنیم.
 
 [impl-trait]: ch10-02-traits.html#traits-as-parameters
 [iterators-lazy]: ch13-02-iterators.html

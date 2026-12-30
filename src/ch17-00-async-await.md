@@ -1,167 +1,61 @@
-# Fundamentals of Asynchronous Programming: Async, Await, Futures, and Streams
+# مبانی برنامه‌نویسی ناهمزمان: Async، Await، Futures و Streams
 
-Many operations we ask the computer to do can take a while to finish. It would
-be nice if we could do something else while we’re waiting for those
-long-running processes to complete. Modern computers offer two techniques for
-working on more than one operation at a time: parallelism and concurrency. Our
-programs’ logic, however, is written in a mostly linear fashion. We’d like to
-be able to specify the operations a program should perform and points at which
-a function could pause and some other part of the program could run instead,
-without needing to specify up front exactly the order and manner in which each
-bit of code should run. _Asynchronous programming_ is an abstraction that lets
-us express our code in terms of potential pausing points and eventual results
-that takes care of the details of coordination for us.
+بسیاری از عملیاتی که از رایانه می‌خواهیم انجام دهد ممکن است مدتی طول بکشد تا تکمیل شوند. خوب می‌بود اگر می‌توانستیم در حین انتظار برای تکمیل شدن این فرآیندهای طولانی کار دیگری انجام دهیم. رایانه‌های مدرن دو تکنیک برای کار روی بیش از یک عملیات در یک زمان ارائه می‌دهند: موازی‌سازی و همزمانی. با این حال، منطق برنامه‌های ما بیشتر به شکل خطی نوشته می‌شود. ما دوست داریم بتوانیم عملیاتی که برنامه باید انجام دهد و نقاطی که در آن یک تابع می‌تواند متوقف شود و بخش دیگری از برنامه به جای آن اجرا شود را مشخص کنیم، بدون اینکه از پیش دقیقاً ترتیب و شیوهٔ اجرای هر بخش از کد را تعیین کنیم. _برنامه‌نویسی ناهمزمان_ انتزاعی است که به ما امکان می‌دهد کد خود را بر حسب نقاط بالقوهٔ توقف و نتایج نهایی بیان کنیم و جزئیات هماهنگ‌سازی را به آن بسپاریم.
 
-This chapter builds on Chapter 16’s use of threads for parallelism and
-concurrency by introducing an alternative approach to writing code: Rust’s
-futures, streams, and the `async` and `await` syntax that let us express how
-operations could be asynchronous, and the third-party crates that implement
-asynchronous runtimes: code that manages and coordinates the execution of
-asynchronous operations.
+این فصل بر استفادهٔ فصل ۱۶ از نخ‌ها برای موازی‌سازی و همزمانی بنا می‌شود و رویکردی جایگزین برای نوشتن کد معرفی می‌کند: futureها، streamها و نحو `async` و `await` راست که به ما امکان می‌دهند بیان کنیم عملیات چگونه می‌تواند ناهمزمان باشد، و crateهای third-party که runtimeهای ناهمزمان را پیاده‌سازی می‌کنند: کدی که اجرای عملیات ناهمزمان را مدیریت و هماهنگ می‌کند.
 
-Let’s consider an example. Say you’re exporting a video you’ve created of a
-family celebration, an operation that could take anywhere from minutes to
-hours. The video export will use as much CPU and GPU power as it can. If you
-had only one CPU core and your operating system didn’t pause that export until
-it completed—that is, if it executed the export _synchronously_—you couldn’t do
-anything else on your computer while that task was running. That would be a
-pretty frustrating experience. Fortunately, your computer’s operating system
-can, and does, invisibly interrupt the export often enough to let you get other
-work done simultaneously.
+بیایید یک مثال را در نظر بگیریم. فرض کنید در حال صادر کردن ویدئویی هستید که از یک جشن خانوادگی ساخته‌اید، عملیاتی که ممکن است از چند دقیقه تا چند ساعت طول بکشد. صادر کردن ویدئو تا جایی که بتواند از توان CPU و GPU استفاده می‌کند. اگر فقط یک هستهٔ CPU داشتید و سیستم‌عامل شما آن صادر کردن را تا تکمیل شدنش متوقف نمی‌کرد—یعنی اگر صادر کردن را به‌صورت _همگام_ اجرا می‌کرد—در حالی که آن کار در حال اجرا بود نمی‌توانستید کار دیگری روی رایانهٔ خود انجام دهید. این تجربه‌ای بسیار ناخوشایند می‌بود. خوشبختانه، سیستم‌عامل رایانهٔ شما می‌تواند و همین کار را هم می‌کند: صادر کردن را به‌اندازهٔ کافی وقفهٔ نامرئی می‌زند تا بتوانید همزمان کارهای دیگری انجام دهید.
 
-Now say you’re downloading a video shared by someone else, which can also take
-a while but does not take up as much CPU time. In this case, the CPU has to
-wait for data to arrive from the network. While you can start reading the data
-once it starts to arrive, it might take some time for all of it to show up.
-Even once the data is all present, if the video is quite large, it could take
-at least a second or two to load it all. That might not sound like much, but
-it’s a very long time for a modern processor, which can perform billions of
-operations every second. Again, your operating system will invisibly interrupt
-your program to allow the CPU to perform other work while waiting for the
-network call to finish.
+حال فرض کنید در حال دانلود ویدئویی هستید که شخص دیگری به اشتراک گذاشته است، عملیاتی که ممکن است مدتی طول بکشد اما به اندازهٔ صادر کردن CPU time نمی‌گیرد. در این حالت، CPU باید منتظر بماند تا داده از شبکه برسد. اگرچه می‌توانید خواندن داده را وقتی شروع به رسیدن می‌کند آغاز کنید، ممکن است مدتی طول بکشد تا همهٔ آن برسد. حتی وقتی همهٔ داده حاضر است، اگر ویدئو بسیار بزرگ باشد، بارگذاری کامل آن ممکن است حداقل یک یا دو ثانیه طول بکشد. این ممکن است زیاد به نظر نرسد، اما برای یک پردازندهٔ مدرن که می‌تواند هر ثانیه میلیاردها عملیات انجام دهد زمان بسیار طولانی‌ای است. باز هم، سیستم‌عامل شما برنامه‌تان را به‌طور نامرئی وقفه می‌زند تا CPU بتواند در حین انتظار برای تمام شدن فراخوانی شبکه کار دیگری انجام دهد.
 
-The video export is an example of a _CPU-bound_ or _compute-bound_ operation.
-It’s limited by the computer’s potential data processing speed within the CPU
-or GPU, and how much of that speed it can dedicate to the operation. The video
-download is an example of an _I/O-bound_ operation, because it’s limited by the
-speed of the computer’s _input and output_; it can only go as fast as the data
-can be sent across the network.
+صادر کردن ویدئو نمونه‌ای از عملیات _محدود به CPU_ یا _محدود به محاسبات_ است. این عملیات توسط سرعت بالقوهٔ پردازش دادهٔ رایانه درون CPU یا GPU و میزانی که می‌تواند از آن سرعت به این عملیات اختصاص دهد محدود می‌شود. دانلود ویدئو نمونه‌ای از عملیات _محدود به I/O_ است، زیرا توسط سرعت _ورودی و خروجی_ رایانه محدود می‌شود؛ فقط به اندازهٔ سرعت ارسال داده در شبکه می‌تواند سریع باشد.
 
-In both of these examples, the operating system’s invisible interrupts provide
-a form of concurrency. That concurrency happens only at the level of the entire
-program, though: the operating system interrupts one program to let other
-programs get work done. In many cases, because we understand our programs at a
-much more granular level than the operating system does, we can spot
-opportunities for concurrency that the operating system can’t see.
+در هر دو این مثال‌ها، وقفه‌های نامرئی سیستم‌عامل نوعی همزمانی فراهم می‌کنند. با این حال، این همزمانی فقط در سطح کل برنامه رخ می‌دهد: سیستم‌عامل یک برنامه را وقفه می‌زند تا برنامه‌های دیگر بتوانند کارشان را انجام دهند. در بسیاری از موارد، از آنجا که برنامه‌های خود را در سطحی بسیار ریزتر از سیستم‌عامل درک می‌کنیم، می‌توانیم فرصت‌هایی برای همزمانی ببینیم که سیستم‌عامل نمی‌تواند ببیند.
 
-For example, if we’re building a tool to manage file downloads, we should be
-able to write our program so that starting one download won’t lock up the UI,
-and users should be able to start multiple downloads at the same time. Many
-operating system APIs for interacting with the network are _blocking_, though;
-that is, they block the program’s progress until the data they’re processing is
-completely ready.
+برای مثال، اگر در حال ساخت ابزاری برای مدیریت دانلود فایل‌ها باشیم، باید بتوانیم برنامهٔ خود را طوری بنویسیم که شروع یک دانلود UI را قفل نکند و کاربران بتوانند چندین دانلود را همزمان شروع کنند. با این حال، بسیاری از APIهای سیستم‌عامل برای تعامل با شبکه _مسدودکننده_ هستند؛ یعنی پیشرفت برنامه را تا وقتی دادهٔ در حال پردازش کاملاً آماده شود متوقف می‌کنند.
 
-> Note: This is how _most_ function calls work, if you think about it. However,
-> the term _blocking_ is usually reserved for function calls that interact with
-> files, the network, or other resources on the computer, because those are the
-> cases where an individual program would benefit from the operation being
-> _non_-blocking.
+> یادداشت: اگر خوب فکر کنید، این همان طوری است که _بیشتر_ فراخوانی‌های تابع کار می‌کنند. با این حال، اصطلاح _مسدودکننده_ معمولاً برای فراخوانی‌های تابعی که با فایل‌ها، شبکه یا دیگر منابع روی رایانه تعامل دارند رزرو می‌شود، زیرا آن مواردی هستند که در آن یک برنامهٔ فردی از غیرمسدود بودن عملیات سود می‌برد.
 
-We could avoid blocking our main thread by spawning a dedicated thread to
-download each file. However, the overhead of the system resources used by those
-threads would eventually become a problem. It would be preferable if the call
-didn’t block in the first place, and instead we could define a number of tasks
-that we’d like our program to complete and allow the runtime to choose the best
-order and manner in which to run them.
+می‌توانستیم با spawn کردن یک thread اختصاصی برای دانلود هر فایل از مسدود شدن thread اصلی‌مان جلوگیری کنیم. با این حال، سربار منابع سیستمی که آن threadها استفاده می‌کنند در نهایت به مشکل تبدیل می‌شود. ترجیح بر این است که فراخوانی از ابتدا مسدود نشود، و در عوض بتوانیم تعدادی task تعریف کنیم که می‌خواهیم برنامهٔ ما تکمیل کند و به runtime اجازه دهیم بهترین ترتیب و شیوهٔ اجرای آن‌ها را انتخاب کند.
 
-That is exactly what Rust’s _async_ (short for _asynchronous_) abstraction
-gives us. In this chapter, you’ll learn all about async as we cover the
-following topics:
+همین است که انتزاع _async_ (کوتاه‌شدهٔ _ناهمزمان_) راست در اختیار ما می‌گذارد. در این فصل، با پوشش موضوعات زیر، همه‌چیز را دربارهٔ async یاد خواهید گرفت:
 
-- How to use Rust’s `async` and `await` syntax and execute asynchronous
-  functions with a runtime
-- How to use the async model to solve some of the same challenges we looked at
-  in Chapter 16
-- How multithreading and async provide complementary solutions that you can
-  combine in many cases
+- چگونه از نحو `async` و `await` راست استفاده کنیم و توابع ناهمزمان را با یک runtime اجرا کنیم
+- چگونه از مدل async برای حل برخی از همان چالش‌هایی که در فصل ۱۶ دیدیم استفاده کنیم
+- چگونه چندنخی (multithreading) و async راه‌حل‌های مکملی فراهم می‌کنند که در بسیاری از موارد می‌توانید آن‌ها را ترکیب کنید
 
-Before we see how async works in practice, though, we need to take a short
-detour to discuss the differences between parallelism and concurrency.
+با این حال، پیش از اینکه ببینیم async در عمل چگونه کار می‌کند، باید کناره‌روی کوتاهی داشته باشیم و تفاوت‌های میان موازی‌سازی و همزمانی را بررسی کنیم.
 
-## Parallelism and Concurrency
+## موازی‌سازی و همزمانی
 
-We’ve treated parallelism and concurrency as mostly interchangeable so far. Now
-we need to distinguish between them more precisely, because the differences
-will show up as we start working.
+تاکنون موازی‌سازی و همزمانی را بیشتر به‌جای یکدیگر استفاده کرده‌ایم. حال باید میان آن‌ها دقیق‌تر تمایز قائل شویم، زیرا تفاوت‌ها هنگامی که کار را شروع کنیم نمایان خواهند شد.
 
-Consider the different ways a team could split up work on a software project.
-You could assign a single member multiple tasks, assign each member one task,
-or use a mix of the two approaches.
+راه‌های مختلفی که یک تیم می‌تواند کار روی یک پروژهٔ نرم‌افزاری را تقسیم کند در نظر بگیرید. می‌توانید به یک عضو چندین task اختصاص دهید، به هر عضو یک task اختصاص دهید، یا ترکیبی از دو رویکرد را استفاده کنید.
 
-When an individual works on several different tasks before any of them is
-complete, this is _concurrency_. One way to implement concurrency is similar to
-having two different projects checked out on your computer, and when you get
-bored or stuck on one project, you switch to the other. You’re just one person,
-so you can’t make progress on both tasks at the exact same time, but you can
-multitask, making progress on one at a time by switching between them (see
-Figure 17-1).
-
-<figure>
+وقتی یک فرد پیش از اینکه هر یک از چندین task متفاوت تکمیل شود روی آن‌ها کار می‌کند، این _همزمانی_ است. یکی از راه‌های پیاده‌سازی همزمانی شبیه داشتن دو پروژهٔ متفاوت checkoutشده روی رایانهٔ شماست، و وقتی از یک پروژه خسته یا گیر می‌کنید، به پروژهٔ دیگر switch می‌کنید. شما فقط یک نفر هستید، بنابراین نمی‌توانید دقیقاً در یک زمان روی هر دو task پیشرفت کنید، اما می‌توانید multitask کنید و با switch کردن میان آن‌ها، هر بار روی یکی پیشرفت کنید (شکل ۱۷-۱ را ببینید).
 
 <img src="img/trpl17-01.svg" class="center" alt="A diagram with stacked boxes labeled Task A and Task B, with diamonds in them representing subtasks. Arrows point from A1 to B1, B1 to A2, A2 to B2, B2 to A3, A3 to A4, and A4 to B3. The arrows between the subtasks cross the boxes between Task A and Task B." />
 
-<figcaption>Figure 17-1: A concurrent workflow, switching between Task A and Task B</figcaption>
+<span class="caption">شکل ۱۷-۱: یک گردش کار همزمان، switch کردن میان task A و task B</span>
 
-</figure>
-
-When the team splits up a group of tasks by having each member take one task
-and work on it alone, this is _parallelism_. Each person on the team can make
-progress at the exact same time (see Figure 17-2).
-
-<figure>
+وقتی تیم با اینکه هر عضو یک task را می‌گیرد و به‌تنهایی روی آن کار می‌کند گروهی از taskها را تقسیم می‌کند، این _موازی‌سازی_ است. هر فرد در تیم می‌تواند دقیقاً در یک زمان پیشرفت کند (شکل ۱۷-۲ را ببینید).
 
 <img src="img/trpl17-02.svg" class="center" alt="A diagram with stacked boxes labeled Task A and Task B, with diamonds in them representing subtasks. Arrows point from A1 to A2, A2 to A3, A3 to A4, B1 to B2, and B2 to B3. No arrows cross between the boxes for Task A and Task B." />
 
-<figcaption>Figure 17-2: A parallel workflow, where work happens on Task A and Task B independently</figcaption>
+<span class="caption">شکل ۱۷-۲: یک گردش کار موازی، که در آن کار روی task A و task B مستقل از هم انجام می‌شود</span>
 
-</figure>
-
-In both of these workflows, you might have to coordinate between different
-tasks. Maybe you thought the task assigned to one person was totally
-independent from everyone else’s work, but it actually requires another person
-on the team to finish their task first. Some of the work could be done in
-parallel, but some of it was actually _serial_: it could only happen in a
-series, one task after the other, as in Figure 17-3.
-
-<figure>
+در هر دو این گردش‌های کاری، ممکن است نیاز باشد میان taskهای مختلف هماهنگی کنید. شاید فکر می‌کردید task اختصاص‌داده‌شده به یک نفر کاملاً مستقل از کار بقیه است، اما در واقع به این نیاز دارد که فرد دیگری در تیم ابتدا task خود را تمام کند. بخشی از کار می‌توانست به صورت موازی انجام شود، اما بخشی از آن در واقع _سری_ بود: فقط می‌توانست به صورت سری، یک task پس از دیگری، اتفاق بیفتد، همان‌طور که در شکل ۱۷-۳ آمده است.
 
 <img src="img/trpl17-03.svg" class="center" alt="A diagram with stacked boxes labeled Task A and Task B, with diamonds in them representing subtasks. In Task A, arrows point from A1 to A2, from A2 to a pair of thick vertical lines like a “pause” symbol, and from that symbol to A3. In task B, arrows point from B1 to B2, from B2 to B3, from B3 to A3, and from B3 to B4." />
 
-<figcaption>Figure 17-3: A partially parallel workflow, where work happens on Task A and Task B independently until Task A3 is blocked on the results of Task B3.</figcaption>
+<span class="caption">شکل ۱۷-۳: یک گردش کار نیمه‌موازی، که در آن کار روی task A و task B مستقل از هم انجام می‌شود تا وقتی که task A3 روی نتایج task B3 مسدود می‌شود</span>
 
-</figure>
+همچنین ممکن است متوجه شوید یکی از taskهای خودتان به task دیگری از خودتان وابسته است. حال کار همزمان شما نیز سری شده است.
 
-Likewise, you might realize that one of your own tasks depends on another of
-your tasks. Now your concurrent work has also become serial.
+موازی‌سازی و همزمانی همچنین می‌توانند در یکدیگر تلاقی کنند. اگر بفهمید همکاری گیر کرده است تا وقتی یکی از taskهای شما را تمام کنید، احتمالاً تمام تلاش خود را روی آن task متمرکز می‌کنید تا همکار خود را «رفع مسدودیت» کنید. شما و همکارتان دیگر نمی‌توانید به صورت موازی کار کنید، و همچنین دیگر نمی‌توانید به صورت همزمان روی taskهای خود کار کنید.
 
-Parallelism and concurrency can intersect with each other, too. If you learn
-that a colleague is stuck until you finish one of your tasks, you’ll probably
-focus all your efforts on that task to “unblock” your colleague. You and your
-coworker are no longer able to work in parallel, and you’re also no longer able
-to work concurrently on your own tasks.
+همان پویایی‌های اساسی در نرم‌افزار و سخت‌افزار هم به کار می‌آیند. روی ماشینی با یک هستهٔ CPU، CPU فقط می‌تواند در یک زمان یک عملیات انجام دهد، اما همچنان می‌تواند به صورت همزمان کار کند. با استفاده از ابزارهایی مانند threadها، processها و async، رایانه می‌تواند یک فعالیت را متوقف کند و پیش از اینکه در نهایت دوباره به آن فعالیت اول بازگردد، به دیگران switch کند. روی ماشینی با چندین هستهٔ CPU، می‌تواند به صورت موازی هم کار کند. یک هسته می‌تواند یک task را انجام دهد در حالی که هستهٔ دیگر task کاملاً نامرتبط دیگری را انجام می‌دهد، و این عملیات‌ها در واقع در یک زمان اتفاق می‌افتند.
 
-The same basic dynamics come into play with software and hardware. On a machine
-with a single CPU core, the CPU can perform only one operation at a time, but
-it can still work concurrently. Using tools such as threads, processes, and
-async, the computer can pause one activity and switch to others before
-eventually cycling back to that first activity again. On a machine with
-multiple CPU cores, it can also do work in parallel. One core can be performing
-one task while another core performs a completely unrelated one, and those
-operations actually happen at the same time.
+اجرای کد async در راست معمولاً به صورت همزمان اتفاق می‌افتد. بسته به سخت‌افزار، سیستم‌عامل و runtimeی async که استفاده می‌کنیم (به‌زودی بیشتر دربارهٔ runtimeهای async)، آن همزمانی ممکن است در زیرساخت از موازی‌سازی نیز استفاده کند.
 
-Running async code in Rust usually happens concurrently. Depending on the
-hardware, the operating system, and the async runtime we are using (more on
-async runtimes shortly), that concurrency may also use parallelism under the
-hood.
-
-Now, let’s dive into how async programming in Rust actually works.
+حال، بیایید ببینیم برنامه‌نویسی async در راست در واقع چگونه کار می‌کند.
