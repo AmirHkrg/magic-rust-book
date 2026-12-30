@@ -1,31 +1,32 @@
-## Refutability: Whether a Pattern Might Fail to Match
+## قابل رد بودن: آیا یک pattern ممکن است در تطبیق شکست بخورد
 
-Patterns come in two forms: refutable and irrefutable. Patterns that will match
-for any possible value passed are _irrefutable_. An example would be `x` in the
-statement `let x = 5;` because `x` matches anything and therefore cannot fail
-to match. Patterns that can fail to match for some possible value are
-_refutable_. An example would be `Some(x)` in the expression `if let Some(x) =
-a_value` because if the value in the `a_value` variable is `None` rather than
-`Some`, the `Some(x)` pattern will not match.
+پترن‌ها به دو شکل می‌آیند: قابل رد و غیرقابل رد. پترن‌هایی که برای هر value
+ممکنی که ارسال شود تطبیق دارند _غیرقابل رد_ هستند. مثالی `x` در statement
+`let x = 5;` خواهد بود زیرا `x` با هر چیزی تطبیق دارد و بنابراین نمی‌تواند
+در تطبیق شکست بخورد. پترن‌هایی که برای برخی valueهای ممکن می‌توانند در تطبیق
+شکست بخورند _قابل رد_ هستند. مثالی `Some(x)` در عبارت `if let Some(x) =
+a_value` خواهد بود زیرا اگر value متغیر `a_value` به جای `Some`، `None`
+باشد، پترن `Some(x)` تطبیق نخواهد داشت.
 
-Function parameters, `let` statements, and `for` loops can only accept
-irrefutable patterns because the program cannot do anything meaningful when
-values don’t match. The `if let` and `while let` expressions and the
-`let...else` statement accept refutable and irrefutable patterns, but the
-compiler warns against irrefutable patterns because, by definition, they’re
-intended to handle possible failure: The functionality of a conditional is in
-its ability to perform differently depending on success or failure.
+پارامترهای تابع، statementهای `let` و حلقه‌های `for` فقط می‌توانند پترن‌های
+غیرقابل رد را بپذیرند زیرا وقتی valueها تطبیق نمی‌خورند برنامه نمی‌تواند کار
+معناداری انجام دهد. عبارت‌های `if let` و `while let` و statement `let...else`
+پترن‌های قابل رد و غیرقابل رد را می‌پذیرند، اما کامپایلر دربارهٔ پترن‌های
+غیرقابل رد هشدار می‌دهد زیرا، به تعریف، برای مدیریت شکست ممکن در نظر گرفته
+شده‌اند: functionality یک شرط در توانایی آن برای behave متفاوت بسته به موفقیت
+یا شکست نهفته است.
 
-In general, you shouldn’t have to worry about the distinction between refutable
-and irrefutable patterns; however, you do need to be familiar with the concept
-of refutability so that you can respond when you see it in an error message. In
-those cases, you’ll need to change either the pattern or the construct you’re
-using the pattern with, depending on the intended behavior of the code.
+به طور کلی، نباید نگران تمایز بین پترن‌های قابل رد و غیرقابل رد باشید؛ با این
+حال، باید با مفهوم قابل رد بودن آشنا باشید تا وقتی آن را در یک پیام خطا
+می‌بینید بتوانید واکنش نشان دهید. در آن موارد، بسته به behavior مورد نظر کد،
+باید یا pattern را یا constructی که pattern را با آن به کار می‌گیرید تغییر
+دهید.
 
-Let’s look at an example of what happens when we try to use a refutable pattern
-where Rust requires an irrefutable pattern and vice versa. Listing 19-8 shows a
-`let` statement, but for the pattern, we’ve specified `Some(x)`, a refutable
-pattern. As you might expect, this code will not compile.
+بیایید به مثالی از آنچه وقتی سعی می‌کنیم یک پترن قابل رد را جایی که راست یک
+پترن غیرقابل رد می‌خواهد و برعکس به کار بگیریم نگاه کنیم. Listing 19-8 یک
+statement `let` را نشان می‌دهد، اما برای pattern، `Some(x)`، یک پترن قابل رد،
+را مشخص کرده‌ایم. همان‌طور که ممکن است انتظار داشته باشید، این کد کامپایل
+نخواهد شد.
 
 <Listing number="19-8" caption="Attempting to use a refutable pattern with `let`">
 
@@ -35,24 +36,25 @@ pattern. As you might expect, this code will not compile.
 
 </Listing>
 
-If `some_option_value` were a `None` value, it would fail to match the pattern
-`Some(x)`, meaning the pattern is refutable. However, the `let` statement can
-only accept an irrefutable pattern because there is nothing valid the code can
-do with a `None` value. At compile time, Rust will complain that we’ve tried to
-use a refutable pattern where an irrefutable pattern is required:
+اگر `some_option_value` یک value `None` بود، در تطبیق با pattern `Some(x)`
+شکست می‌خورد، به این معنی که pattern قابل رد است. با این حال، statement `let`
+فقط می‌تواند یک پترن غیرقابل رد را بپذیرد زیرا هیچ کار validی که کد بتواند با
+یک value `None` انجام دهد وجود ندارد. در زمان کامپایل، راست شکایت خواهد کرد
+که ما سعی کرده‌ایم یک پترن قابل رد را جایی که یک پترن غیرقابل رد لازم است به
+کار بگیریم:
 
 ```console
 {{#include ../listings/ch19-patterns-and-matching/listing-19-08/output.txt}}
 ```
 
-Because we didn’t cover (and couldn’t cover!) every valid value with the
-pattern `Some(x)`, Rust rightfully produces a compiler error.
+چون با pattern `Some(x)` تمام valueهای valid را پوشش ندادیم (و نمی‌توانستیم!)،
+راست به‌حق یک compiler error تولید می‌کند.
 
-If we have a refutable pattern where an irrefutable pattern is needed, we can
-fix it by changing the code that uses the pattern: Instead of using `let`, we
-can use `let...else`. Then, if the pattern doesn’t match, the code in the curly
-brackets will handle the value. Listing 19-9 shows how to fix the code in
-Listing 19-8.
+اگر یک پترن قابل رد را جایی که یک پترن غیرقابل رد لازم است داشته باشیم،
+می‌توانیم با تغییر کدی که pattern را به کار می‌گیرد آن را fix کنیم: به جای
+استفاده از `let`، می‌توانیم از `let...else` استفاده کنیم. سپس، اگر pattern
+تطبیق نداشته باشد، کد داخل آکولادها value را مدیریت خواهد کرد. Listing 19-9
+نشان می‌دهد چگونه کد Listing 19-8 را fix کنیم.
 
 <Listing number="19-9" caption="Using `let...else` and a block with refutable patterns instead of `let`">
 
@@ -62,10 +64,10 @@ Listing 19-8.
 
 </Listing>
 
-We’ve given the code an out! This code is perfectly valid, although it means we
-cannot use an irrefutable pattern without receiving a warning. If we give
-`let...else` a pattern that will always match, such as `x`, as shown in Listing
-19-10, the compiler will give a warning.
+به کد یک راه خروج دادیم! این کد کاملاً valid است، هرچند به این معنی است که
+نمی‌توانیم بدون دریافت یک هشدار از یک پترن غیرقابل رد استفاده کنیم. اگر به
+`let...else` یک pattern که همیشه تطبیق دارد، مانند `x`، بدهیم، همان‌طور که
+در Listing 19-10 نشان داده شده، کامپایلر یک هشدار خواهد داد.
 
 <Listing number="19-10" caption="Attempting to use an irrefutable pattern with `let...else`">
 
@@ -75,19 +77,20 @@ cannot use an irrefutable pattern without receiving a warning. If we give
 
 </Listing>
 
-Rust complains that it doesn’t make sense to use `let...else` with an
-irrefutable pattern because the `else` will never be reached:
+راست شکایت می‌کند که استفاده از `let...else` با یک پترن غیرقابل رد معنی
+ندارد زیرا `else` هرگز اجرا نخواهد شد:
 
 ```console
 {{#include ../listings/ch19-patterns-and-matching/listing-19-10/output.txt}}
 ```
 
-For this reason, match arms must use refutable patterns, except for the last
-arm, which should match any remaining values with an irrefutable pattern. Rust
-allows us to use an irrefutable pattern in a `match` with only one arm, but
-this syntax isn’t particularly useful and could be replaced with a simpler
-`let` statement.
+به همین دلیل، match armها باید پترن‌های قابل رد را به کار بگیرند، به جز arm
+آخر که باید تمام valueهای باقی‌مانده را با یک پترن غیرقابل رد تطبیق دهد. راست
+به ما اجازه می‌دهد یک پترن غیرقابل رد را در یک `match` با فقط یک arm به کار
+بگیریم، اما این syntax به‌ویژه مفید نیست و می‌تواند با یک statement `let`
+ساده‌تر جایگزین شود.
 
-Now that you know where to use patterns and the difference between refutable
-and irrefutable patterns, let’s cover all the syntax we can use to create
-patterns.
+حالا که می‌دانید patternها را کجا به کار بگیرید و تفاوت بین پترن‌های قابل رد
+و غیرقابل رد چیست، بیایید تمام syntaxی که می‌توانیم برای ایجاد patternها به
+کار بگیریم را پوشش دهیم.
+",

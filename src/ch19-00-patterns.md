@@ -1,29 +1,15 @@
-# Patterns and Matching
+# پترن‌ها و تطبیق (Patterns and Matching)
 
-Patterns are a special syntax in Rust for matching against the structure of
-types, both complex and simple. Using patterns in conjunction with `match`
-expressions and other constructs gives you more control over a program’s
-control flow. A pattern consists of some combination of the following:
+پترن‌ها یک نحو خاص در راست هستند برای تطبیق با ساختار انواع داده، هم پیچیده و هم ساده. استفاده از پترن‌ها همراه با عبارت‌های `match` و دیگر ساختارها کنترل بیشتری روی جریان کنترل برنامه به شما می‌دهد. یک پترن از ترکیبی از موارد زیر تشکیل شده است:
 
-- Literals
-- Destructured arrays, enums, structs, or tuples
-- Variables
-- Wildcards
-- Placeholders
+- لیترال‌ها
+- آرایه‌ها، enumها، structها یا تاپل‌های تجزیه‌شده (destructured)
+- متغیرها
+- wildcardها
+- placeholders
 
-Some example patterns include `x`, `(a, 3)`, and `Some(Color::Red)`. In the
-contexts in which patterns are valid, these components describe the shape of
-data. Our program then matches values against the patterns to determine whether
-it has the correct shape of data to continue running a particular piece of code.
+برخی پترن‌های نمونه شامل `x`، `(a, 3)` و `Some(Color::Red)` هستند. در زمینه‌هایی که پترن‌ها معتبرند، این مؤلفه‌ها شکل داده را توصیف می‌کنند. سپس برنامهٔ ما مقادیر را با پترن‌ها مقایسه می‌کند تا مشخص کند آیا داده شکل درستی برای ادامهٔ اجرای یک بخش خاص از کد دارد یا نه.
 
-To use a pattern, we compare it to some value. If the pattern matches the
-value, we use the value parts in our code. Recall the `match` expressions in
-Chapter 6 that used patterns, such as the coin-sorting machine example. If the
-value fits the shape of the pattern, we can use the named pieces. If it
-doesn’t, the code associated with the pattern won’t run.
+برای استفاده از یک پترن، آن را با یک مقدار مقایسه می‌کنیم. اگر پترن با مقدار مطابقت داشته باشد، از بخش‌های مقدار در کد خود استفاده می‌کنیم. یادآوری `match` expressions در فصل ۶ که از پترن‌ها استفاده می‌کردند، مانند مثال ماشین مرتب‌سازی سکه. اگر مقدار با شکل پترن مطابقت داشته باشد، می‌توانیم از بخش‌های نام‌گذاری‌شده استفاده کنیم. اگر مطابقت نداشته باشد، کد مرتبط با آن پترن اجرا نمی‌شود.
 
-This chapter is a reference on all things related to patterns. We’ll cover the
-valid places to use patterns, the difference between refutable and irrefutable
-patterns, and the different kinds of pattern syntax that you might see. By the
-end of the chapter, you’ll know how to use patterns to express many concepts in
-a clear way.
+این فصل مرجعی برای همهٔ چیزهای مرتبط با پترن‌هاست. جایگاه‌های معتبر برای استفاده از پترن‌ها، تفاوت بین پترن‌های refutable و irrefutable، و انواع مختلف نحو پترن که ممکن است ببینید را پوشش می‌دهیم. تا پایان فصل، خواهید دانست چگونه با پترن‌ها بسیاری از مفاهیم را به شکلی واضح بیان کنید.

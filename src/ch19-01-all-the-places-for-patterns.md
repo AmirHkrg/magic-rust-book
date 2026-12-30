@@ -1,15 +1,16 @@
-## All the Places Patterns Can Be Used
+## همهٔ جاهایی که می‌توان از پترن استفاده کرد
 
-Patterns pop up in a number of places in Rust, and you’ve been using them a lot
-without realizing it! This section discusses all the places where patterns are
-valid.
+پترن‌ها در تعدادی از جاهای راست ظاهر می‌شوند و شما بارها بدون اینکه
+متوجه شوید از آن‌ها استفاده کرده‌اید! این بخش دربارهٔ همهٔ جاهایی که
+پترن‌ها معتبر هستند بحث می‌کند.
 
-### `match` Arms
+### شاخه‌های `match`
 
-As discussed in Chapter 6, we use patterns in the arms of `match` expressions.
-Formally, `match` expressions are defined as the keyword `match`, a value to
-match on, and one or more match arms that consist of a pattern and an
-expression to run if the value matches that arm’s pattern, like this:
+همان‌طور که در فصل ۶ بحث شد، ما در شاخه‌های عبارت‌های `match` از پترن‌ها
+استفاده می‌کنیم. به‌صورت صوری، عبارت‌های `match` به‌صورت کلیدواژهٔ `match`،
+مقداری برای تطبیق و یک یا چند شاخهٔ match تعریف می‌شوند که هر کدام شامل
+یک پترن و یک عبارت هستند که در صورت تطبیق مقدار با پترن آن شاخه اجرا
+می‌شود، به این شکل:
 
 <!--
   Manually formatted rather than using Markdown intentionally: Markdown does not
@@ -22,8 +23,8 @@ expression to run if the value matches that arm’s pattern, like this:
     <em>PATTERN</em> => <em>EXPRESSION</em>,
 }</code></pre>
 
-For example, here’s the `match` expression from Listing 6-5 that matches on an
-`Option<i32>` value in the variable `x`:
+برای مثال، این عبارت `match` از Listing 6-5 است که روی مقدار `Option<i32>`
+در متغیر `x` تطبیق می‌دهد:
 
 ```rust,ignore
 match x {
@@ -32,35 +33,36 @@ match x {
 }
 ```
 
-The patterns in this `match` expression are the `None` and `Some(i)` to the
-left of each arrow.
+پترن‌ها در این عبارت `match` مقادیر `None` و `Some(i)` هستند که در سمت چپ
+هر پیکان قرار دارند.
 
-One requirement for `match` expressions is that they need to be exhaustive in
-the sense that all possibilities for the value in the `match` expression must
-be accounted for. One way to ensure that you’ve covered every possibility is to
-have a catch-all pattern for the last arm: For example, a variable name
-matching any value can never fail and thus covers every remaining case.
+یکی از الزام‌های عبارت‌های `match` این است که باید جامع باشند، به این معنا
+که همهٔ امکان‌های مقدار در عبارت `match` باید حساب شوند. یک راه برای اطمینان
+از پوشش همهٔ امکان‌ها، داشتن یک پترن catch-all برای آخرین شاخه است: برای
+مثال، یک نام متغیر که با هر مقداری تطبیق دارد هرگز شکست نمی‌خورد و بنابراین
+همهٔ موارد باقی‌مانده را پوشش می‌دهد.
 
-The particular pattern `_` will match anything, but it never binds to a
-variable, so it’s often used in the last match arm. The `_` pattern can be
-useful when you want to ignore any value not specified, for example. We’ll
-cover the `_` pattern in more detail in [“Ignoring Values in a
-Pattern”][ignoring-values-in-a-pattern]<!-- ignore --> later in this chapter.
+پترن خاص `_` با هر چیزی تطبیق دارد، اما هرگز به متغیری bind نمی‌شود،
+بنابراین اغلب در آخرین شاخهٔ match استفاده می‌شود. پترن `_` می‌تواند وقتی
+می‌خواهید هر مقدار مشخص‌نشده‌ای را نادیده بگیرید مفید باشد، برای مثال. ما
+پترن `_` را با جزئیات بیشتر در [«نادیده گرفتن مقادیر در یک
+پترن»][ignoring-values-in-a-pattern]<!-- ignore --> بعداً در همین فصل پوشش
+می‌دهیم.
 
-### `let` Statements
+### statementهای `let`
 
-Prior to this chapter, we had only explicitly discussed using patterns with
-`match` and `if let`, but in fact, we’ve used patterns in other places as well,
-including in `let` statements. For example, consider this straightforward
-variable assignment with `let`:
+پیش از این فصل، ما فقط به‌طور صریح استفاده از پترن‌ها با `match` و `if let`
+را بحث کرده بودیم، اما در واقع ما در جاهای دیگری نیز از پترن‌ها استفاده
+کرده‌ایم، از جمله در statementهای `let`. برای مثال، این انتساب سادهٔ متغیر با
+`let` را در نظر بگیرید:
 
 ```rust
 let x = 5;
 ```
 
-Every time you’ve used a `let` statement like this you’ve been using patterns,
-although you might not have realized it! More formally, a `let` statement looks
-like this:
+هر بار که شما از statement `let` به این شکل استفاده کرده‌اید، از پترن‌ها
+استفاده می‌کرده‌اید، اگرچه ممکن است متوجه آن نشده باشید! به‌صورت صوری‌تر،
+یک statement `let` به این شکل است:
 
 <!--
   Manually formatted rather than using Markdown intentionally: Markdown does not
@@ -71,15 +73,16 @@ like this:
 <code>let <em>PATTERN</em> = <em>EXPRESSION</em>;</code>
 </pre>
 
-In statements like `let x = 5;` with a variable name in the PATTERN slot, the
-variable name is just a particularly simple form of a pattern. Rust compares
-the expression against the pattern and assigns any names it finds. So, in the
-`let x = 5;` example, `x` is a pattern that means “bind what matches here to
-the variable `x`.” Because the name `x` is the whole pattern, this pattern
-effectively means “bind everything to the variable `x`, whatever the value is.”
+در statementهایی مانند `let x = 5;` که در جایگاه PATTERN نام متغیر قرار
+دارد، نام متغیر صرفاً شکلی بسیار ساده از یک پترن است. راست عبارت را با پترن
+مقایسه می‌کند و هر نامی را که پیدا کند bind می‌کند. بنابراین، در مثال
+`let x = 5;`، `x` یک پترن است که به این معناست «هر چه در اینجا تطبیق دارد را
+به متغیر `x` bind کن.» از آنجا که نام `x` کل پترن است، این پترن عملاً به این
+معناست «هر چه مقدار باشد، همه را به متغیر `x` bind کن.»
 
-To see the pattern-matching aspect of `let` more clearly, consider Listing
-19-1, which uses a pattern with `let` to destructure a tuple.
+برای اینکه جنبهٔ تطبیق پترن در `let` را بهتر ببینید، Listing 19-1 را در
+نظر بگیرید که از پترن با `let` برای destructure کردن یک tuple استفاده
+می‌کند.
 
 
 <Listing number="19-1" caption="Using a pattern to destructure a tuple and create three variables at once">
@@ -90,16 +93,16 @@ To see the pattern-matching aspect of `let` more clearly, consider Listing
 
 </Listing>
 
-Here, we match a tuple against a pattern. Rust compares the value `(1, 2, 3)`
-to the pattern `(x, y, z)` and sees that the value matches the pattern—that is,
-it sees that the number of elements is the same in both—so Rust binds `1` to
-`x`, `2` to `y`, and `3` to `z`. You can think of this tuple pattern as nesting
-three individual variable patterns inside it.
+در اینجا، ما یک tuple را با یک پترن تطبیق می‌دهیم. راست مقدار `(1, 2, 3)`
+را با پترن `(x, y, z)` مقایسه می‌کند و می‌بیند مقدار با پترن تطبیق دارد—یعنی
+می‌بیند تعداد عناصر در هر دو یکسان است—بنابراین راست `1` را به `x`، `2` را
+به `y` و `3` را به `z` bind می‌کند. می‌توانید این پترن tuple را به‌عنوان
+جایگذاری سه پترن متغیر مجزا درون خودش در نظر بگیرید.
 
-If the number of elements in the pattern doesn’t match the number of elements
-in the tuple, the overall type won’t match and we’ll get a compiler error. For
-example, Listing 19-2 shows an attempt to destructure a tuple with three
-elements into two variables, which won’t work.
+اگر تعداد عناصر در پترن با تعداد عناصر در tuple تطابق نداشته باشد، نوع
+کلی تطابق نخواهد داشت و خطای کامپایل دریافت خواهیم کرد. برای مثال، Listing
+19-2 تلاشی برای destructure کردن یک tuple با سه عنصر به دو متغیر را نشان
+می‌دهد که کار نخواهد کرد.
 
 <Listing number="19-2" caption="Incorrectly constructing a pattern whose variables don’t match the number of elements in the tuple">
 
@@ -109,36 +112,35 @@ elements into two variables, which won’t work.
 
 </Listing>
 
-Attempting to compile this code results in this type error:
+تلاش برای کامپایل این کد به این خطای نوع می‌انجامد:
 
 ```console
 {{#include ../listings/ch19-patterns-and-matching/listing-19-02/output.txt}}
 ```
 
-To fix the error, we could ignore one or more of the values in the tuple using
-`_` or `..`, as you’ll see in the [“Ignoring Values in a
-Pattern”][ignoring-values-in-a-pattern]<!-- ignore --> section. If the problem
-is that we have too many variables in the pattern, the solution is to make the
-types match by removing variables so that the number of variables equals the
-number of elements in the tuple.
+برای رفع خطا، می‌توانیم یک یا چند مقدار در tuple را با استفاده از `_` یا
+`..` نادیده بگیریم، همان‌طور که در بخش [«نادیده گرفتن مقادیر در یک
+پترن»][ignoring-values-in-a-pattern]<!-- ignore --> خواهید دید. اگر مشکل
+این باشد که متغیرهای بیش از حد در پترن داریم، راه‌حل این است که با حذف
+متغیرها نوع‌ها را تطابق دهیم تا تعداد متغیرها برابر تعداد عناصر در tuple
+شود.
 
-### Conditional `if let` Expressions
+### عبارت‌های شرطی `if let`
 
-In Chapter 6, we discussed how to use `if let` expressions mainly as a shorter
-way to write the equivalent of a `match` that only matches one case.
-Optionally, `if let` can have a corresponding `else` containing code to run if
-the pattern in the `if let` doesn’t match.
+در فصل ۶، بحث کردیم چگونه از عبارت‌های `if let` عمدتاً به‌عنوان راهی
+کوتاه‌تر برای نوشتن معادل یک `match` که فقط یک case را تطبیق می‌دهد استفاده
+کنیم. به‌طور اختیاری، `if let` می‌تواند `else` متناظری داشته باشد که حاوی
+کدی است برای اجرا در صورتی که پترن در `if let` تطبیق نداشته باشد.
 
-Listing 19-3 shows that it’s also possible to mix and match `if let`, `else
-if`, and `else if let` expressions. Doing so gives us more flexibility than a
-`match` expression in which we can express only one value to compare with the
-patterns. Also, Rust doesn’t require that the conditions in a series of `if
-let`, `else if`, and `else if let` arms relate to each other.
+Listing 19-3 نشان می‌دهد که همچنین می‌توان عبارت‌های `if let`، `else if`
+و `else if let` را با هم ترکیب کرد. انجام این کار انعطاف‌پذیری بیشتری نسبت
+به عبارت `match` به ما می‌دهد که در آن فقط می‌توانیم یک مقدار برای مقایسه با
+پترن‌ها بیان کنیم. همچنین، راست نیازی ندارد که شرط‌ها در مجموعه‌ای از شاخه‌های
+`if let`، `else if` و `else if let` به هم مرتبط باشند.
 
-The code in Listing 19-3 determines what color to make your background based on
-a series of checks for several conditions. For this example, we’ve created
-variables with hardcoded values that a real program might receive from user
-input.
+کد در Listing 19-3 بر اساس مجموعه‌ای از بررسی‌ها برای چند شرط تعیین می‌کند
+رنگ پس‌زمینه چه باشد. برای این مثال، متغیرهایی با مقادیر hardcoded ساخته‌ایم
+که یک برنامهٔ واقعی ممکن است از ورودی کاربر دریافت کند.
 
 <Listing number="19-3" file-name="src/main.rs" caption="Mixing `if let`, `else if`, `else if let`, and `else`">
 
@@ -148,36 +150,37 @@ input.
 
 </Listing>
 
-If the user specifies a favorite color, that color is used as the background.
-If no favorite color is specified and today is Tuesday, the background color is
-green. Otherwise, if the user specifies their age as a string and we can parse
-it as a number successfully, the color is either purple or orange depending on
-the value of the number. If none of these conditions apply, the background
-color is blue.
+اگر کاربر رنگ مورد علاقه‌اش را مشخص کند، آن رنگ به‌عنوان پس‌زمینه استفاده
+می‌شود. اگر رنگ مورد علاقه‌ای مشخص نشده باشد و امروز سه‌شنبه باشد، رنگ
+پس‌زمینه سبز است. در غیر این صورت، اگر کاربر سن خود را به‌صورت رشته مشخص کند
+و ما بتوانیم آن را با موفقیت به عدد تجزیه کنیم، رنگ بسته به مقدار آن عدد
+یا بنفش است یا نارنجی. اگر هیچ یک از این شرط‌ها اعمال نشود، رنگ پس‌زمینه
+آبی است.
 
-This conditional structure lets us support complex requirements. With the
-hardcoded values we have here, this example will print `Using purple as the
-background color`.
+این ساختار شرطی به ما امکان می‌دهد الزامات پیچیده را پشتیبانی کنیم. با
+مقادیر hardcoded که اینجا داریم، این مثال `Using purple as the background
+color` را چاپ خواهد کرد.
 
-You can see that `if let` can also introduce new variables that shadow existing
-variables in the same way that `match` arms can: The line `if let Ok(age) = age`
-introduces a new `age` variable that contains the value inside the `Ok` variant,
-shadowing the existing `age` variable. This means we need to place the `if age >
-30` condition within that block: We can’t combine these two conditions into `if
-let Ok(age) = age && age > 30`. The new `age` we want to compare to 30 isn’t
-valid until the new scope starts with the curly bracket.
+می‌توانید ببینید `if let` همچنین می‌تواند متغیرهای جدیدی معرفی کند که
+متغیرهای موجود را shadow می‌کنند، به همان شکلی که شاخه‌های `match` می‌توانند:
+خط `if let Ok(age) = age` یک متغیر جدید `age` معرفی می‌کند که مقدار داخل
+variant `Ok` را در خود دارد و متغیر موجود `age` را shadow می‌کند. این به این
+معناست که باید شرط `if age > 30` را درون آن بلوک قرار دهیم: نمی‌توانیم این
+دو شرط را در `if let Ok(age) = age && age > 30` ترکیب کنیم. `age` جدیدی که
+می‌خواهیم با ۳۰ مقایسه کنیم تا وقتی scope جدید با آکولاد شروع نشود معتبر
+نیست.
 
-The downside of using `if let` expressions is that the compiler doesn’t check
-for exhaustiveness, whereas with `match` expressions it does. If we omitted the
-last `else` block and therefore missed handling some cases, the compiler would
-not alert us to the possible logic bug.
+نکتهٔ منفی استفاده از عبارت‌های `if let` این است که کامپایلر exhaustiveness
+را بررسی نمی‌کند، در حالی که با عبارت‌های `match` این کار را می‌کند. اگر
+آخرین بلوک `else` را حذف می‌کردیم و در نتیجه برخی موارد را نادیده می‌گرفتیم،
+کامپایلر ما را از این باگ منطقی احتمالی آگاه نمی‌کرد.
 
-### `while let` Conditional Loops
+### حلقه‌های شرطی `while let`
 
-Similar in construction to `if let`, the `while let` conditional loop allows a
-`while` loop to run for as long as a pattern continues to match. In Listing
-19-4, we show a `while let` loop that waits on messages sent between threads,
-but in this case checking a `Result` instead of an `Option`.
+شبیه در ساختار به `if let`، حلقهٔ شرطی `while let` اجازه می‌دهد یک حلقهٔ
+`while` تا زمانی که یک پترن به تطبیق ادامه می‌دهد اجرا شود. در Listing
+19-4، یک حلقهٔ `while let` نشان می‌دهیم که منتظر پیام‌های ارسال‌شده بین threadها
+می‌ماند، اما در این مورد به‌جای `Option` یک `Result` را بررسی می‌کند.
 
 <Listing number="19-4" caption="Using a `while let` loop to print values for as long as `rx.recv()` returns `Ok`">
 
@@ -187,20 +190,20 @@ but in this case checking a `Result` instead of an `Option`.
 
 </Listing>
 
-This example prints `1`, `2`, and then `3`. The `recv` method takes the first
-message out of the receiver side of the channel and returns an `Ok(value)`. When
-we first saw `recv` back in Chapter 16, we unwrapped the error directly, or
-we interacted with it as an iterator using a `for` loop. As Listing 19-4 shows,
-though, we can also use `while let`, because the `recv` method returns an `Ok`
-each time a message arrives, as long as the sender exists, and then produces an
-`Err` once the sender side disconnects.
+این مثال `1`، `2` و سپس `3` را چاپ می‌کند. متد `recv` اولین پیام را از
+سمت receiver کانال خارج می‌کند و `Ok(value)` را برمی‌گرداند. وقتی برای
+اولین بار `recv` را در فصل ۱۶ دیدیم، خطا را مستقیماً unwrap کردیم، یا با
+استفاده از یک حلقهٔ `for` با آن به‌عنوان یک iterator تعامل داشتیم. با این حال،
+همان‌طور که Listing 19-4 نشان می‌دهد، ما می‌توانیم از `while let` نیز
+استفاده کنیم، زیرا متد `recv` هر بار که پیامی می‌رسد تا وقتی sender وجود
+دارد `Ok` برمی‌گرداند و سپس وقتی سمت sender قطع می‌شود `Err` تولید می‌کند.
 
-### `for` Loops
+### حلقه‌های `for`
 
-In a `for` loop, the value that directly follows the keyword `for` is a
-pattern. For example, in `for x in y`, the `x` is the pattern. Listing 19-5
-demonstrates how to use a pattern in a `for` loop to destructure, or break
-apart, a tuple as part of the `for` loop.
+در یک حلقهٔ `for`، مقداری که مستقیماً پس از کلیدواژهٔ `for` می‌آید یک
+پترن است. برای مثال، در `for x in y`، `x` پترن است. Listing 19-5 نشان می‌دهد
+چگونه از یک پترن در یک حلقهٔ `for` برای destructure کردن، یا شکستن یک tuple
+به‌عنوان بخشی از حلقهٔ `for` استفاده کنیم.
 
 
 <Listing number="19-5" caption="Using a pattern in a `for` loop to destructure a tuple">
@@ -211,25 +214,25 @@ apart, a tuple as part of the `for` loop.
 
 </Listing>
 
-The code in Listing 19-5 will print the following:
+کد در Listing 19-5 موارد زیر را چاپ خواهد کرد:
 
 
 ```console
 {{#include ../listings/ch19-patterns-and-matching/listing-19-05/output.txt}}
 ```
 
-We adapt an iterator using the `enumerate` method so that it produces a value
-and the index for that value, placed into a tuple. The first value produced is
-the tuple `(0, 'a')`. When this value is matched to the pattern `(index,
-value)`, index will be `0` and value will be `'a'`, printing the first line of
-the output.
+ما یک iterator را با استفاده از متد `enumerate` تطبیق می‌دهیم تا یک مقدار
+و index آن مقدار را تولید کند که در یک tuple قرار می‌گیرند. اولین مقدار
+تولیدشده tuple `(0, 'a')` است. وقتی این مقدار با پترن `(index, value)`
+تطابق داده می‌شود، index برابر `0` و value برابر `'a'` خواهد بود و اولین
+خط خروجی چاپ می‌شود.
 
 
-### Function Parameters
+### پارامترهای تابع
 
-Function parameters can also be patterns. The code in Listing 19-6, which
-declares a function named `foo` that takes one parameter named `x` of type
-`i32`, should by now look familiar.
+پارامترهای تابع نیز می‌توانند پترن باشند. کد در Listing 19-6 که تابعی به
+نام `foo` را تعریف می‌کند که یک پارامتر به نام `x` از نوع `i32` می‌گیرد،
+تا اینجا باید آشنا به نظر برسد.
 
 <Listing number="19-6" caption="A function signature using patterns in the parameters">
 
@@ -239,9 +242,9 @@ declares a function named `foo` that takes one parameter named `x` of type
 
 </Listing>
 
-The `x` part is a pattern! As we did with `let`, we could match a tuple in a
-function’s arguments to the pattern. Listing 19-7 splits the values in a tuple
-as we pass it to a function.
+بخش `x` یک پترن است! همان‌طور که با `let` انجام دادیم، می‌توانستیم یک tuple
+را در آرگومان‌های تابع با پترن تطبیق دهیم. Listing 19-7 مقادیر در یک tuple
+را در هنگام ارسال به تابع تقسیم می‌کند.
 
 <Listing number="19-7" file-name="src/main.rs" caption="A function with parameters that destructure a tuple">
 
@@ -251,16 +254,16 @@ as we pass it to a function.
 
 </Listing>
 
-This code prints `Current location: (3, 5)`. The values `&(3, 5)` match the
-pattern `&(x, y)`, so `x` is the value `3` and `y` is the value `5`.
+این کد `Current location: (3, 5)` را چاپ می‌کند. مقادیر `&(3, 5)` با پترن
+`&(x, y)` تطابق دارند، بنابراین `x` مقدار `3` و `y` مقدار `5` است.
 
-We can also use patterns in closure parameter lists in the same way as in
-function parameter lists because closures are similar to functions, as
-discussed in Chapter 13.
+ما همچنین می‌توانیم از پترن‌ها در لیست پارامترهای closure به همان شکلی که
+در لیست پارامترهای تابع استفاده می‌کنیم استفاده کنیم، زیرا closureها مشابه
+توابع هستند، همان‌طور که در فصل ۱۳ بحث شد.
 
-At this point, you’ve seen several ways to use patterns, but patterns don’t
-work the same in every place we can use them. In some places, the patterns must
-be irrefutable; in other circumstances, they can be refutable. We’ll discuss
-these two concepts next.
+در این نقطه، شما چند راه مختلف برای استفاده از پترن‌ها را دیده‌اید، اما
+پترن‌ها در هر جایی که می‌توانیم از آن‌ها استفاده کنیم به یک شکل کار
+نمی‌کنند. در برخی جاها، پترن‌ها باید irrefutable باشند؛ در شرایط دیگر،
+می‌توانند refutable باشند. ما در ادامه این دو مفهوم را بحث خواهیم کرد.
 
 [ignoring-values-in-a-pattern]: ch19-03-pattern-syntax.html#ignoring-values-in-a-pattern
