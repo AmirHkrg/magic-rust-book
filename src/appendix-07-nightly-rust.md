@@ -1,159 +1,100 @@
-## Appendix G - How Rust is Made and “Nightly Rust”
+## پیوست G - چگونه راست ساخته می‌شود و «راست Nightly»
 
-This appendix is about how Rust is made and how that affects you as a Rust
-developer.
+این پیوست دربارهٔ چگونگی ساخت راست و اینکه این موضوع چگونه روی شما به‌عنوان یک توسعه‌دهندهٔ راست تأثیر می‌گذارد صحبت می‌کند.
 
-### Stability Without Stagnation
+### پایداری بدون رکود
 
-As a language, Rust cares a _lot_ about the stability of your code. We want
-Rust to be a rock-solid foundation you can build on, and if things were
-constantly changing, that would be impossible. At the same time, if we can’t
-experiment with new features, we may not find out important flaws until after
-their release, when we can no longer change things.
+به‌عنوان یک زبان، راست _بسیار_ به پایداری کد شما اهمیت می‌دهد. ما می‌خواهیم راست پایهٔ سنگیِ محکمی باشد که بتوانید روی آن بسازید، و اگر چیزها دائماً در حال تغییر بودند، این امکان‌پذیر نبود. در عین حال، اگر نتوانیم با ویژگی‌های جدید آزمایش کنیم، ممکن است نقص‌های مهم را تا پس از انتشار آن‌ها، وقتی دیگر نمی‌توانیم چیزها را تغییر دهیم، کشف نکنیم.
 
-Our solution to this problem is what we call “stability without stagnation”,
-and our guiding principle is this: you should never have to fear upgrading to a
-new version of stable Rust. Each upgrade should be painless, but should also
-bring you new features, fewer bugs, and faster compile times.
+راه‌حل ما برای این مسئله چیزی است که «پایداری بدون رکود» می‌نامیم، و اصل راهنمای ما این است: شما هرگز نباید از ارتقا به نسخهٔ جدید راست پایدار بترسید. هر ارتقا باید بدون درد باشد، اما همچنین باید ویژگی‌های جدید، bugهای کمتر و زمان کامپایل سریع‌تر را برای شما بیاورد.
 
-### Choo, Choo! Release Channels and Riding the Trains
+### چو، چو! کانال‌های انتشار و سوار شدن بر قطارها
 
-Rust development operates on a _train schedule_. That is, all development is
-done in the main branch of the Rust repository. Releases follow a software
-release train model, which has been used by Cisco IOS and other software
-projects. There are three _release channels_ for Rust:
+توسعهٔ راست بر اساس یک _برنامهٔ زمان‌بندی قطار_ عمل می‌کند. یعنی تمام توسعه در شاخهٔ اصلی مخزن راست انجام می‌شود. انتشارها از مدل قطار نرم‌افزاری release train پیروی می‌کنند که توسط Cisco IOS و سایر پروژه‌های نرم‌افزاری استفاده شده است. سه _کانال انتشار_ برای راست وجود دارد:
 
 - Nightly
 - Beta
 - Stable
 
-Most Rust developers primarily use the stable channel, but those who want to
-try out experimental new features may use nightly or beta.
+بیشتر توسعه‌دهندگان راست عمدتاً از کانال stable استفاده می‌کنند، اما کسانی که می‌خواهند ویژگی‌های آزمایشی جدید را امتحان کنند ممکن است از nightly یا beta استفاده کنند.
 
-Here’s an example of how the development and release process works: let’s
-assume that the Rust team is working on the release of Rust 1.5. That release
-happened in December of 2015, but it will provide us with realistic version
-numbers. A new feature is added to Rust: a new commit lands on the main
-branch. Each night, a new nightly version of Rust is produced. Every day is a
-release day, and these releases are created by our release infrastructure
-automatically. So as time passes, our releases look like this, once a night:
+در اینجا مثالی از چگونگی کارکرد فرایند توسعه و انتشار آمده است: فرض کنید تیم راست در حال کار بر روی انتشار راست ۱.۵ است. آن انتشار در دسامبر ۲۰۱۵ رخ داد، اما شماره‌های نسخهٔ واقعی را برای ما فراهم می‌کند. یک ویژگی جدید به راست افزوده می‌شود: یک commit جدید روی شاخهٔ اصلی فرود می‌آید. هر شب، نسخهٔ جدید nightly راست تولید می‌شود. هر روز روز انتشار است، و این انتشارها به‌طور خودکار توسط زیرساخت انتشار ما ایجاد می‌شوند. پس با گذشت زمان، انتشارهای ما چنین به نظر می‌رسند، یک‌بار در شب:
 
 ```text
 nightly: * - - * - - *
 ```
 
-Every six weeks, it’s time to prepare a new release! The `beta` branch of the
-Rust repository branches off from the main branch used by nightly. Now,
-there are two releases:
+هر شش هفته، زمان آماده‌سازی انتشار جدید است! شاخهٔ `beta` مخزن راست از شاخهٔ اصلی استفاده‌شده توسط nightly منشعب می‌شود. حالا دو انتشار وجود دارد:
 
 ```text
 nightly: * - - * - - *
-                     |
+                      |
 beta:                *
 ```
 
-Most Rust users do not use beta releases actively, but test against beta in
-their CI system to help Rust discover possible regressions. In the meantime,
-there’s still a nightly release every night:
+بیشتر کاربران راست به‌طور فعال از انتشارهای beta استفاده نمی‌کنند، اما در سیستم CI خود در برابر beta تست می‌کنند تا به راست در کشف regressionهای احتمالی کمک کنند. در همین حال، هر شب همچنان یک انتشار nightly وجود دارد:
 
 ```text
 nightly: * - - * - - * - - * - - *
-                     |
+                      |
 beta:                *
 ```
 
-Let’s say a regression is found. Good thing we had some time to test the beta
-release before the regression snuck into a stable release! The fix is applied
-to the main branch, so that nightly is fixed, and then the fix is backported to
-the `beta` branch, and a new release of beta is produced:
+فرض کنید یک regression پیدا شود. خوشبختانه مدتی برای تست انتشار beta پیش از اینکه regression به یک انتشار پایدار راه یابد داشتیم! رفع در شاخهٔ اصلی اعمال می‌شود، بنابراین nightly اصلاح می‌شود، و سپس رفع به شاخهٔ `beta` backport می‌شود و انتشار جدید beta تولید می‌شود:
 
 ```text
 nightly: * - - * - - * - - * - - * - - *
-                     |
+                      |
 beta:                * - - - - - - - - *
 ```
 
-Six weeks after the first beta was created, it’s time for a stable release! The
-`stable` branch is produced from the `beta` branch:
+شش هفته پس از ایجاد اولین beta، زمان انتشار پایدار است! شاخهٔ `stable` از شاخهٔ `beta` تولید می‌شود:
 
 ```text
 nightly: * - - * - - * - - * - - * - - * - * - *
-                     |
+                      |
 beta:                * - - - - - - - - *
-                                       |
+                                        |
 stable:                                *
 ```
 
-Hooray! Rust 1.5 is done! However, we’ve forgotten one thing: because the six
-weeks have gone by, we also need a new beta of the _next_ version of Rust, 1.6.
-So after `stable` branches off of `beta`, the next version of `beta` branches
-off of `nightly` again:
+هورا! راست ۱.۵ تمام شد! با این حال، یک چیز را فراموش کرده‌ایم: از آنجا که شش هفته گذشته است، به یک beta جدید از نسخهٔ _بعدی_ راست، یعنی ۱.۶ نیز نیاز داریم. بنابراین پس از اینکه `stable` از `beta` منشعب شد، نسخهٔ بعدی `beta` دوباره از `nightly` منشعب می‌شود:
 
 ```text
 nightly: * - - * - - * - - * - - * - - * - * - *
-                     |                         |
+                      |                         |
 beta:                * - - - - - - - - *       *
-                                       |
+                                        |
 stable:                                *
 ```
 
-This is called the “train model” because every six weeks, a release “leaves the
-station”, but still has to take a journey through the beta channel before it
-arrives as a stable release.
+این «مدل قطار» نامیده می‌شود زیرا هر شش هفته، یک انتشار «از ایستگاه حرکت می‌کند»، اما همچنان باید پیش از رسیدن به‌عنوان انتشار پایدار سفری را از کانال beta طی کند.
 
-Rust releases every six weeks, like clockwork. If you know the date of one Rust
-release, you can know the date of the next one: it’s six weeks later. A nice
-aspect of having releases scheduled every six weeks is that the next train is
-coming soon. If a feature happens to miss a particular release, there’s no need
-to worry: another one is happening in a short time! This helps reduce pressure
-to sneak possibly unpolished features in close to the release deadline.
+راست هر شش هفته، مثل ساعت، انتشار دارد. اگر تاریخ یک انتشار راست را بدانید، می‌توانید تاریخ انتشار بعدی را نیز بدانید: شش هفتهٔ بعد است. یک جنبهٔ خوب داشتن انتشارهای برنامه‌ریزی‌شده هر شش هفته این است که قطار بعدی به‌زودی می‌آید. اگر ویژگی‌ای به‌طور اتفاقی از یک انتشار خاص جا بماند، نیازی به نگرانی نیست: یک انتشار دیگر در زمان کوتاهی خواهد بود! این به کاهش فشار برای پنهان کردن ویژگی‌های احتمالاً ناتمام در نزدیکی مهلت انتشار کمک می‌کند.
 
-Thanks to this process, you can always check out the next build of Rust and
-verify for yourself that it’s easy to upgrade to: if a beta release doesn’t
-work as expected, you can report it to the team and get it fixed before the
-next stable release happens! Breakage in a beta release is relatively rare, but
-`rustc` is still a piece of software, and bugs do exist.
+با تشکر از این فرایند، همیشه می‌توانید build بعدی راست را بررسی کنید و خودتان تأیید کنید که ارتقا به آن آسان است: اگر انتشار beta آن‌طور که انتظار می‌رود کار نکرد، می‌توانید آن را به تیم گزارش دهید و پیش از اینکه انتشار پایدار بعدی رخ دهد اصلاح شود! شکست در انتشار beta به‌طور نسبی نادر است، اما `rustc` همچنان یک قطعهٔ نرم‌افزار است و bugها وجود دارند.
 
-### Maintenance time
+### زمان نگهداری
 
-The Rust project supports the most recent stable version. When a new stable
-version is released, the old version reaches its end of life (EOL). This means
-each version is supported for six weeks.
+پروژهٔ راست از آخرین نسخهٔ پایدار پشتیبانی می‌کند. وقتی نسخهٔ پایدار جدیدی منتشر می‌شود، نسخهٔ قدیمی به پایان عمر خود (EOL) می‌رسد. این به این معنی است که هر نسخه به مدت شش هفته پشتیبانی می‌شود.
 
-### Unstable Features
+### ویژگی‌های ناپایدار
 
-There’s one more catch with this release model: unstable features. Rust uses a
-technique called “feature flags” to determine what features are enabled in a
-given release. If a new feature is under active development, it lands on the
-main branch, and therefore, in nightly, but behind a _feature flag_. If you, as
-a user, wish to try out the work-in-progress feature, you can, but you must be
-using a nightly release of Rust and annotate your source code with the
-appropriate flag to opt in.
+با این مدل انتشار یک گرفتاری دیگر وجود دارد: ویژگی‌های ناپایدار. راست از تکنیکی به نام «feature flag» برای تعیین ویژگی‌های فعال در یک انتشار خاص استفاده می‌کند. اگر ویژگی جدیدی در حال توسعهٔ فعال باشد، روی شاخهٔ اصلی فرود می‌آید، و بنابراین در nightly، اما پشت یک _feature flag_. اگر شما به‌عنوان کاربر بخواهید ویژگی در حال توسعه را امتحان کنید، می‌توانید، اما باید از انتشار nightly راست استفاده کنید و کد منبع خود را با flag مناسب برای opt-in annotate کنید.
 
-If you’re using a beta or stable release of Rust, you can’t use any feature
-flags. This is the key that allows us to get practical use with new features
-before we declare them stable forever. Those who wish to opt into the bleeding
-edge can do so, and those who want a rock-solid experience can stick with
-stable and know that their code won’t break. Stability without stagnation.
+اگر از انتشار beta یا stable راست استفاده می‌کنید، نمی‌توانید از هیچ feature flagای استفاده کنید. این همان کلیدی است که به ما اجازه می‌دهد پیش از اینکه ویژگی‌ها را برای همیشه پایدار اعلام کنیم با آن‌ها استفادهٔ عملی داشته باشیم. کسانی که می‌خواهند روی لبهٔ تیز opt-in کنند می‌توانند این کار را انجام دهند، و کسانی که تجربهٔ سنگیِ محکم می‌خواهند می‌توانند با stable بمانند و بدانند کدشان خراب نمی‌شود. پایداری بدون رکود.
 
-This book only contains information about stable features, as in-progress
-features are still changing, and surely they’ll be different between when this
-book was written and when they get enabled in stable builds. You can find
-documentation for nightly-only features online.
+این کتاب فقط شامل اطلاعات دربارهٔ ویژگی‌های پایدار است، چرا که ویژگی‌های در حال توسعه همچنان در حال تغییر هستند، و مسلماً بین زمان نوشتن این کتاب و زمان فعال‌سازی آن‌ها در buildهای پایدار متفاوت خواهند بود. می‌توانید مستندات برای ویژگی‌های فقط-nightly را آنلاین بیابید.
 
-### Rustup and the Role of Rust Nightly
+### Rustup و نقش راست Nightly
 
-Rustup makes it easy to change between different release channels of Rust, on a
-global or per-project basis. By default, you’ll have stable Rust installed. To
-install nightly, for example:
+Rustup تغییر بین کانال‌های مختلف انتشار راست را آسان می‌کند، به‌صورت سراسری یا per-project. به‌طور پیش‌فرض، راست پایدار نصب خواهید داشت. برای نصب nightly، برای مثال:
 
 ```console
 $ rustup toolchain install nightly
 ```
 
-You can see all of the _toolchains_ (releases of Rust and associated
-components) you have installed with `rustup` as well. Here’s an example on one
-of your authors’ Windows computer:
+می‌توانید تمام _toolchain_ها (انتشارهای راست و اجزای مرتبط) را که با `rustup` نصب کرده‌اید نیز ببینید. در اینجا مثالی روی کامپیوتر ویندوز یکی از نویسندگان آمده است:
 
 ```powershell
 > rustup toolchain list
@@ -162,45 +103,21 @@ beta-x86_64-pc-windows-msvc
 nightly-x86_64-pc-windows-msvc
 ```
 
-As you can see, the stable toolchain is the default. Most Rust users use stable
-most of the time. You might want to use stable most of the time, but use
-nightly on a specific project, because you care about a cutting-edge feature.
-To do so, you can use `rustup override` in that project’s directory to set the
-nightly toolchain as the one `rustup` should use when you’re in that directory:
+همان‌طور که می‌بینید، toolchain پایدار پیش‌فرض است. بیشتر کاربران راست بیشتر اوقات از stable استفاده می‌کنند. ممکن است بخواهید بیشتر اوقات از stable استفاده کنید، اما روی یک پروژهٔ خاص از nightly استفاده کنید، چون به یک ویژگی cutting-edge اهمیت می‌دهید. برای انجام این کار، می‌توانید در دایرکتوری آن پروژه از `rustup override` استفاده کنید تا toolchain nightly را به‌عنوان toolchainی که `rustup` باید هنگام حضور در آن دایرکتوری استفاده کند تنظیم کنید:
 
 ```console
 $ cd ~/projects/needs-nightly
 $ rustup override set nightly
 ```
 
-Now, every time you call `rustc` or `cargo` inside of
-_~/projects/needs-nightly_, `rustup` will make sure that you are using nightly
-Rust, rather than your default of stable Rust. This comes in handy when you
-have a lot of Rust projects!
+حالا هر بار که `rustc` یا `cargo` را داخل _~/projects/needs-nightly_ فراخوانی می‌کنید، `rustup` تضمین می‌کند که از راست nightly استفاده می‌کنید، نه پیش‌فرض stable شما. این وقتی پروژه‌های راست زیادی دارید بسیار به کار می‌آید!
 
-### The RFC Process and Teams
+### فرایند RFC و تیم‌ها
 
-So how do you learn about these new features? Rust’s development model follows
-a _Request For Comments (RFC) process_. If you’d like an improvement in Rust,
-you can write up a proposal, called an RFC.
+پس چگونه دربارهٔ این ویژگی‌های جدید می‌آموزید؟ مدل توسعهٔ راست از فرایند _Request For Comments (RFC)_ پیروی می‌کند. اگر بهبودی در راست می‌خواهید، می‌توانید پیشنهادی به نام RFC بنویسید.
 
-Anyone can write RFCs to improve Rust, and the proposals are reviewed and
-discussed by the Rust team, which is comprised of many topic subteams. There’s
-a full list of the teams [on Rust’s website](https://www.rust-lang.org/governance), which includes teams for
-each area of the project: language design, compiler implementation,
-infrastructure, documentation, and more. The appropriate team reads the
-proposal and the comments, writes some comments of their own, and eventually,
-there’s consensus to accept or reject the feature.
+هر کسی می‌تواند RFC برای بهبود راست بنویسد، و پیشنهادها توسط تیم راست، که از بسیاری از زیرتیم‌های موضوعی تشکیل شده، بررسی و بحث می‌شوند. فهرست کامل تیم‌ها [در وب‌سایت راست](https://www.rust-lang.org/governance) وجود دارد که شامل تیم‌هایی برای هر حوزهٔ پروژه است: طراحی زبان، پیاده‌سازی کامپایلر، زیرساخت، مستندات و بیشتر. تیم مناسب پیشنهاد و کامنت‌ها را می‌خواند، کامنت‌های خود را می‌نویسد، و در نهایت توافق برای پذیرش یا رد ویژگی حاصل می‌شود.
 
-If the feature is accepted, an issue is opened on the Rust repository, and
-someone can implement it. The person who implements it very well may not be the
-person who proposed the feature in the first place! When the implementation is
-ready, it lands on the main branch behind a feature gate, as we discussed in
-the [“Unstable Features”](#unstable-features)<!-- ignore --> section.
+اگر ویژگی پذیرفته شود، یک issue روی مخزن راست باز می‌شود، و کسی می‌تواند آن را پیاده‌سازی کند. شخصی که آن را پیاده‌سازی می‌کند بسیار خوب ممکن است همان شخصی نباشد که ویژگی را پیشنهاد کرده است! وقتی پیاده‌سازی آماده باشد، روی شاخهٔ اصلی پشت یک feature gate فرود می‌آید، همان‌طور که در بخش [«ویژگی‌های ناپایدار»](#unstable-features)<!-- ignore --> بحث کردیم.
 
-After some time, once Rust developers who use nightly releases have been able
-to try out the new feature, team members will discuss the feature, how it’s
-worked out on nightly, and decide if it should make it into stable Rust or not.
-If the decision is to move forward, the feature gate is removed, and the
-feature is now considered stable! It rides the trains into a new stable release
-of Rust.
+پس از مدتی، وقتی توسعه‌دهندگان راست که از انتشارهای nightly استفاده می‌کنند توانسته‌اند ویژگی جدید را امتحان کنند، اعضای تیم دربارهٔ ویژگی بحث خواهند کرد، چگونگی کارکرد آن روی nightly، و تصمیم خواهند گرفت آیا باید به راست پایدار راه یابد یا نه. اگر تصمیم به ادامهٔ کار باشد، feature gate برداشته می‌شود، و ویژگی اکنون پایدار در نظر گرفته می‌شود! با قطارها به یک انتشار پایدار جدید راست سوار می‌شود.

@@ -1,70 +1,58 @@
-## Appendix A: Keywords
+## پیوست A: کلیدواژه‌ها
 
-The following lists contain keywords that are reserved for current or future
-use by the Rust language. As such, they cannot be used as identifiers (except
-as raw identifiers, as we discuss in the [“Raw
-Identifiers”][raw-identifiers]<!-- ignore --> section). _Identifiers_ are names
-of functions, variables, parameters, struct fields, modules, crates, constants,
-macros, static values, attributes, types, traits, or lifetimes.
+فهرست‌های زیر حاوی کلیدواژه‌هایی هستند که توسط زبان راست برای استفادهٔ فعلی یا آینده رزرو شده‌اند. از این رو نمی‌توان آن‌ها را به‌عنوان شناسه استفاده کرد (مگر به‌عنوان شناسه‌های خام، که در بخش [“شناسه‌های خام”][raw-identifiers]<!-- ignore --> دربارهٔ آن بحث می‌کنیم). _شناسه‌ها_ نام توابع، متغیرها، پارامترها، فیلدهای struct، ماژول‌ها، crateها، ثابت‌ها، ماکروها، مقادیر static، attributeها، نوع‌ها، traitها یا lifetimeها هستند.
 
 [raw-identifiers]: #raw-identifiers
 
-### Keywords Currently in Use
+### کلیدواژه‌های در حال استفاده
 
-The following is a list of keywords currently in use, with their functionality
-described.
+فهرست زیر شامل کلیدواژه‌هایی است که در حال حاضر در حال استفاده‌اند و کارکردشان توضیح داده شده است.
 
-- **`as`**: Perform primitive casting, disambiguate the specific trait
-  containing an item, or rename items in `use` statements.
-- **`async`**: Return a `Future` instead of blocking the current thread.
-- **`await`**: Suspend execution until the result of a `Future` is ready.
-- **`break`**: Exit a loop immediately.
-- **`const`**: Define constant items or constant raw pointers.
-- **`continue`**: Continue to the next loop iteration.
-- **`crate`**: In a module path, refers to the crate root.
-- **`dyn`**: Dynamic dispatch to a trait object.
-- **`else`**: Fallback for `if` and `if let` control flow constructs.
-- **`enum`**: Define an enumeration.
-- **`extern`**: Link an external function or variable.
-- **`false`**: Boolean false literal.
-- **`fn`**: Define a function or the function pointer type.
-- **`for`**: Loop over items from an iterator, implement a trait, or specify a
-  higher ranked lifetime.
-- **`if`**: Branch based on the result of a conditional expression.
-- **`impl`**: Implement inherent or trait functionality.
-- **`in`**: Part of `for` loop syntax.
-- **`let`**: Bind a variable.
-- **`loop`**: Loop unconditionally.
-- **`match`**: Match a value to patterns.
-- **`mod`**: Define a module.
-- **`move`**: Make a closure take ownership of all its captures.
-- **`mut`**: Denote mutability in references, raw pointers, or pattern bindings.
-- **`pub`**: Denote public visibility in struct fields, `impl` blocks, or
-  modules.
-- **`ref`**: Bind by reference.
-- **`return`**: Return from function.
-- **`Self`**: A type alias for the type we are defining or implementing.
-- **`self`**: Method subject or current module.
-- **`static`**: Global variable or lifetime lasting the entire program
-  execution.
-- **`struct`**: Define a structure.
-- **`super`**: Parent module of the current module.
-- **`trait`**: Define a trait.
-- **`true`**: Boolean true literal.
-- **`type`**: Define a type alias or associated type.
-- **`union`**: Define a [union][union]<!-- ignore -->; is a keyword only when
-  used in a union declaration.
-- **`unsafe`**: Denote unsafe code, functions, traits, or implementations.
-- **`use`**: Bring symbols into scope.
-- **`where`**: Denote clauses that constrain a type.
-- **`while`**: Loop conditionally based on the result of an expression.
+- **`as`**: تبدیل بین انواع ابتدایی (primitive casting)، تعیین دقیق trait حاوی یک item، یا تغییر نام itemها در دستورهای `use`.
+- **`async`**: به‌جای مسدود کردن رشتهٔ جاری، یک `Future` برمی‌گرداند.
+- **`await`**: اجرای برنامه را تا آماده شدن نتیجهٔ `Future` به حالت تعلیق درمی‌آورد.
+- **`break`**: بلافاصله از یک حلقه خارج می‌شود.
+- **`const`**: itemهای ثابت یا اشاره‌گرهای خام ثابت را تعریف می‌کند.
+- **`continue`**: به تکرار بعدی حلقه ادامه می‌دهد.
+- **`crate`**: در مسیر یک ماژول، به ریشهٔ crate اشاره می‌کند.
+- **`dyn`**: ارسال پویا (dynamic dispatch) به یک trait object.
+- **`else`**: جایگزین برای ساختارهای کنترل جریان `if` و `if let`.
+- **`enum`**: یک enum را تعریف می‌کند.
+- **`extern`**: به یک تابع یا متغیر خارجی پیوند می‌زند.
+- **`false`**: literal بولی false.
+- **`fn`**: یک تابع یا نوع اشاره‌گر به تابع را تعریف می‌کند.
+- **`for`**: روی itemهای یک iterator حلقه می‌زند، یک trait را پیاده‌سازی می‌کند، یا یک lifetime رده‌بالاتر (higher ranked) مشخص می‌کند.
+- **`if`**: بر اساس نتیجهٔ یک عبارت شرطی انشعاب می‌کند.
+- **`impl`**: قابلیت‌های inherent یا trait را پیاده‌سازی می‌کند.
+- **`in`**: بخشی از نحو حلقهٔ `for`.
+- **`let`**: یک متغیر را bind می‌کند.
+- **`loop`**: بی‌قید و شرط حلقه می‌زند.
+- **`match`**: یک مقدار را با الگوها تطبیق می‌دهد.
+- **`mod`**: یک ماژول را تعریف می‌کند.
+- **`move`**: یک closure را مجبور می‌کند مالکیت همهٔ captureهایش را بگیرد.
+- **`mut`**: mutable بودن را در referenceها، اشاره‌گرهای خام، یا pattern bindingها نشان می‌دهد.
+- **`pub`**: visibility عمومی را در فیلدهای struct، بلوک‌های `impl` یا ماژول‌ها نشان می‌دهد.
+- **`ref`**: با reference bind می‌کند.
+- **`return`**: از تابع برمی‌گردد.
+- **`Self`**: یک type alias برای نوعی که در حال تعریف یا پیاده‌سازی آن هستیم.
+- **`self`**: subject یک method یا ماژول جاری.
+- **`static`**: متغیر سراسری یا lifetimeای که به‌اندازهٔ کل اجرای برنامه دوام دارد.
+- **`struct`**: یک structure را تعریف می‌کند.
+- **`super`**: ماژول والد ماژول جاری.
+- **`trait`**: یک trait را تعریف می‌کند.
+- **`true`**: literal بولی true.
+- **`type`**: یک type alias یا associated type را تعریف می‌کند.
+- **`union`**: یک [union][union]<!-- ignore --> را تعریف می‌کند؛ فقط زمانی که در اعلان یک union استفاده شود کلیدواژه است.
+- **`unsafe`**: کد، توابع، traitها یا پیاده‌سازی‌های unsafe را نشان می‌دهد.
+- **`use`**: نمادها را به scope می‌آورد.
+- **`where`**: بند‌هایی که یک نوع را محدود می‌کنند را نشان می‌دهد.
+- **`while`**: بر اساس نتیجهٔ یک عبارت به‌صورت شرطی حلقه می‌زند.
 
 [union]: ../reference/items/unions.html
 
-### Keywords Reserved for Future Use
+### کلیدواژه‌های رزروشده برای استفادهٔ آینده
 
-The following keywords do not yet have any functionality but are reserved by
-Rust for potential future use:
+کلیدواژه‌های زیر هنوز هیچ کارکردی ندارند اما توسط راست برای استفادهٔ احتمالی در آینده رزرو شده‌اند:
 
 - `abstract`
 - `become`
@@ -81,13 +69,11 @@ Rust for potential future use:
 - `virtual`
 - `yield`
 
-### Raw Identifiers
+### شناسه‌های خام
 
-_Raw identifiers_ are the syntax that lets you use keywords where they wouldn’t
-normally be allowed. You use a raw identifier by prefixing a keyword with `r#`.
+_شناسه‌های خام_ نحوی هستند که به شما اجازه می‌دهند در جاهایی که معمولاً مجاز نیستند از کلیدواژه‌ها استفاده کنید. با پیشوند `r#` به یک کلیدواژه، از یک شناسهٔ خام استفاده می‌کنید.
 
-For example, `match` is a keyword. If you try to compile the following function
-that uses `match` as its name:
+برای مثال، `match` یک کلیدواژه است. اگر تلاش کنید تابع زیر را که از `match` به‌عنوان نامش استفاده می‌کند کامپایل کنید:
 
 <span class="filename">Filename: src/main.rs</span>
 
@@ -97,19 +83,17 @@ fn match(needle: &str, haystack: &str) -> bool {
 }
 ```
 
-you’ll get this error:
+با این خطا مواجه می‌شوید:
 
 ```text
 error: expected identifier, found keyword `match`
  --> src/main.rs:4:4
-  |
+   |
 4 | fn match(needle: &str, haystack: &str) -> bool {
-  |    ^^^^^ expected identifier, found keyword
+   |    ^^^^^ expected identifier, found keyword
 ```
 
-The error shows that you can’t use the keyword `match` as the function
-identifier. To use `match` as a function name, you need to use the raw
-identifier syntax, like this:
+خطا نشان می‌دهد که نمی‌توانید از کلیدواژهٔ `match` به‌عنوان شناسهٔ تابع استفاده کنید. برای استفاده از `match` به‌عنوان نام تابع، باید از نحو شناسهٔ خام استفاده کنید، مانند این:
 
 <span class="filename">Filename: src/main.rs</span>
 
@@ -123,18 +107,8 @@ fn main() {
 }
 ```
 
-This code will compile without any errors. Note the `r#` prefix on the function
-name in its definition as well as where the function is called in `main`.
+این کد بدون هیچ خطایی کامپایل می‌شود. به پیشوند `r#` روی نام تابع در تعریفش و همچنین جایی که تابع در `main` فراخوانی می‌شود دقت کنید.
 
-Raw identifiers allow you to use any word you choose as an identifier, even if
-that word happens to be a reserved keyword. This gives us more freedom to choose
-identifier names, as well as lets us integrate with programs written in a
-language where these words aren’t keywords. In addition, raw identifiers allow
-you to use libraries written in a different Rust edition than your crate uses.
-For example, `try` isn’t a keyword in the 2015 edition but is in the 2018, 2021,
-and 2024 editions. If you depend on a library that is written using the 2015
-edition and has a `try` function, you’ll need to use the raw identifier syntax,
-`r#try` in this case, to call that function from your code on later editions.
-See [Appendix E][appendix-e]<!-- ignore --> for more information on editions.
+شناسه‌های خام به شما اجازه می‌دهند هر کلمه‌ای را که انتخاب می‌کنید به‌عنوان شناسه استفاده کنید، حتی اگر آن کلمه اتفاقاً یک کلیدواژهٔ رزروشده باشد. این به ما آزادی بیشتری برای انتخاب نام شناسه‌ها می‌دهد و همچنین امکان یکپارچه‌سازی با برنامه‌هایی که به زبانی نوشته شده‌اند که این کلمات در آن کلیدواژه نیستند را فراهم می‌کند. علاوه بر این، شناسه‌های خام به شما اجازه می‌دهند از کتابخانه‌هایی که با edition متفاوتی از راست نسبت به crate شما نوشته شده‌اند استفاده کنید. برای مثال، `try` در edition 2015 کلیدواژه نیست اما در editionهای 2018، 2021 و 2024 هست. اگر به کتابخانه‌ای وابسته باشید که با edition 2015 نوشته شده و تابع `try` دارد، برای فراخوانی آن تابع از کد خود در editionهای بعدی باید از نحو شناسهٔ خام، در این مورد `r#try`، استفاده کنید. برای اطلاعات بیشتر دربارهٔ editionها به [پیوست E][appendix-e]<!-- ignore --> مراجعه کنید.
 
 [appendix-e]: appendix-05-editions.html

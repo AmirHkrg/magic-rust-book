@@ -1,4 +1,3 @@
-# Appendix
+# پیوست
 
-The following sections contain reference material you may find useful in your
-Rust journey.
+بخش‌های زیر حاوی مواد مرجعی هستند که در سفر راست شما ممکن است مفید باشند.

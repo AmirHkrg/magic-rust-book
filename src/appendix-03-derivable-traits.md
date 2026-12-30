@@ -1,183 +1,88 @@
-## Appendix C: Derivable Traits
+## پیوست C: تریت‌های قابل derive
 
-In various places in the book, we’ve discussed the `derive` attribute, which
-you can apply to a struct or enum definition. The `derive` attribute generates
-code that will implement a trait with its own default implementation on the
-type you’ve annotated with the `derive` syntax.
+در جاهای مختلف کتاب، دربارهٔ attribute `derive` صحبت کرده‌ایم که می‌توانید آن را به تعریف یک struct یا enum اعمال کنید. attribute `derive` کدی تولید می‌کند که یک trait را با پیاده‌سازی پیش‌فرض خودش روی نوعی که با syntax `derive` annotate کرده‌اید پیاده‌سازی می‌کند.
 
-In this appendix, we provide a reference of all the traits in the standard
-library that you can use with `derive`. Each section covers:
+در این پیوست، مرجعی از تمام traitهای کتابخانهٔ استاندارد که می‌توانید با `derive` استفاده کنید ارائه می‌دهیم. هر بخش شامل موارد زیر است:
 
-- What operators and methods deriving this trait will enable
-- What the implementation of the trait provided by `derive` does
-- What implementing the trait signifies about the type
-- The conditions in which you’re allowed or not allowed to implement the trait
-- Examples of operations that require the trait
+- چه عملگرها و متدهایی را derive کردن این trait فعال می‌کند
+- پیاده‌سازی trait که `derive` فراهم می‌کند چه کاری انجام می‌دهد
+- پیاده‌سازی trait دربارهٔ نوع چه چیزی را نشان می‌دهد
+- شرایطی که در آنها اجازه دارید یا ندارید trait را پیاده‌سازی کنید
+- نمونه‌هایی از عملیات‌هایی که به trait نیاز دارند
 
-If you want different behavior from that provided by the `derive` attribute,
-consult the [standard library documentation](../std/index.html)<!-- ignore -->
-for each trait for details on how to manually implement them.
+اگر رفتار متفاوتی از آنچه attribute `derive` فراهم می‌کند می‌خواهید، برای جزئیات پیاده‌سازی دستی آنها، مستندات [کتابخانهٔ استاندارد](../std/index.html) را برای هر trait بررسی کنید.
 
-The traits listed here are the only ones defined by the standard library that
-can be implemented on your types using `derive`. Other traits defined in the
-standard library don’t have sensible default behavior, so it’s up to you to
-implement them in the way that makes sense for what you’re trying to accomplish.
+traitهای فهرست‌شده اینجا تنها traitهای تعریف‌شده توسط کتابخانهٔ استاندارد هستند که می‌توان روی نوع‌های خود با استفاده از `derive` پیاده‌سازی کرد. دیگر traitهای تعریف‌شده در کتابخانهٔ استاندارد رفتار پیش‌فرض معناداری ندارند، بنابراین پیاده‌سازی آنها به شیوه‌ای که برای آنچه تلاش می‌کنید به دست آورید منطقی باشد، به عهدهٔ شماست.
 
-An example of a trait that can’t be derived is `Display`, which handles
-formatting for end users. You should always consider the appropriate way to
-display a type to an end user. What parts of the type should an end user be
-allowed to see? What parts would they find relevant? What format of the data
-would be most relevant to them? The Rust compiler doesn’t have this insight, so
-it can’t provide appropriate default behavior for you.
+نمونه‌ای از traitی که نمی‌توان derive کرد، `Display` است که قالب‌بندی را برای کاربران نهایی انجام می‌دهد. همیشه باید روش مناسب نمایش یک نوع به کاربر نهایی را در نظر بگیرید. کدام بخش‌های نوع باید به کاربر نهایی نمایش داده شوند؟ کدام بخش‌ها برای او مرتبط خواهند بود؟ چه قالبی از داده برای او بیشتر مرتبط خواهد بود؟ کامپایلر راست این بینش را ندارد، بنابراین نمی‌تواند رفتار پیش‌فرض مناسبی برای شما فراهم کند.
 
-The list of derivable traits provided in this appendix is not comprehensive:
-Libraries can implement `derive` for their own traits, making the list of
-traits you can use `derive` with truly open ended. Implementing `derive`
-involves using a procedural macro, which is covered in the [“Custom `derive`
-Macros”][custom-derive-macros]<!-- ignore --> section in Chapter 20.
+فهرست traitهای قابل derive ارائه‌شده در این پیوست جامع نیست: کتابخانه‌ها می‌توانند `derive` را برای traitهای خودشان پیاده‌سازی کنند و فهرست traitهایی که می‌توانید با `derive` استفاده کنید را واقعاً بی‌پایان می‌سازند. پیاده‌سازی `derive` شامل استفاده از یک procedural macro است که در بخش [«ماکروهای `derive` سفارشی»][custom-derive-macros] در فصل ۲۰ پوشش داده شده است.
 
-### `Debug` for Programmer Output
+### `Debug` برای خروجی برنامه‌نویس
 
-The `Debug` trait enables debug formatting in format strings, which you
-indicate by adding `:?` within `{}` placeholders.
+trait `Debug` قالب‌بندی دیباگ را در رشته‌های قالب فعال می‌کند که با افزودن `:?` درون placeholderهای `{}` مشخص می‌کنید.
 
-The `Debug` trait allows you to print instances of a type for debugging
-purposes, so you and other programmers using your type can inspect an instance
-at a particular point in a program’s execution.
+trait `Debug` به شما اجازه می‌دهد نمونه‌های یک نوع را برای اهداف دیباگ چاپ کنید، تا شما و دیگر برنامه‌نویسانی که از نوع شما استفاده می‌کنند بتوانند نمونه‌ای را در نقطه‌ای خاص از اجرای برنامه بررسی کنند.
 
-The `Debug` trait is required, for example, in the use of the `assert_eq!`
-macro. This macro prints the values of instances given as arguments if the
-equality assertion fails so that programmers can see why the two instances
-weren’t equal.
+trait `Debug` برای مثال در استفاده از ماکروی `assert_eq!` لازم است. این ماکرو اگر assertion تساوی شکست بخورد، مقادیر نمونه‌هایی که به‌عنوان آرگومان داده شده‌اند را چاپ می‌کند تا برنامه‌نویسان ببینند چرا آن دو نمونه برابر نبودند.
 
-### `PartialEq` and `Eq` for Equality Comparisons
+### `PartialEq` و `Eq` برای مقایسهٔ تساوی
 
-The `PartialEq` trait allows you to compare instances of a type to check for
-equality and enables use of the `==` and `!=` operators.
+trait `PartialEq` به شما اجازه می‌دهد نمونه‌های یک نوع را برای بررسی تساوی مقایسه کنید و استفاده از عملگرهای `==` و `!=` را فعال می‌کند.
 
-Deriving `PartialEq` implements the `eq` method. When `PartialEq` is derived on
-structs, two instances are equal only if _all_ fields are equal, and the
-instances are not equal if _any_ fields are not equal. When derived on enums,
-each variant is equal to itself and not equal to the other variants.
+derive کردن `PartialEq` متد `eq` را پیاده‌سازی می‌کند. وقتی `PartialEq` روی structها derive می‌شود، دو نمونه فقط در صورتی برابرند که _همهٔ_ فیلدها برابر باشند، و نمونه‌ها در صورتی که _هر_ فیلدی برابر نباشد، برابر نیستند. وقتی روی enumها derive می‌شود، هر variant با خودش برابر است و با دیگر variantها برابر نیست.
 
-The `PartialEq` trait is required, for example, with the use of the
-`assert_eq!` macro, which needs to be able to compare two instances of a type
-for equality.
+trait `PartialEq` برای مثال در استفاده از ماکروی `assert_eq!` لازم است که باید بتواند دو نمونه از یک نوع را برای تساوی مقایسه کند.
 
-The `Eq` trait has no methods. Its purpose is to signal that for every value of
-the annotated type, the value is equal to itself. The `Eq` trait can only be
-applied to types that also implement `PartialEq`, although not all types that
-implement `PartialEq` can implement `Eq`. One example of this is floating-point
-number types: The implementation of floating-point numbers states that two
-instances of the not-a-number (`NaN`) value are not equal to each other.
+trait `Eq` هیچ متدی ندارد. هدفش سیگنال دادن به این است که برای هر مقدار از نوع annotate‌شده، مقدار با خودش برابر است. trait `Eq` فقط می‌تواند روی نوع‌هایی اعمال شود که `PartialEq` را هم پیاده‌سازی می‌کنند، اگرچه نه همهٔ نوع‌هایی که `PartialEq` را پیاده‌سازی می‌کنند می‌توانند `Eq` را پیاده‌سازی کنند. یک نمونه از این، نوع‌های عدد ممیز شناور است: پیاده‌سازی اعداد ممیز شناور بیان می‌کند که دو نمونه از مقدار not-a-number (`NaN`) با هم برابر نیستند.
 
-An example of when `Eq` is required is for keys in a `HashMap<K, V>` so that
-the `HashMap<K, V>` can tell whether two keys are the same.
+نمونه‌ای از زمانی که `Eq` لازم است، برای کلیدها در `HashMap<K, V>` است تا `HashMap<K, V>` بتواند تشخیص دهد دو کلید یکسان هستند یا نه.
 
-### `PartialOrd` and `Ord` for Ordering Comparisons
+### `PartialOrd` و `Ord` برای مقایسهٔ ترتیب
 
-The `PartialOrd` trait allows you to compare instances of a type for sorting
-purposes. A type that implements `PartialOrd` can be used with the `<`, `>`,
-`<=`, and `>=` operators. You can only apply the `PartialOrd` trait to types
-that also implement `PartialEq`.
+trait `PartialOrd` به شما اجازه می‌دهد نمونه‌های یک نوع را برای اهداف مرتب‌سازی مقایسه کنید. نوعی که `PartialOrd` را پیاده‌سازی می‌کند می‌تواند با عملگرهای `<`، `>`، `<=` و `>=` استفاده شود. trait `PartialOrd` را فقط می‌توان روی نوع‌هایی اعمال کرد که `PartialEq` را هم پیاده‌سازی می‌کنند.
 
-Deriving `PartialOrd` implements the `partial_cmp` method, which returns an
-`Option<Ordering>` that will be `None` when the values given don’t produce an
-ordering. An example of a value that doesn’t produce an ordering, even though
-most values of that type can be compared, is the `NaN` floating point value.
-Calling `partial_cmp` with any floating-point number and the `NaN`
-floating-point value will return `None`.
+derive کردن `PartialOrd` متد `partial_cmp` را پیاده‌سازی می‌کند که یک `Option<Ordering>` برمی‌گرداند و وقتی مقادیر داده‌شده ترتیبی تولید نمی‌کنند `None` خواهد بود. نمونه‌ای از مقداری که ترتیب تولید نمی‌کند، حتی اگر بیشتر مقادیر آن نوع بتوانند مقایسه شوند، مقدار ممیز شناور `NaN` است. فراخوانی `partial_cmp` با هر عدد ممیز شناور و مقدار ممیز شناور `NaN` مقدار `None` برمی‌گرداند.
 
-When derived on structs, `PartialOrd` compares two instances by comparing the
-value in each field in the order in which the fields appear in the struct
-definition. When derived on enums, variants of the enum declared earlier in the
-enum definition are considered less than the variants listed later.
+وقتی روی structها derive می‌شود، `PartialOrd` دو نمونه را با مقایسهٔ مقدار در هر فیلد به ترتیبی که فیلدها در تعریف struct ظاهر می‌شوند مقایسه می‌کند. وقتی روی enumها derive می‌شود، variantهای enum که زودتر در تعریف enum اعلان شده‌اند کمتر از variantهایی که بعداً فهرست شده‌اند در نظر گرفته می‌شوند.
 
-The `PartialOrd` trait is required, for example, for the `gen_range` method
-from the `rand` crate that generates a random value in the range specified by a
-range expression.
+trait `PartialOrd` برای مثال برای متد `gen_range` از crate `rand` لازم است که یک مقدار تصادفی در بازهٔ مشخص‌شده توسط یک range expression تولید می‌کند.
 
-The `Ord` trait allows you to know that for any two values of the annotated
-type, a valid ordering will exist. The `Ord` trait implements the `cmp` method,
-which returns an `Ordering` rather than an `Option<Ordering>` because a valid
-ordering will always be possible. You can only apply the `Ord` trait to types
-that also implement `PartialOrd` and `Eq` (and `Eq` requires `PartialEq`). When
-derived on structs and enums, `cmp` behaves the same way as the derived
-implementation for `partial_cmp` does with `PartialOrd`.
+trait `Ord` به شما اجازه می‌دهد بدانید برای هر دو مقدار از نوع annotate‌شده، یک ترتیب معتبر وجود خواهد داشت. trait `Ord` متد `cmp` را پیاده‌سازی می‌کند که به جای `Option<Ordering>` یک `Ordering` برمی‌گرداند زیرا همیشه ترتیب معتبر امکان‌پذیر خواهد بود. trait `Ord` را فقط می‌توان روی نوع‌هایی اعمال کرد که `PartialOrd` و `Eq` را هم پیاده‌سازی می‌کنند (و `Eq` نیازمند `PartialEq` است). وقتی روی structها و enumها derive می‌شود، `cmp` همان رفتار پیاده‌سازی derived برای `partial_cmp` را با `PartialOrd` دارد.
 
-An example of when `Ord` is required is when storing values in a `BTreeSet<T>`,
-a data structure that stores data based on the sort order of the values.
+نمونه‌ای از زمانی که `Ord` لازم است، هنگام ذخیرهٔ مقادیر در `BTreeSet<T>` است، یک ساختار داده که داده را بر اساس ترتیب مرتب‌سازی مقادیر ذخیره می‌کند.
 
-### `Clone` and `Copy` for Duplicating Values
+### `Clone` و `Copy` برای تکثیر مقادیر
 
-The `Clone` trait allows you to explicitly create a deep copy of a value, and
-the duplication process might involve running arbitrary code and copying heap
-data. See the [“Variables and Data Interacting with
-Clone”][variables-and-data-interacting-with-clone]<!-- ignore --> section in
-Chapter 4 for more information on `Clone`.
+trait `Clone` به شما اجازه می‌دهد به‌صورت صریح یک کپی عمیق از یک مقدار بسازید و فرایند تکثیر ممکن است شامل اجرای کد دلخواه و کپی کردن دادهٔ heap باشد. برای اطلاعات بیشتر دربارهٔ `Clone` به بخش [«متغیرها و داده در تعامل با Clone»][variables-and-data-interacting-with-clone] در فصل ۴ مراجعه کنید.
 
-Deriving `Clone` implements the `clone` method, which when implemented for the
-whole type, calls `clone` on each of the parts of the type. This means all the
-fields or values in the type must also implement `Clone` to derive `Clone`.
+derive کردن `Clone` متد `clone` را پیاده‌سازی می‌کند که وقتی برای کل نوع پیاده‌سازی می‌شود، `clone` را روی هر یک از بخش‌های نوع فراخوانی می‌کند. این یعنی همهٔ فیلدها یا مقادیر در نوع باید `Clone` را هم پیاده‌سازی کنند تا بتوان `Clone` را derive کرد.
 
-An example of when `Clone` is required is when calling the `to_vec` method on a
-slice. The slice doesn’t own the type instances it contains, but the vector
-returned from `to_vec` will need to own its instances, so `to_vec` calls
-`clone` on each item. Thus, the type stored in the slice must implement `Clone`.
+نمونه‌ای از زمانی که `Clone` لازم است، هنگام فراخوانی متد `to_vec` روی یک slice است. slice مالک نمونه‌های نوعی که در خود دارد نیست، اما vector برگردانده‌شده از `to_vec` باید مالک نمونه‌های خود باشد، بنابراین `to_vec` متد `clone` را روی هر item فراخوانی می‌کند. در نتیجه، نوع ذخیره‌شده در slice باید `Clone` را پیاده‌سازی کند.
 
-The `Copy` trait allows you to duplicate a value by only copying bits stored on
-the stack; no arbitrary code is necessary. See the [“Stack-Only Data:
-Copy”][stack-only-data-copy]<!-- ignore --> section in Chapter 4 for more
-information on `Copy`.
+trait `Copy` به شما اجازه می‌دهد یک مقدار را فقط با کپی کردن بیت‌های ذخیره‌شده روی stack تکثیر کنید؛ هیچ کد دلخواهی لازم نیست. برای اطلاعات بیشتر دربارهٔ `Copy` به بخش [«دادهٔ فقط-stack: Copy»][stack-only-data-copy] در فصل ۴ مراجعه کنید.
 
-The `Copy` trait doesn’t define any methods to prevent programmers from
-overloading those methods and violating the assumption that no arbitrary code
-is being run. That way, all programmers can assume that copying a value will be
-very fast.
+trait `Copy` هیچ متدی تعریف نمی‌کند تا برنامه‌نویسان را از overload کردن آن متدها و نقض فرضیهٔ اینکه هیچ کد دلخواهی در حال اجرا نیست بازدارد. به این ترتیب، تمام برنامه‌نویسان می‌توانند فرض کنند کپی کردن یک مقدار بسیار سریع خواهد بود.
 
-You can derive `Copy` on any type whose parts all implement `Copy`. A type that
-implements `Copy` must also implement `Clone` because a type that implements
-`Copy` has a trivial implementation of `Clone` that performs the same task as
-`Copy`.
+می‌توانید `Copy` را روی هر نوعی derive کنید که بخش‌هایش همگی `Copy` را پیاده‌سازی کنند. نوعی که `Copy` را پیاده‌سازی می‌کند باید `Clone` را هم پیاده‌سازی کند زیرا نوعی که `Copy` را پیاده‌سازی می‌کند یک پیاده‌سازی trivial از `Clone` دارد که همان کار `Copy` را انجام می‌دهد.
 
-The `Copy` trait is rarely required; types that implement `Copy` have
-optimizations available, meaning you don’t have to call `clone`, which makes
-the code more concise.
+trait `Copy` به‌ندرت لازم است؛ نوع‌هایی که `Copy` را پیاده‌سازی می‌کنند بهینه‌سازی‌هایی در دسترس دارند، به این معنی که نیازی نیست `clone` را فراخوانی کنید که کد را مختصرتر می‌سازد.
 
-Everything possible with `Copy` you can also accomplish with `Clone`, but the
-code might be slower or have to use `clone` in places.
+هر چیزی که با `Copy` ممکن است، با `Clone` هم می‌توان انجام داد، اما کد ممکن است کندتر باشد یا مجبور شود در جاهایی `clone` را استفاده کند.
 
-### `Hash` for Mapping a Value to a Value of Fixed Size
+### `Hash` برای نگاشت یک مقدار به مقداری با اندازهٔ ثابت
 
-The `Hash` trait allows you to take an instance of a type of arbitrary size and
-map that instance to a value of fixed size using a hash function. Deriving
-`Hash` implements the `hash` method. The derived implementation of the `hash`
-method combines the result of calling `hash` on each of the parts of the type,
-meaning all fields or values must also implement `Hash` to derive `Hash`.
+trait `Hash` به شما اجازه می‌دهد یک نمونه از نوعی با اندازهٔ دلخواه را بگیرید و با استفاده از یک تابع hash آن نمونه را به مقداری با اندازهٔ ثابت نگاشت کنید. derive کردن `Hash` متد `hash` را پیاده‌سازی می‌کند. پیاده‌سازی derived متد `hash` نتیجهٔ فراخوانی `hash` روی هر یک از بخش‌های نوع را ترکیب می‌کند، به این معنی که همهٔ فیلدها یا مقادیر باید `Hash` را هم پیاده‌سازی کنند تا بتوان `Hash` را derive کرد.
 
-An example of when `Hash` is required is in storing keys in a `HashMap<K, V>`
-to store data efficiently.
+نمونه‌ای از زمانی که `Hash` لازم است، هنگام ذخیرهٔ کلیدها در `HashMap<K, V>` برای ذخیرهٔ کارآمد داده است.
 
-### `Default` for Default Values
+### `Default` برای مقادیر پیش‌فرض
 
-The `Default` trait allows you to create a default value for a type. Deriving
-`Default` implements the `default` function. The derived implementation of the
-`default` function calls the `default` function on each part of the type,
-meaning all fields or values in the type must also implement `Default` to
-derive `Default`.
+trait `Default` به شما اجازه می‌دهد یک مقدار پیش‌فرض برای یک نوع بسازید. derive کردن `Default` تابع `default` را پیاده‌سازی می‌کند. پیاده‌سازی derived تابع `default` تابع `default` را روی هر بخش از نوع فراخوانی می‌کند، به این معنی که همهٔ فیلدها یا مقادیر در نوع باید `Default` را هم پیاده‌سازی کنند تا بتوان `Default` را derive کرد.
 
-The `Default::default` function is commonly used in combination with the struct
-update syntax discussed in the [“Creating Instances from Other Instances with
-Struct Update
-Syntax”][creating-instances-from-other-instances-with-struct-update-syntax]<!--
-ignore --> section in Chapter 5. You can customize a few fields of a struct and
-then set and use a default value for the rest of the fields by using
-`..Default::default()`.
+تابع `Default::default` معمولاً در ترکیب با syntax به‌روزرسانی struct که در بخش [«ساختن نمونه‌ها از نمونه‌های دیگر با syntax به‌روزرسانی struct»][creating-instances-from-other-instances-with-struct-update-syntax] در فصل ۵ بحث شد استفاده می‌شود. می‌توانید چند فیلد از یک struct را سفارشی کنید و سپس برای بقیهٔ فیلدها یک مقدار پیش‌فرض تنظیم و استفاده کنید با استفاده از `..Default::default()`.
 
-The `Default` trait is required when you use the method `unwrap_or_default` on
-`Option<T>` instances, for example. If the `Option<T>` is `None`, the method
-`unwrap_or_default` will return the result of `Default::default` for the type
-`T` stored in the `Option<T>`.
+trait `Default` لازم است وقتی متد `unwrap_or_default` را روی نمونه‌های `Option<T>` استفاده می‌کنید، برای مثال. اگر `Option<T>` برابر `None` باشد، متد `unwrap_or_default` نتیجهٔ `Default::default` را برای نوع `T` ذخیره‌شده در `Option<T>` برمی‌گرداند.
 
 [creating-instances-from-other-instances-with-struct-update-syntax]: ch05-01-defining-structs.html#creating-instances-from-other-instances-with-struct-update-syntax
 [stack-only-data-copy]: ch04-01-what-is-ownership.html#stack-only-data-copy

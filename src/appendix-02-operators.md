@@ -1,206 +1,195 @@
-## Appendix B: Operators and Symbols
+## پیوست B: عملگرها و نمادها
 
-This appendix contains a glossary of Rust’s syntax, including operators and
-other symbols that appear by themselves or in the context of paths, generics,
-trait bounds, macros, attributes, comments, tuples, and brackets.
+این پیوست شامل واژه‌نامه‌ای از نحو راست است، از جمله عملگرها و دیگر نمادهایی که به‌تنهایی یا در متن مسیرها، جنریک‌ها، محدودیت‌های تریت، ماکروها، attributeها، کامنت‌ها، tupleها و bracketها ظاهر می‌شوند.
 
-### Operators
+### عملگرها
 
-Table B-1 contains the operators in Rust, an example of how the operator would
-appear in context, a short explanation, and whether that operator is
-overloadable. If an operator is overloadable, the relevant trait to use to
-overload that operator is listed.
+جدول B-1 عملگرهای راست را در بر دارد، مثالی از نحوهٔ ظاهر شدن عملگر در متن، توضیحی کوتاه و اینکه آیا آن عملگر قابل overload است یا نه. اگر عملگری قابل overload باشد، تریت مربوطه برای overload کردن آن عملگر فهرست شده است.
 
-<span class="caption">Table B-1: Operators</span>
+<span class="caption">جدول B-1: عملگرها</span>
 
-| Operator                  | Example                                                 | Explanation                                                           | Overloadable?  |
+| عملگر | مثال | توضیح | قابل overload؟ |
 | ------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------- | -------------- |
-| `!`                       | `ident!(...)`, `ident!{...}`, `ident![...]`             | Macro expansion                                                       |                |
-| `!`                       | `!expr`                                                 | Bitwise or logical complement                                         | `Not`          |
-| `!=`                      | `expr != expr`                                          | Nonequality comparison                                                | `PartialEq`    |
-| `%`                       | `expr % expr`                                           | Arithmetic remainder                                                  | `Rem`          |
-| `%=`                      | `var %= expr`                                           | Arithmetic remainder and assignment                                   | `RemAssign`    |
-| `&`                       | `&expr`, `&mut expr`                                    | Borrow                                                                |                |
-| `&`                       | `&type`, `&mut type`, `&'a type`, `&'a mut type`        | Borrowed pointer type                                                 |                |
-| `&`                       | `expr & expr`                                           | Bitwise AND                                                           | `BitAnd`       |
-| `&=`                      | `var &= expr`                                           | Bitwise AND and assignment                                            | `BitAndAssign` |
-| `&&`                      | `expr && expr`                                          | Short-circuiting logical AND                                          |                |
-| `*`                       | `expr * expr`                                           | Arithmetic multiplication                                             | `Mul`          |
-| `*=`                      | `var *= expr`                                           | Arithmetic multiplication and assignment                              | `MulAssign`    |
-| `*`                       | `*expr`                                                 | Dereference                                                           | `Deref`        |
-| `*`                       | `*const type`, `*mut type`                              | Raw pointer                                                           |                |
-| `+`                       | `trait + trait`, `'a + trait`                           | Compound type constraint                                              |                |
-| `+`                       | `expr + expr`                                           | Arithmetic addition                                                   | `Add`          |
-| `+=`                      | `var += expr`                                           | Arithmetic addition and assignment                                    | `AddAssign`    |
-| `,`                       | `expr, expr`                                            | Argument and element separator                                        |                |
-| `-`                       | `- expr`                                                | Arithmetic negation                                                   | `Neg`          |
-| `-`                       | `expr - expr`                                           | Arithmetic subtraction                                                | `Sub`          |
-| `-=`                      | `var -= expr`                                           | Arithmetic subtraction and assignment                                 | `SubAssign`    |
-| `->`                      | `fn(...) -> type`, <code>&vert;...&vert; -> type</code> | Function and closure return type                                      |                |
-| `.`                       | `expr.ident`                                            | Field access                                                          |                |
-| `.`                       | `expr.ident(expr, ...)`                                 | Method call                                                           |                |
-| `.`                       | `expr.0`, `expr.1`, and so on                           | Tuple indexing                                                        |                |
-| `..`                      | `..`, `expr..`, `..expr`, `expr..expr`                  | Right-exclusive range literal                                         | `PartialOrd`   |
-| `..=`                     | `..=expr`, `expr..=expr`                                | Right-inclusive range literal                                         | `PartialOrd`   |
-| `..`                      | `..expr`                                                | Struct literal update syntax                                          |                |
-| `..`                      | `variant(x, ..)`, `struct_type { x, .. }`               | “And the rest” pattern binding                                        |                |
-| `...`                     | `expr...expr`                                           | (Deprecated, use `..=` instead) In a pattern: inclusive range pattern |                |
-| `/`                       | `expr / expr`                                           | Arithmetic division                                                   | `Div`          |
-| `/=`                      | `var /= expr`                                           | Arithmetic division and assignment                                    | `DivAssign`    |
-| `:`                       | `pat: type`, `ident: type`                              | Constraints                                                           |                |
-| `:`                       | `ident: expr`                                           | Struct field initializer                                              |                |
-| `:`                       | `'a: loop {...}`                                        | Loop label                                                            |                |
-| `;`                       | `expr;`                                                 | Statement and item terminator                                         |                |
-| `;`                       | `[...; len]`                                            | Part of fixed-size array syntax                                       |                |
-| `<<`                      | `expr << expr`                                          | Left-shift                                                            | `Shl`          |
-| `<<=`                     | `var <<= expr`                                          | Left-shift and assignment                                             | `ShlAssign`    |
-| `<`                       | `expr < expr`                                           | Less than comparison                                                  | `PartialOrd`   |
-| `<=`                      | `expr <= expr`                                          | Less than or equal to comparison                                      | `PartialOrd`   |
-| `=`                       | `var = expr`, `ident = type`                            | Assignment/equivalence                                                |                |
-| `==`                      | `expr == expr`                                          | Equality comparison                                                   | `PartialEq`    |
-| `=>`                      | `pat => expr`                                           | Part of match arm syntax                                              |                |
-| `>`                       | `expr > expr`                                           | Greater than comparison                                               | `PartialOrd`   |
-| `>=`                      | `expr >= expr`                                          | Greater than or equal to comparison                                   | `PartialOrd`   |
-| `>>`                      | `expr >> expr`                                          | Right-shift                                                           | `Shr`          |
-| `>>=`                     | `var >>= expr`                                          | Right-shift and assignment                                            | `ShrAssign`    |
-| `@`                       | `ident @ pat`                                           | Pattern binding                                                       |                |
-| `^`                       | `expr ^ expr`                                           | Bitwise exclusive OR                                                  | `BitXor`       |
-| `^=`                      | `var ^= expr`                                           | Bitwise exclusive OR and assignment                                   | `BitXorAssign` |
-| <code>&vert;</code>       | <code>pat &vert; pat</code>                             | Pattern alternatives                                                  |                |
-| <code>&vert;</code>       | <code>expr &vert; expr</code>                           | Bitwise OR                                                            | `BitOr`        |
-| <code>&vert;=</code>      | <code>var &vert;= expr</code>                           | Bitwise OR and assignment                                             | `BitOrAssign`  |
-| <code>&vert;&vert;</code> | <code>expr &vert;&vert; expr</code>                     | Short-circuiting logical OR                                           |                |
-| `?`                       | `expr?`                                                 | Error propagation                                                     |                |
+| `!` | `ident!(...)`, `ident!{...}`, `ident![...]` | گسترش ماکرو | |
+| `!` | `!expr` | مکمل بیتی یا منطقی | `Not` |
+| `!=` | `expr != expr` | مقایسهٔ نامساوی | `PartialEq` |
+| `%` | `expr % expr` | باقیماندهٔ حسابی | `Rem` |
+| `%=` | `var %= expr` | باقیماندهٔ حسابی و انتساب | `RemAssign` |
+| `&` | `&expr`, `&mut expr` | قرض گرفتن | |
+| `&` | `&type`, `&mut type`, `&'a type`, `&'a mut type` | نوع اشاره‌گر قرض‌گرفته‌شده | |
+| `&` | `expr & expr` | AND بیتی | `BitAnd` |
+| `&=` | `var &= expr` | AND بیتی و انتساب | `BitAndAssign` |
+| `&&` | `expr && expr` | AND منطقی با اتصال کوتاه | |
+| `*` | `expr * expr` | ضرب حسابی | `Mul` |
+| `*=` | `var *= expr` | ضرب حسابی و انتساب | `MulAssign` |
+| `*` | `*expr` | dereference | `Deref` |
+| `*` | `*const type`, `*mut type` | raw pointer | |
+| `+` | `trait + trait`, `'a + trait` | محدودیت نوع compound | |
+| `+` | `expr + expr` | جمع حسابی | `Add` |
+| `+=` | `var += expr` | جمع حسابی و انتساب | `AddAssign` |
+| `,` | `expr, expr` | جداکنندهٔ آرگومان و عنصر | |
+| `-` | `- expr` | نفی حسابی | `Neg` |
+| `-` | `expr - expr` | تفریق حسابی | `Sub` |
+| `-=` | `var -= expr` | تفریق حسابی و انتساب | `SubAssign` |
+| `->` | `fn(...) -> type`, <code>&vert;...&vert; -> type</code> | نوع بازگشتی تابع و closure | |
+| `.` | `expr.ident` | دسترسی به فیلد | |
+| `.` | `expr.ident(expr, ...)` | فراخوانی متد | |
+| `.` | `expr.0`, `expr.1`, and so on | tuple indexing | |
+| `..` | `..`, `expr..`, `..expr`, `expr..expr` | literal بازهٔ راست-انحصاری | `PartialOrd` |
+| `..=` | `..=expr`, `expr..=expr` | literal بازهٔ راست-شامل | `PartialOrd` |
+| `..` | `..expr` | نحو به‌روزرسانی struct literal | |
+| `..` | `variant(x, ..)`, `struct_type { x, .. }` | binding الگوی «و بقیه» | |
+| `...` | `expr...expr` | (منسوخ، به جای آن از `..=` استفاده کنید) در یک pattern: الگوی بازهٔ شامل | |
+| `/` | `expr / expr` | تقسیم حسابی | `Div` |
+| `/=` | `var /= expr` | تقسیم حسابی و انتساب | `DivAssign` |
+| `:` | `pat: type`, `ident: type` | constraintها | |
+| `:` | `ident: expr` | مقداردهی اولیهٔ فیلد struct | |
+| `:` | `'a: loop {...}` | برچسب حلقه | |
+| `;` | `expr;` | پایان‌دهندهٔ دستور و item | |
+| `;` | `[...; len]` | بخشی از نحو array با اندازهٔ ثابت | |
+| `<<` | `expr << expr` | shift به چپ | `Shl` |
+| `<<=` | `var <<= expr` | shift به چپ و انتساب | `ShlAssign` |
+| `<` | `expr < expr` | مقایسهٔ کمتر از | `PartialOrd` |
+| `<=` | `expr <= expr` | مقایسهٔ کمتر یا مساوی | `PartialOrd` |
+| `=` | `var = expr`, `ident = type` | انتساب/هم‌ارزی | |
+| `==` | `expr == expr` | مقایسهٔ برابری | `PartialEq` |
+| `=>` | `pat => expr` | بخشی از نحو match arm | |
+| `>` | `expr > expr` | مقایسهٔ بزرگتر از | `PartialOrd` |
+| `>=` | `expr >= expr` | مقایسهٔ بزرگتر یا مساوی | `PartialOrd` |
+| `>>` | `expr >> expr` | shift به راست | `Shr` |
+| `>>=` | `var >>= expr` | shift به راست و انتساب | `ShrAssign` |
+| `@` | `ident @ pat` | binding الگو | |
+| `^` | `expr ^ expr` | XOR بیتی | `BitXor` |
+| `^=` | `var ^= expr` | XOR بیتی و انتساب | `BitXorAssign` |
+| <code>&vert;</code> | <code>pat &vert; pat</code> | جایگزین‌های الگو | |
+| <code>&vert;</code> | <code>expr &vert; expr</code> | OR بیتی | `BitOr` |
+| <code>&vert;=</code> | <code>var &vert;= expr</code> | OR بیتی و انتساب | `BitOrAssign` |
+| <code>&vert;&vert;</code> | <code>expr &vert;&vert; expr</code> | OR منطقی کوتاه‌شونده | |
+| `?` | `expr?` | انتشار خطا | |
 
-### Non-operator Symbols
+### نمادهای غیرعملگر
 
-The following tables contain all symbols that don’t function as operators; that
-is, they don’t behave like a function or method call.
+جدول‌های زیر شامل تمام نمادهایی هستند که به‌عنوان عملگر عمل نمی‌کنند؛ یعنی مانند فراخوانی تابع یا متد رفتار نمی‌کنند.
 
-Table B-2 shows symbols that appear on their own and are valid in a variety of
-locations.
+جدول B-2 نمادهایی را نشان می‌دهد که به‌تنهایی ظاهر می‌شوند و در مکان‌های گوناگون معتبرند.
 
-<span class="caption">Table B-2: Stand-alone Syntax</span>
+<span class="caption">جدول B-2: نحو مستقل</span>
 
-| Symbol                                                                 | Explanation                                                            |
+| نماد | توضیح |
 | ---------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `'ident`                                                               | Named lifetime or loop label                                           |
-| Digits immediately followed by `u8`, `i32`, `f64`, `usize`, and so on  | Numeric literal of specific type                                       |
-| `"..."`                                                                | String literal                                                         |
-| `r"..."`, `r#"..."#`, `r##"..."##`, and so on                          | Raw string literal; escape characters not processed                    |
-| `b"..."`                                                               | Byte string literal; constructs an array of bytes instead of a string  |
-| `br"..."`, `br#"..."#`, `br##"..."##`, and so on                       | Raw byte string literal; combination of raw and byte string literal    |
-| `'...'`                                                                | Character literal                                                      |
-| `b'...'`                                                               | ASCII byte literal                                                     |
-| <code>&vert;...&vert; expr</code>                                      | Closure                                                                |
-| `!`                                                                    | Always-empty bottom type for diverging functions                       |
-| `_`                                                                    | “Ignored” pattern binding; also used to make integer literals readable |
+| `'ident` | عمر نام‌دار یا برچسب حلقه |
+| Digits immediately followed by `u8`, `i32`, `f64`, `usize`, and so on | literal عددی از نوع خاص |
+| `"..."` | string literal |
+| `r"..."`, `r#"..."#`, `r##"..."##`, and so on | raw string literal؛ کاراکترهای escape پردازش نمی‌شوند |
+| `b"..."` | byte string literal؛ به جای string، arrayای از byteها می‌سازد |
+| `br"..."`, `br#"..."#`, `br##"..."##`, and so on | raw byte string literal؛ ترکیب raw و byte string literal |
+| `'...'` | character literal |
+| `b'...'` | ASCII byte literal |
+| <code>&vert;...&vert; expr</code> | closure |
+| `!` | نوع bottom همیشه‌خالی برای توابع واگرا |
+| `_` | binding الگوی «نادیده‌گرفته‌شده»؛ همچنین برای خواناتر کردن integer literalها استفاده می‌شود |
 
-Table B-3 shows symbols that appear in the context of a path through the module
-hierarchy to an item.
+جدول B-3 نمادهایی را نشان می‌دهد که در متن یک مسیر از طریق سلسله‌مراتب ماژول به یک item ظاهر می‌شوند.
 
-<span class="caption">Table B-3: Path-Related Syntax</span>
+<span class="caption">جدول B-3: نحو مرتبط با مسیر</span>
 
-| Symbol                                  | Explanation                                                                                                  |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------|
-| `ident::ident`                          | Namespace path                                                                                               |
-| `::path`                                | Path relative to the crate root (that is, an explicitly absolute path)                                       |
-| `self::path`                            | Path relative to the current module (that is, an explicitly relative path)                                   |
-| `super::path`                           | Path relative to the parent of the current module                                                            |
-| `type::ident`, `<type as trait>::ident` | Associated constants, functions, and types                                                                   |
-| `<type>::...`                           | Associated item for a type that cannot be directly named (for example, `<&T>::...`, `<[T]>::...`, and so on) |
-| `trait::method(...)`                    | Disambiguating a method call by naming the trait that defines it                                             |
-| `type::method(...)`                     | Disambiguating a method call by naming the type for which it’s defined                                       |
-| `<type as trait>::method(...)`          | Disambiguating a method call by naming the trait and type                                                    |
+| نماد | توضیح |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `ident::ident` | مسیر namespace |
+| `::path` | مسیر نسبت به crate root (یعنی یک مسیر کاملاً مطلق) |
+| `self::path` | مسیر نسبت به ماژول جاری (یعنی یک مسیر کاملاً نسبی) |
+| `super::path` | مسیر نسبت به والد ماژول جاری |
+| `type::ident`, `<type as trait>::ident` | constantها، تابع‌ها و typeهای associated |
+| `<type>::...` | item associated برای typeای که نمی‌توان مستقیماً نامید (برای مثال، `<&T>::...`، `<[T]>::...` و غیره) |
+| `trait::method(...)` | رفع ابهام فراخوانی متد با نام‌گذاری تریتی که آن را تعریف کرده |
+| `type::method(...)` | رفع ابهام فراخوانی متد با نام‌گذاری typeای که برای آن تعریف شده |
+| `<type as trait>::method(...)` | رفع ابهام فراخوانی متد با نام‌گذاری تریت و type |
 
-Table B-4 shows symbols that appear in the context of using generic type
-parameters.
+جدول B-4 نمادهایی را نشان می‌دهد که در متن استفاده از پارامترهای نوع جنریک ظاهر می‌شوند.
 
-<span class="caption">Table B-4: Generics</span>
+<span class="caption">جدول B-4: جنریک‌ها</span>
 
-| Symbol                         | Explanation                                                                                                                                         |
+| نماد | توضیح |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `path<...>`                    | Specifies parameters to a generic type in a type (for example, `Vec<u8>`)                                                                           |
-| `path::<...>`, `method::<...>` | Specifies parameters to a generic type, function, or method in an expression; often referred to as _turbofish_ (for example, `"42".parse::<i32>()`) |
-| `fn ident<...> ...`            | Define generic function                                                                                                                             |
-| `struct ident<...> ...`        | Define generic structure                                                                                                                            |
-| `enum ident<...> ...`          | Define generic enumeration                                                                                                                          |
-| `impl<...> ...`                | Define generic implementation                                                                                                                       |
-| `for<...> type`                | Higher ranked lifetime bounds                                                                                                                       |
-| `type<ident=type>`             | A generic type where one or more associated types have specific assignments (for example, `Iterator<Item=T>`)                                       |
+| `path<...>` | پارامترها را برای یک نوع جنریک در یک type مشخص می‌کند (برای مثال، `Vec<u8>`) |
+| `path::<...>`, `method::<...>` | پارامترها را برای یک نوع جنریک، تابع یا متد در یک expression مشخص می‌کند؛ اغلب _turbofish_ نامیده می‌شود (برای مثال، `"42".parse::<i32>()`) |
+| `fn ident<...> ...` | تعریف تابع جنریک |
+| `struct ident<...> ...` | تعریف struct جنریک |
+| `enum ident<...> ...` | تعریف enum جنریک |
+| `impl<...> ...` | تعریف implementation جنریک |
+| `for<...> type` | محدودیت‌های عمر مرتبهٔ بالاتر |
+| `type<ident=type>` | یک نوع جنریک که یک یا چند associated type آن مقداردهی خاص دارند (برای مثال، `Iterator<Item=T>`) |
 
-Table B-5 shows symbols that appear in the context of constraining generic type
-parameters with trait bounds.
+جدول B-5 نمادهایی را نشان می‌دهد که در متن محدود کردن پارامترهای نوع جنریک با trait boundها ظاهر می‌شوند.
 
-<span class="caption">Table B-5: Trait Bound Constraints</span>
+<span class="caption">جدول B-5: محدودیت‌های bound تریت</span>
 
-| Symbol                        | Explanation                                                                                                                                |
+| نماد | توضیح |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `T: U`                        | Generic parameter `T` constrained to types that implement `U`                                                                              |
-| `T: 'a`                       | Generic type `T` must outlive lifetime `'a` (meaning the type cannot transitively contain any references with lifetimes shorter than `'a`) |
-| `T: 'static`                  | Generic type `T` contains no borrowed references other than `'static` ones                                                                 |
-| `'b: 'a`                      | Generic lifetime `'b` must outlive lifetime `'a`                                                                                           |
-| `T: ?Sized`                   | Allow generic type parameter to be a dynamically sized type                                                                                |
-| `'a + trait`, `trait + trait` | Compound type constraint                                                                                                                   |
+| `T: U` | پارامتر جنریک `T` محدود به typeهایی که `U` را پیاده‌سازی می‌کنند |
+| `T: 'a` | نوع جنریک `T` باید از عمر `'a` طولانی‌تر باشد (به این معنی که type نمی‌تواند به‌صورت ترانزیتی حاوی هیچ ارجاعی با عمر کوتاه‌تر از `'a` باشد) |
+| `T: 'static` | نوع جنریک `T` هیچ ارجاع قرض‌گرفتهٔ جز `'static` ندارد |
+| `'b: 'a` | عمر جنریک `'b` باید از عمر `'a` طولانی‌تر باشد |
+| `T: ?Sized` | به پارامتر نوع جنریک اجازه می‌دهد یک نوع با اندازهٔ پویا باشد |
+| `'a + trait`, `trait + trait` | محدودیت نوع compound |
 
-Table B-6 shows symbols that appear in the context of calling or defining
-macros and specifying attributes on an item.
+جدول B-6 نمادهایی را نشان می‌دهد که در متن فراخوانی یا تعریف ماکروها و مشخص کردن attributeها روی یک item ظاهر می‌شوند.
 
-<span class="caption">Table B-6: Macros and Attributes</span>
+<span class="caption">جدول B-6: ماکروها و attributeها</span>
 
-| Symbol                                      | Explanation        |
+| نماد | توضیح |
 | ------------------------------------------- | ------------------ |
-| `#[meta]`                                   | Outer attribute    |
-| `#![meta]`                                  | Inner attribute    |
-| `$ident`                                    | Macro substitution |
-| `$ident:kind`                               | Macro metavariable |
-| `$(...)...`                                 | Macro repetition   |
-| `ident!(...)`, `ident!{...}`, `ident![...]` | Macro invocation   |
+| `#[meta]` | attribute خارجی |
+| `#![meta]` | attribute داخلی |
+| `$ident` | جایگزینی ماکرو |
+| `$ident:kind` | metavariable ماکرو |
+| `$(...)...` | تکرار ماکرو |
+| `ident!(...)`, `ident!{...}`, `ident![...]` | فراخوانی ماکرو |
 
-Table B-7 shows symbols that create comments.
+جدول B-7 نمادهایی را نشان می‌دهد که کامنت ایجاد می‌کنند.
 
-<span class="caption">Table B-7: Comments</span>
+<span class="caption">جدول B-7: کامنت‌ها</span>
 
-| Symbol     | Explanation             |
+| نماد | توضیح |
 | ---------- | ----------------------- |
-| `//`       | Line comment            |
-| `//!`      | Inner line doc comment  |
-| `///`      | Outer line doc comment  |
-| `/*...*/`  | Block comment           |
-| `/*!...*/` | Inner block doc comment |
-| `/**...*/` | Outer block doc comment |
+| `//` | کامنت خطی |
+| `//!` | کامنت مستندات خطی داخلی |
+| `///` | کامنت مستندات خطی خارجی |
+| `/*...*/` | کامنت بلوکی |
+| `/*!...*/` | کامنت مستندات بلوکی داخلی |
+| `/**...*/` | کامنت مستندات بلوکی خارجی |
 
-Table B-8 shows the contexts in which parentheses are used.
+جدول B-8 متن‌هایی را نشان می‌دهد که در آن‌ها پرانتز استفاده می‌شود.
 
-<span class="caption">Table B-8: Parentheses</span>
+<span class="caption">جدول B-8: پرانتزها</span>
 
-| Symbol                   | Explanation                                                                                 |
+| نماد | توضیح |
 | ------------------------ | ------------------------------------------------------------------------------------------- |
-| `()`                     | Empty tuple (aka unit), both literal and type                                               |
-| `(expr)`                 | Parenthesized expression                                                                    |
-| `(expr,)`                | Single-element tuple expression                                                             |
-| `(type,)`                | Single-element tuple type                                                                   |
-| `(expr, ...)`            | Tuple expression                                                                            |
-| `(type, ...)`            | Tuple type                                                                                  |
-| `expr(expr, ...)`        | Function call expression; also used to initialize tuple `struct`s and tuple `enum` variants |
+| `()` | tuple خالی (همچنین unit)، هم literal و هم type |
+| `(expr)` | expression پرانتزدار |
+| `(expr,)` | expression tuple تک‌عنصری |
+| `(type,)` | type tuple تک‌عنصری |
+| `(expr, ...)` | expression tuple |
+| `(type, ...)` | type tuple |
+| `expr(expr, ...)` | expression فراخوانی تابع؛ همچنین برای مقداردهی اولیهٔ tuple `struct`ها و variantهای tuple `enum` استفاده می‌شود |
 
-Table B-9 shows the contexts in which curly brackets are used.
+جدول B-9 متن‌هایی را نشان می‌دهد که در آن‌ها آکولاد استفاده می‌شود.
 
-<span class="caption">Table B-9: Curly Brackets</span>
+<span class="caption">جدول B-9: آکولادها</span>
 
-| Context      | Explanation      |
+| متن | توضیح |
 | ------------ | ---------------- |
-| `{...}`      | Block expression |
-| `Type {...}` | Struct literal   |
+| `{...}` | expression بلوک |
+| `Type {...}` | struct literal |
 
-Table B-10 shows the contexts in which square brackets are used.
+جدول B-10 متن‌هایی را نشان می‌دهد که در آن‌ها bracketهای مربع استفاده می‌شوند.
 
-<span class="caption">Table B-10: Square Brackets</span>
+<span class="caption">جدول B-10: bracketهای مربع</span>
 
-| Context                                            | Explanation                                                                                                                   |
+| متن | توضیح |
 | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `[...]`                                            | Array literal                                                                                                                 |
-| `[expr; len]`                                      | Array literal containing `len` copies of `expr`                                                                               |
-| `[type; len]`                                      | Array type containing `len` instances of `type`                                                                               |
-| `expr[expr]`                                       | Collection indexing; overloadable (`Index`, `IndexMut`)                                                                       |
-| `expr[..]`, `expr[a..]`, `expr[..b]`, `expr[a..b]` | Collection indexing pretending to be collection slicing, using `Range`, `RangeFrom`, `RangeTo`, or `RangeFull` as the “index” |
+| `[...]` | array literal |
+| `[expr; len]` | array literal حاوی `len` کپی از `expr` |
+| `[type; len]` | type array حاوی `len` نمونه از `type` |
+| `expr[expr]` | indexing کالکشن؛ قابل overload (`Index`، `IndexMut`) |
+| `expr[..]`, `expr[a..]`, `expr[..b]`, `expr[a..b]` | indexing کالکشن که وانمود می‌کند slicing کالکشن است، با استفاده از `Range`، `RangeFrom`، `RangeTo` یا `RangeFull` به‌عنوان «index» |

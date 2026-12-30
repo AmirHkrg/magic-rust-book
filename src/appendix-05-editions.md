@@ -1,59 +1,27 @@
-## Appendix E: Editions
+## پیوست E: ویرایش‌ها
 
-In Chapter 1, you saw that `cargo new` adds a bit of metadata to your
-_Cargo.toml_ file about an edition. This appendix talks about what that means!
+در فصل ۱ دیدید که `cargo new` مقداری فراداده به فایل _Cargo.toml_ شما دربارهٔ یک ویرایش اضافه می‌کند. این پیوست دربارهٔ معنای آن صحبت می‌کند!
 
-The Rust language and compiler have a six-week release cycle, meaning users get
-a constant stream of new features. Other programming languages release larger
-changes less often; Rust releases smaller updates more frequently. After a
-while, all of these tiny changes add up. But from release to release, it can be
-difficult to look back and say, “Wow, between Rust 1.10 and Rust 1.31, Rust has
-changed a lot!”
+زبان و کامپایلر راست یک چرخهٔ انتشار شش‌هفته‌ای دارند، یعنی کاربران جریان پیوسته‌ای از ویژگی‌های جدید دریافت می‌کنند. زبان‌های برنامه‌نویسی دیگر تغییرات بزرگ‌تر را کمتر منتشر می‌کنند؛ راست به‌روزرسانی‌های کوچک‌تر را با فراوانی بیشتری منتشر می‌کند. پس از مدتی، همهٔ این تغییرات کوچک روی هم انباشته می‌شوند. اما از انتشاری به انتشار دیگر، نگاه به عقب و گفتن اینکه «وای، بین راست 1.10 و راست 1.31، راست بسیار تغییر کرده است!» دشوار است.
 
-Every three years or so, the Rust team produces a new Rust _edition_. Each
-edition brings together the features that have landed into a clear package with
-fully updated documentation and tooling. New editions ship as part of the usual
-six-week release process.
+تقریباً هر سه سال، تیم راست یک ویرایش جدید راست تولید می‌کند. هر ویرایش ویژگی‌هایی را که فرود آمده‌اند در قالبی شفاف همراه با مستندات و ابزارهای کاملاً به‌روز گرد هم می‌آورد. ویرایش‌های جدید به‌عنوان بخشی از فرایند معمول انتشار شش‌هفته‌ای عرضه می‌شوند.
 
-Editions serve different purposes for different people:
+ویرایش‌ها برای افراد مختلف اهداف متفاوتی دارند:
 
-- For active Rust users, a new edition brings together incremental changes into
-  an easy-to-understand package.
-- For non-users, a new edition signals that some major advancements have
-  landed, which might make Rust worth another look.
-- For those developing Rust, a new edition provides a rallying point for the
-  project as a whole.
+- برای کاربران فعال راست، یک ویرایش جدید تغییرات تدریجی را در قالبی آسان برای درک گرد هم می‌آورد.
+- برای غیرکاربران، یک ویرایش جدید نشان می‌دهد که پیشرفت‌های بزرگی فرود آمده‌اند که ممکن است راست را ارزش یک نگاه دوباره دهد.
+- برای کسانی که راست را توسعه می‌دهند، یک ویرایش جدید نقطهٔ تمرکزی برای کل پروژه فراهم می‌کند.
 
-At the time of this writing, four Rust editions are available: Rust 2015, Rust
-2018, Rust 2021, and Rust 2024. This book is written using Rust 2024 edition
-idioms.
+در زمان نوشتن این متن، چهار ویرایش راست در دسترس است: راست ۲۰۱۵، راست ۲۰۱۸، راست ۲۰۲۱ و راست ۲۰۲۴. این کتاب با استفاده از اصطلاحات ویرایش ۲۰۲۴ راست نوشته شده است.
 
-The `edition` key in _Cargo.toml_ indicates which edition the compiler should
-use for your code. If the key doesn’t exist, Rust uses `2015` as the edition
-value for backward compatibility reasons.
+کلید `edition` در _Cargo.toml_ نشان می‌دهد کامپایلر باید از کدام ویرایش برای کد شما استفاده کند. اگر این کلید وجود نداشته باشد، راست به دلایل سازگاری با گذشته از `2015` به‌عنوان مقدار ویرایش استفاده می‌کند.
 
-Each project can opt in to an edition other than the default 2015 edition.
-Editions can contain incompatible changes, such as including a new keyword that
-conflicts with identifiers in code. However, unless you opt in to those
-changes, your code will continue to compile even as you upgrade the Rust
-compiler version you use.
+هر پروژه می‌تواند به ویرایشی غیر از ویرایش پیش‌فرض ۲۰۱۵ روی آورد. ویرایش‌ها می‌توانند حاوی تغییرات ناسازگار باشند، مانند افزودن یک کلیدواژهٔ جدید که با شناسه‌ها در کد تعارض دارد. با این حال، مگر اینکه به این تغییرات روی آورید، کد شما حتی با ارتقای نسخهٔ کامپایلر راست که استفاده می‌کنید به کامپایل شدن ادامه خواهد داد.
 
-All Rust compiler versions support any edition that existed prior to that
-compiler’s release, and they can link crates of any supported editions
-together. Edition changes only affect the way the compiler initially parses
-code. Therefore, if you’re using Rust 2015 and one of your dependencies uses
-Rust 2018, your project will compile and be able to use that dependency. The
-opposite situation, where your project uses Rust 2018 and a dependency uses
-Rust 2015, works as well.
+همهٔ نسخه‌های کامپایلر راست از هر ویرایشی که پیش از انتشار آن کامپایلر وجود داشته پشتیبانی می‌کنند و می‌توانند crateهایی با هر ویرایش پشتیبانی‌شده را به یکدیگر پیوند دهند. تغییرات ویرایش فقط بر نحوهٔ parse اولیهٔ کد توسط کامپایلر تأثیر می‌گذارند. بنابراین، اگر از راست ۲۰۱۵ استفاده می‌کنید و یکی از وابستگی‌هایتان از راست ۲۰۱۸ استفاده می‌کند، پروژهٔ شما کامپایل خواهد شد و قادر به استفاده از آن وابستگی خواهد بود. وضعیت برعکس، که پروژهٔ شما از راست ۲۰۱۸ استفاده می‌کند و یک وابستگی از راست ۲۰۱۵، نیز کار می‌کند.
 
-To be clear: Most features will be available on all editions. Developers using
-any Rust edition will continue to see improvements as new stable releases are
-made. However, in some cases, mainly when new keywords are added, some new
-features might only be available in later editions. You will need to switch
-editions if you want to take advantage of such features.
+برای شفاف‌سازی: بیشتر ویژگی‌ها در همهٔ ویرایش‌ها در دسترس خواهند بود. توسعه‌دهندگانی که از هر ویرایش راست استفاده می‌کنند همچنان با انتشار نسخه‌های پایدار جدید بهبودها را مشاهده خواهند کرد. با این حال، در برخی موارد، عمدتاً وقتی کلیدواژه‌های جدید افزوده می‌شوند، برخی ویژگی‌های جدید ممکن است فقط در ویرایش‌های بعدی در دسترس باشند. اگر می‌خواهید از چنین ویژگی‌هایی بهره ببرید، باید ویرایش را تغییر دهید.
 
-For more details, see [_The Rust Edition Guide_][edition-guide]. This is a
-complete book that enumerates the differences between editions and explains how
-to automatically upgrade your code to a new edition via `cargo fix`.
+برای جزئیات بیشتر، [_The Rust Edition Guide_][edition-guide] را ببینید. این یک کتاب کامل است که تفاوت‌های بین ویرایش‌ها را برمی‌شمارد و توضیح می‌دهد چگونه کد خود را به‌طور خودکار به ویرایش جدید از طریق `cargo fix` ارتقا دهید.
 
 [edition-guide]: https://doc.rust-lang.org/stable/edition-guide
