@@ -1,22 +1,13 @@
-# Advanced Features
+# ویژگی‌های پیشرفته
 
-By now, you’ve learned the most commonly used parts of the Rust programming
-language. Before we do one more project, in Chapter 21, we’ll look at a few
-aspects of the language you might run into every once in a while but may not
-use every day. You can use this chapter as a reference for when you encounter
-any unknowns. The features covered here are useful in very specific situations.
-Although you might not reach for them often, we want to make sure you have a
-grasp of all the features Rust has to offer.
+تا اینجا، بخش‌های پرکاربرد زبان برنامه‌نویسی راست را یاد گرفته‌اید. پیش از انجام یک پروژهٔ دیگر در فصل ۲۱، نگاهی به چند جنبهٔ زبان می‌اندازیم که ممکن است گاهی با آن‌ها برخورد کنید اما هر روز استفاده نمی‌کنید. می‌توانید از این فصل به‌عنوان مرجعی استفاده کنید وقتی با ناشناخته‌ها مواجه می‌شوید. ویژگی‌های پوشش داده‌شده در اینجا در situationهای بسیار خاص مفید هستند. اگرچه ممکن است اغلب به سراغ آن‌ها نروید، می‌خواهیم اطمینان حاصل کنیم که درکی از تمام ویژگی‌هایی که راست ارائه می‌دهد دارید.
 
-In this chapter, we’ll cover:
+در این فصل، پوشش می‌دهیم:
 
-- Unsafe Rust: How to opt out of some of Rust’s guarantees and take
-  responsibility for manually upholding those guarantees
-- Advanced traits: Associated types, default type parameters, fully qualified
-  syntax, supertraits, and the newtype pattern in relation to traits
-- Advanced types: More about the newtype pattern, type aliases, the never type,
-  and dynamically sized types
-- Advanced functions and closures: Function pointers and returning closures
-- Macros: Ways to define code that defines more code at compile time
+- راست غیرامن (Unsafe Rust): چگونه برخی ضمانت‌های راست را خاموش کنیم و مسئولیت حفظ دستی آن ضمانت‌ها را بپذیریم
+- تریت‌های پیشرفته: associated typeها، پارامترهای نوع پیش‌فرض، نحو کاملاً واجد شرایط، supertraitها و الگوی newtype در رابطه با تریت‌ها
+- نوع‌های پیشرفته: بیشتر دربارهٔ الگوی newtype، aliasهای نوع، نوع never و نوع‌های با اندازهٔ پویا
+- توابع و کلوژرهای پیشرفته: اشاره‌گرهای تابع و بازگرداندن کلوژرها
+- ماکروها: راه‌هایی برای تعریف کدی که در زمان کامپایل کد بیشتری تعریف می‌کند
 
-It’s a panoply of Rust features with something for everyone! Let’s dive in!
+گنجینه‌ای از ویژگی‌های راست با چیزی برای هر کس! بیایید شروع کنیم!
