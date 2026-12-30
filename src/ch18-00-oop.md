@@ -1,17 +1,8 @@
-# Object-Oriented Programming Features
+# ویژگی‌های برنامه‌نویسی شیء‌گرا
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="object-oriented-programming-features-of-rust"></a>
 
-Object-oriented programming (OOP) is a way of modeling programs. Objects as a
-programmatic concept were introduced in the programming language Simula in the
-1960s. Those objects influenced Alan Kay’s programming architecture in which
-objects pass messages to each other. To describe this architecture, he coined
-the term _object-oriented programming_ in 1967. Many competing definitions
-describe what OOP is, and by some of these definitions Rust is object oriented
-but by others it is not. In this chapter, we’ll explore certain characteristics
-that are commonly considered object oriented and how those characteristics
-translate to idiomatic Rust. We’ll then show you how to implement an
-object-oriented design pattern in Rust and discuss the trade-offs of doing so
-versus implementing a solution using some of Rust’s strengths instead.
+برنامه‌نویسی شیء‌گرا (OOP) روشی برای مدل‌سازی برنامه‌هاست. مفهوم برنامه‌نویسی «شیء» در دههٔ ۱۹۶۰ در زبان برنامه‌نویسی Simula معرفی شد. آن اشیاء بر معماری برنامه‌نویسی Alan Kay که در آن اشیاء به یکدیگر پیام می‌فرستند تأثیر گذاشتند. او برای توصیف این معماری اصطلاح _برنامه‌نویسی شیء‌گرا_ را در سال ۱۹۶۷ ابداع کرد. تعریف‌های رقیب بسیاری برای آنچه OOP هست وجود دارد، و بر اساس برخی از این تعریف‌ها راست شیء‌گراست، اما بر اساس برخی دیگر نیست. در این فصل، برخی از ویژگی‌هایی را که معمولاً شیء‌گرا تلقی می‌شوند بررسی می‌کنیم و اینکه این ویژگی‌ها در راست اصطلاحی چگونه ترجمه می‌شوند. سپس نحوهٔ پیاده‌سازی یک الگوی طراحی شیء‌گرا در راست را به شما نشان می‌دهیم و معاوضه‌های انجام این کار در برابر پیاده‌سازی راه‌حلی با استفاده از برخی از نقاط قوت راست را بحث می‌کنیم.
+

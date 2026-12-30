@@ -1,48 +1,48 @@
-## Characteristics of Object-Oriented Languages
+## ویژگی‌های زبان‌های شیءگرا
 
-There is no consensus in the programming community about what features a
-language must have to be considered object oriented. Rust is influenced by many
-programming paradigms, including OOP; for example, we explored the features
-that came from functional programming in Chapter 13. Arguably, OOP languages
-share certain common characteristics—namely, objects, encapsulation, and
-inheritance. Let’s look at what each of those characteristics means and whether
-Rust supports it.
+هیچ اجماعی در جامعهٔ برنامه‌نویسی دربارهٔ اینکه یک زبان باید چه
+ویژگی‌هایی داشته باشد تا شیءگرا محسوب شود وجود ندارد. راست از بسیاری از
+پارادایم‌های برنامه‌نویسی، از جمله OOP تأثیر پذیرفته است؛ برای مثال،
+ویژگی‌هایی که از برنامه‌نویسی تابعی آمده بودند را در فصل ۱۳ بررسی کردیم.
+به‌طور قابل‌بحث، زبان‌های OOP ویژگی‌های مشترکی دارند—یعنی اشیاء،
+کپسوله‌سازی و وراثت. بیایید ببینیم هر یک از این ویژگی‌ها چه معنایی دارند
+و آیا راست از آن‌ها پشتیبانی می‌کند یا نه.
 
-### Objects Contain Data and Behavior
+### اشیاء داده و رفتار را در خود دارند
 
-The book _Design Patterns: Elements of Reusable Object-Oriented Software_ by
-Erich Gamma, Richard Helm, Ralph Johnson, and John Vlissides (Addison-Wesley,
-1994), colloquially referred to as _The Gang of Four_ book, is a catalog of
-object-oriented design patterns. It defines OOP in this way:
+کتاب _Design Patterns: Elements of Reusable Object-Oriented Software_ نوشتهٔ
+Erich Gamma، Richard Helm، Ralph Johnson و John Vlissides (Addison-Wesley،
+۱۹۹۴)، که به‌طور محاوره‌ای _Gang of Four_ نامیده می‌شود، کاتالوگی از
+الگوهای طراحی شیءگراست. OOP را به این صورت تعریف می‌کند:
 
-> Object-oriented programs are made up of objects. An **object** packages both
-> data and the procedures that operate on that data. The procedures are
-> typically called **methods** or **operations**.
+> برنامه‌های شیءگرا از اشیاء ساخته شده‌اند. یک **شیء** هم داده و هم
+> رویه‌هایی که روی آن داده کار می‌کنند را بسته‌بندی می‌کند. این رویه‌ها
+> معمولاً **method** یا **operation** نامیده می‌شوند.
 
-Using this definition, Rust is object oriented: Structs and enums have data,
-and `impl` blocks provide methods on structs and enums. Even though structs and
-enums with methods aren’t _called_ objects, they provide the same
-functionality, according to the Gang of Four’s definition of objects.
+با استفاده از این تعریف، راست شیءگراست: structها و enumها داده دارند و بلوک‌های
+`impl` متدهایی روی structها و enumها فراهم می‌کنند. حتی اگر structها و
+enumهای دارای متدها _اشیاء_ نامیده نمی‌شوند، همان کارکرد را فراهم می‌کنند،
+بر اساس تعریف Gang of Four از اشیاء.
 
-### Encapsulation That Hides Implementation Details
+### کپسوله‌سازی که جزئیات پیاده‌سازی را پنهان می‌کند
 
-Another aspect commonly associated with OOP is the idea of _encapsulation_,
-which means that the implementation details of an object aren’t accessible to
-code using that object. Therefore, the only way to interact with an object is
-through its public API; code using the object shouldn’t be able to reach into
-the object’s internals and change data or behavior directly. This enables the
-programmer to change and refactor an object’s internals without needing to
-change the code that uses the object.
+یکی دیگر از جنبه‌هایی که معمولاً با OOP مرتبط می‌شود، ایدهٔ
+_کپسوله‌سازی_ است، که به این معناست جزئیات پیاده‌سازی یک شیء برای کدی که
+از آن شیء استفاده می‌کند قابل دسترس نیستند. بنابراین، تنها راه تعامل با یک
+شیء از طریق API عمومی آن است؛ کدی که از شیء استفاده می‌کند نباید بتواند
+به درون شیء رخنه کند و داده یا رفتار را مستقیماً تغییر دهد. این به
+برنامه‌نویس امکان می‌دهد جزئیات داخلی یک شیء را تغییر و refactor کند بدون
+اینکه نیاز باشد کدی که از آن شیء استفاده می‌کند تغییر یابد.
 
-We discussed how to control encapsulation in Chapter 7: We can use the `pub`
-keyword to decide which modules, types, functions, and methods in our code
-should be public, and by default everything else is private. For example, we
-can define a struct `AveragedCollection` that has a field containing a vector
-of `i32` values. The struct can also have a field that contains the average of
-the values in the vector, meaning the average doesn’t have to be computed on
-demand whenever anyone needs it. In other words, `AveragedCollection` will
-cache the calculated average for us. Listing 18-1 has the definition of the
-`AveragedCollection` struct.
+بحث کردیم چگونه کپسوله‌سازی را در فصل ۷ کنترل کنیم: می‌توانیم از
+کلیدواژهٔ `pub` استفاده کنیم تا تصمیم بگیریم کدام ماژول‌ها، نوع‌ها، توابع و
+متدها در کد ما عمومی باشند و به‌طور پیش‌فرض بقیه خصوصی هستند. برای مثال،
+می‌توانیم structی به نام `AveragedCollection` تعریف کنیم که فیلدی حاوی یک
+vector از مقادیر `i32` دارد. struct همچنین می‌تواند فیلدی داشته باشد که
+میانگین مقادیر در vector را نگه می‌دارد، به این معنا که میانگین لازم نیست
+هر وقت کسی نیاز داشت محاسبه شود. به عبارت دیگر، `AveragedCollection` میانگین
+محاسبه‌شده را برای ما cache می‌کند. Listing 18-1 تعریف struct
+`AveragedCollection` را دارد.
 
 <Listing number="18-1" file-name="src/lib.rs" caption="An `AveragedCollection` struct that maintains a list of integers and the average of the items in the collection">
 
@@ -52,11 +52,12 @@ cache the calculated average for us. Listing 18-1 has the definition of the
 
 </Listing>
 
-The struct is marked `pub` so that other code can use it, but the fields within
-the struct remain private. This is important in this case because we want to
-ensure that whenever a value is added or removed from the list, the average is
-also updated. We do this by implementing `add`, `remove`, and `average` methods
-on the struct, as shown in Listing 18-2.
+struct با `pub` علامت‌گذاری شده است تا کد دیگر بتواند از آن استفاده کند، اما
+فیلدهای درون struct خصوصی می‌مانند. این در این مورد مهم است زیرا می‌خواهیم
+اطمینان حاصل کنیم هر وقت مقداری به list اضافه یا از آن حذف می‌شود،
+میانگین نیز به‌روزرسانی شود. ما این کار را با پیاده‌سازی متدهای `add`،
+`remove` و `average` روی struct انجام می‌دهیم، همان‌طور که در Listing 18-2
+نشان داده شده است.
 
 <Listing number="18-2" file-name="src/lib.rs" caption="Implementations of the public methods `add`, `remove`, and `average` on `AveragedCollection`">
 
@@ -66,84 +67,84 @@ on the struct, as shown in Listing 18-2.
 
 </Listing>
 
-The public methods `add`, `remove`, and `average` are the only ways to access
-or modify data in an instance of `AveragedCollection`. When an item is added to
-`list` using the `add` method or removed using the `remove` method, the
-implementations of each call the private `update_average` method that handles
-updating the `average` field as well.
+متدهای عمومی `add`، `remove` و `average` تنها راه‌های دسترسی یا تغییر داده
+در یک instance از `AveragedCollection` هستند. وقتی itemی با استفاده از متد
+`add` به `list` اضافه می‌شود یا با استفاده از متد `remove` حذف می‌شود،
+پیاده‌سازی‌های هر کدام متد خصوصی `update_average` را فراخوانی می‌کنند که
+رسیدگی به به‌روزرسانی فیلد `average` را نیز انجام می‌دهد.
 
-We leave the `list` and `average` fields private so that there is no way for
-external code to add or remove items to or from the `list` field directly;
-otherwise, the `average` field might become out of sync when the `list`
-changes. The `average` method returns the value in the `average` field,
-allowing external code to read the `average` but not modify it.
+فیلدهای `list` و `average` را خصوصی نگه می‌داریم تا راهی برای کد خارجی
+برای اضافه یا حذف itemها به فیلد `list` مستقیماً وجود نداشته باشد؛ در غیر
+این صورت، فیلد `average` ممکن است هنگام تغییر `list` از همگام خارج شود.
+متد `average` مقدار فیلد `average` را برمی‌گرداند و به کد خارجی اجازهٔ
+خواندن `average` را می‌دهد اما نه تغییر آن.
 
-Because we’ve encapsulated the implementation details of the struct
-`AveragedCollection`, we can easily change aspects, such as the data structure,
-in the future. For instance, we could use a `HashSet<i32>` instead of a
-`Vec<i32>` for the `list` field. As long as the signatures of the `add`,
-`remove`, and `average` public methods stayed the same, code using
-`AveragedCollection` wouldn’t need to change. If we made `list` public instead,
-this wouldn’t necessarily be the case: `HashSet<i32>` and `Vec<i32>` have
-different methods for adding and removing items, so the external code would
-likely have to change if it were modifying `list` directly.
+از آنجا که جزئیات پیاده‌سازی struct `AveragedCollection` را کپسوله کرده‌ایم،
+می‌توانیم به‌راحتی جنبه‌هایی مانند ساختار داده را در آینده تغییر دهیم.
+برای مثال، می‌توانیم به‌جای `Vec<i32>` برای فیلد `list` از `HashSet<i32>`
+استفاده کنیم. تا وقتی signatureهای متدهای عمومی `add`، `remove` و `average`
+همان بمانند، کدی که از `AveragedCollection` استفاده می‌کند نیازی به تغییر
+نخواهد داشت. اگر `list` را به‌جای آن عمومی می‌کردیم، این لزوماً این‌گونه
+نبود: `HashSet<i32>` و `Vec<i32>` متدهای متفاوتی برای اضافه و حذف itemها
+دارند، بنابراین کد خارجی احتمالاً در صورت تغییر مستقیم `list` باید تغییر
+می‌کرد.
 
-If encapsulation is a required aspect for a language to be considered object
-oriented, then Rust meets that requirement. The option to use `pub` or not for
-different parts of code enables encapsulation of implementation details.
+اگر کپسوله‌سازی یک جنبهٔ ضروری برای اینکه یک زبان شیءگرا محسوب شود باشد،
+راست این الزام را برآورده می‌کند. امکان استفاده یا عدم استفاده از `pub`
+برای بخش‌های مختلف کد، کپسوله‌سازی جزئیات پیاده‌سازی را فراهم می‌کند.
 
-### Inheritance as a Type System and as Code Sharing
+### وراثت به‌عنوان یک سیستم نوع و به‌عنوان اشتراک‌گذاری کد
 
-_Inheritance_ is a mechanism whereby an object can inherit elements from
-another object’s definition, thus gaining the parent object’s data and behavior
-without you having to define them again.
+_وراثت_ مکانیزمی است که طی آن یک شیء می‌تواند عناصری را از تعریف شیء
+دیگری به ارث ببرد و بدین ترتیب داده و رفتار شیء والد را بدون اینکه شما
+مجبور باشید آن‌ها را دوباره تعریف کنید به دست آورد.
 
-If a language must have inheritance to be object oriented, then Rust is not
-such a language. There is no way to define a struct that inherits the parent
-struct’s fields and method implementations without using a macro.
+اگر یک زبان برای اینکه شیءگرا محسوب شود باید وراثت داشته باشد، راست چنین
+زبانی نیست. راهی برای تعریف structی که فیلدها و پیاده‌سازی‌های متدهای
+struct والد را به ارث ببرد، بدون استفاده از یک macro وجود ندارد.
 
-However, if you’re used to having inheritance in your programming toolbox, you
-can use other solutions in Rust, depending on your reason for reaching for
-inheritance in the first place.
+با این حال، اگر به داشتن وراثت در جعبهٔ ابزار برنامه‌نویسی خود عادت دارید،
+می‌توانید در راست بسته به دلیل استفاده از وراثت در وهلهٔ اول، از
+راه‌حل‌های دیگری استفاده کنید.
 
-You would choose inheritance for two main reasons. One is for reuse of code:
-You can implement particular behavior for one type, and inheritance enables you
-to reuse that implementation for a different type. You can do this in a limited
-way in Rust code using default trait method implementations, which you saw in
-Listing 10-14 when we added a default implementation of the `summarize` method
-on the `Summary` trait. Any type implementing the `Summary` trait would have
-the `summarize` method available on it without any further code. This is
-similar to a parent class having an implementation of a method and an
-inheriting child class also having the implementation of the method. We can
-also override the default implementation of the `summarize` method when we
-implement the `Summary` trait, which is similar to a child class overriding the
-implementation of a method inherited from a parent class.
+شما دو دلیل اصلی برای انتخاب وراثت دارید. یکی استفادهٔ مجدد از کد است: می‌توانید
+رفتار خاصی را برای یک نوع پیاده‌سازی کنید و وراثت به شما امکان می‌دهد آن
+پیاده‌سازی را برای نوع دیگری استفادهٔ مجدد کنید. می‌توانید این کار را به
+صورت محدود در کد راست با استفاده از پیاده‌سازی‌های پیش‌فرض متدهای trait
+انجام دهید، که آن را در Listing 10-14 هنگامی که پیاده‌سازی پیش‌فرض متد
+`summarize` را روی trait `Summary` اضافه کردیم دیدید. هر نوعی که trait
+`Summary` را پیاده‌سازی کند متد `summarize` را بدون هیچ کد اضافی در اختیار
+خواهد داشت. این شبیه این است که کلاس والد پیاده‌سازی یک متد را داشته باشد
+و کلاس فرزند به ارث‌برده نیز پیاده‌سازی آن متد را داشته باشد. ما همچنین
+می‌توانیم پیاده‌سازی پیش‌فرض متد `summarize` را هنگام پیاده‌سازی trait
+`Summary` override کنیم، که شبیه این است که کلاس فرزند پیاده‌سازی متدی را
+که از کلاس والد به ارث برده override کند.
 
-The other reason to use inheritance relates to the type system: to enable a
-child type to be used in the same places as the parent type. This is also
-called _polymorphism_, which means that you can substitute multiple objects for
-each other at runtime if they share certain characteristics.
+دلیل دیگر استفاده از وراثت به سیستم نوع مربوط می‌شود: اینکه نوع فرزند بتواند
+در همان جاهایی که نوع والد استفاده می‌شود به‌کار گرفته شود. این همچنین
+_چندریختی_ نامیده می‌شود، که به این معناست می‌توانید چند شیء را در runtime
+به‌جای یکدیگر جایگزین کنید اگر ویژگی‌های مشترکی داشته باشند.
 
-> ### Polymorphism
+> ### چندریختی
 >
-> To many people, polymorphism is synonymous with inheritance. But it’s
-> actually a more general concept that refers to code that can work with data of
-> multiple types. For inheritance, those types are generally subclasses.
+> برای بسیاری، چندریختی مترادف با وراثت است. اما در واقع مفهومی عمومی‌تر است
+> که به کدی اشاره دارد که می‌تواند با دادهٔ چند نوع مختلف کار کند. برای
+> وراثت، آن نوع‌ها معمولاً subclasses هستند.
 >
-> Rust instead uses generics to abstract over different possible types and
-> trait bounds to impose constraints on what those types must provide. This is
-> sometimes called _bounded parametric polymorphism_.
+> راست در عوض از generics برای انتزاع روی نوع‌های مختلف ممکن و از trait boundها
+> برای تحمیل محدودیت‌هایی بر آنچه آن نوع‌ها باید فراهم کنند استفاده می‌کند.
+> این گاهی _چندریختی پارامتریک محدود_ نامیده می‌شود.
 
-Rust has chosen a different set of trade-offs by not offering inheritance.
-Inheritance is often at risk of sharing more code than necessary. Subclasses
-shouldn’t always share all characteristics of their parent class but will do so
-with inheritance. This can make a program’s design less flexible. It also
-introduces the possibility of calling methods on subclasses that don’t make
-sense or that cause errors because the methods don’t apply to the subclass. In
-addition, some languages will only allow _single inheritance_ (meaning a
-subclass can only inherit from one class), further restricting the flexibility
-of a program’s design.
+راست با عدم ارائهٔ وراثت، مجموعهٔ متفاوتی از trade-offها را انتخاب کرده
+است. وراثت اغلب در معرض به اشتراک گذاشتن کد بیش از حد لازم است.
+subclasses نباید همیشه تمام ویژگی‌های کلاس والد خود را به اشتراک بگذارند
+اما با وراثت چنین می‌کنند. این می‌تواند طراحی یک برنامه را کمتر انعطاف‌پذیر
+کند. همچنین این امکان را معرفی می‌کند که متدهایی روی subclasses فراخوانی
+شوند که معنادار نیستند یا باعث خطا می‌شوند زیرا متدها روی subclass اعمال
+نمی‌شوند. علاوه بر این، برخی زبان‌ها فقط _single inheritance_ را مجاز
+می‌دانند (به این معنا که یک subclass فقط می‌تواند از یک کلاس به ارث ببرد)،
+که انعطاف‌پذیری طراحی یک برنامه را بیشتر محدود می‌کند.
 
-For these reasons, Rust takes the different approach of using trait objects
-instead of inheritance to achieve polymorphism at runtime. Let’s look at how
-trait objects work.
+به همین دلایل، راست رویکرد متفاوتی را در پیش می‌گیرد و به‌جای وراثت از
+trait objectها برای دستیابی به چندریختی در runtime استفاده می‌کند. بیایید
+ببینیم trait objectها چگونه کار می‌کنند.

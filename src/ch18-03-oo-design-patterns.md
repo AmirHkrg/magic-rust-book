@@ -1,59 +1,65 @@
-## Implementing an Object-Oriented Design Pattern
+## پیاده‌سازی یک الگوی طراحی شیءگرا
 
-The _state pattern_ is an object-oriented design pattern. The crux of the
-pattern is that we define a set of states a value can have internally. The
-states are represented by a set of _state objects_, and the value’s behavior
-changes based on its state. We’re going to work through an example of a blog
-post struct that has a field to hold its state, which will be a state object
-from the set “draft,” “review,” or “published.”
+الگوی _state_ یک الگوی طراحی شیءگرا
+است. هستهٔ الگو این است که مجموعه‌ای از
+stateهایی که یک value می‌تواند به صورت
+داخلی داشته باشد را تعریف می‌کنیم. stateها
+با مجموعه‌ای از _state objectها_
+نمایندگی می‌شوند، و behavior value بر اساس state
+آن تغییر می‌کند. ما مثالی از یک struct
+blog post که فیلدی برای نگه‌داشتن state خود
+دارد و این state یک state object از
+مجموعهٔ «draft»، «review» یا «published» خواهد بود
+را بررسی خواهیم کرد.
 
-The state objects share functionality: In Rust, of course, we use structs and
-traits rather than objects and inheritance. Each state object is responsible
-for its own behavior and for governing when it should change into another
-state. The value that holds a state object knows nothing about the different
-behavior of the states or when to transition between states.
+state objectها functionality مشترکی
+دارند: در راست، البته، به جای objectها و
+inheritance از structها و traitها
+استفاده می‌کنیم. هر state object مسئول
+behavior خود و همچنین تعیین این است که
+چه زمانی باید به state دیگری تغییر کند.
+valueای که یک state object را نگه
+می‌دارد چیزی دربارهٔ behaviorهای متفاوت stateها
+یا زمان transition بین stateها نمی‌داند.
 
-The advantage of using the state pattern is that, when the business
-requirements of the program change, we won’t need to change the code of the
-value holding the state or the code that uses the value. We’ll only need to
-update the code inside one of the state objects to change its rules or perhaps
-add more state objects.
+مزیت استفاده از الگوی state این است که وقتی business requirementهای برنامه
+تغییر می‌کنند، نیازی نیست کد valueای که state را نگه می‌دارد یا کدی که از آن
+value استفاده می‌کند را تغییر دهیم. فقط باید کد داخل یکی از state objectها را
+برای تغییر ruleهای آن یا شاید اضافه کردن state objectهای بیشتر به‌روزرسانی کنیم.
 
-First, we’re going to implement the state pattern in a more traditional
-object-oriented way. Then, we’ll use an approach that’s a bit more natural in
-Rust. Let’s dig in to incrementally implement a blog post workflow using the
-state pattern.
+ابتدا الگوی state را به شکلی سنتی‌تر و شیءگرا پیاده‌سازی خواهیم کرد. سپس
+approachی که در راست کمی طبیعی‌تر است به کار خواهیم برد. بیایید برای پیاده‌سازی
+گام‌به‌گام یک workflow blog post با استفاده از الگوی state غوطه‌ور شویم.
 
-The final functionality will look like this:
+functionality نهایی به این شکل خواهد بود:
 
-1. A blog post starts as an empty draft.
-1. When the draft is done, a review of the post is requested.
-1. When the post is approved, it gets published.
-1. Only published blog posts return content to print so that unapproved posts
-   can’t accidentally be published.
+1. یک blog post به صورت یک draft خالی شروع می‌شود.
+1. وقتی draft تمام شد، reviewی post درخواست می‌شود.
+1. وقتی post تأیید شد، منتشر می‌شود.
+1. فقط blog postهای منتشرشده content را برای چاپ برمی‌گردانند تا postهای
+   تأییدنشده اشتباهاً منتشر نشوند.
 
-Any other changes attempted on a post should have no effect. For example, if we
-try to approve a draft blog post before we’ve requested a review, the post
-should remain an unpublished draft.
+هرگونه تغییر دیگری که روی یک post امتحان شود باید بی‌اثر باشد. برای مثال، اگر
+سعی کنیم یک draft blog post را قبل از درخواست review تأیید کنیم، post باید یک
+draft منتشرنشده باقی بماند.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="a-traditional-object-oriented-attempt"></a>
 
-### Attempting Traditional Object-Oriented Style
+### تلاش برای سبک شیءگرای سنتی
 
-There are infinite ways to structure code to solve the same problem, each with
-different trade-offs. This section’s implementation is more of a traditional
-object-oriented style, which is possible to write in Rust, but doesn’t take
-advantage of some of Rust’s strengths. Later, we’ll demonstrate a different
-solution that still uses the object-oriented design pattern but is structured
-in a way that might look less familiar to programmers with object-oriented
-experience. We’ll compare the two solutions to experience the trade-offs of
-designing Rust code differently than code in other languages.
+راه‌های بی‌شماری برای structure کردن کد برای حل یک مسئلهٔ یکسان وجود دارد که هر
+کدام trade-offهای متفاوتی دارند. پیاده‌سازی این بخش بیشتر سبکی سنتی و شیءگرا
+است که نوشتن آن در راست ممکن است، اما از برخی از قوت‌های راست استفاده نمی‌کند.
+بعداً solution متفاوتی را نشان خواهیم داد که هنوز از الگوی طراحی شیءگرا استفاده
+می‌کند اما به شکلی structure شده که ممکن است برای programmerهایی با تجربهٔ
+شیءگرا کمتر آشنا باشد. دو solution را مقایسه خواهیم کرد تا trade-offهای طراحی
+کد راست متفاوت از کد زبان‌های دیگر را تجربه کنیم.
 
-Listing 18-11 shows this workflow in code form: This is an example usage of the
-API we’ll implement in a library crate named `blog`. This won’t compile yet
-because we haven’t implemented the `blog` crate.
+Listing 18-11 این workflow را به شکل کد نشان می‌دهد: این یک example usage از
+API است که در یک library crate به نام `blog` پیاده‌سازی خواهیم کرد. این هنوز
+کامپایل نخواهد شد زیرا crate `blog` را پیاده‌سازی نکرده‌ایم.
 
 <Listing number="18-11" file-name="src/main.rs" caption="Code that demonstrates the desired behavior we want our `blog` crate to have">
 
@@ -63,44 +69,42 @@ because we haven’t implemented the `blog` crate.
 
 </Listing>
 
-We want to allow the user to create a new draft blog post with `Post::new`. We
-want to allow text to be added to the blog post. If we try to get the post’s
-content immediately, before approval, we shouldn’t get any text because the
-post is still a draft. We’ve added `assert_eq!` in the code for demonstration
-purposes. An excellent unit test for this would be to assert that a draft blog
-post returns an empty string from the `content` method, but we’re not going to
-write tests for this example.
+می‌خواهیم به کاربر اجازه دهیم یک draft blog post جدید با `Post::new` ایجاد کند.
+می‌خواهیم اجازه دهیم text به blog post اضافه شود. اگر سعی کنیم بلافاصله قبل از
+تأیید content post را بگیریم، نباید هیچ text دریافت کنیم زیرا post هنوز یک draft
+است. `assert_eq!` را در کد برای demonstration purposeها اضافه کرده‌ایم. یک unit
+test عالی برای این مورد assert کردن این است که یک draft blog post یک empty string
+از متد `content` برمی‌گرداند، اما برای این example test نخواهیم نوشت.
 
-Next, we want to enable a request for a review of the post, and we want
-`content` to return an empty string while waiting for the review. When the post
-receives approval, it should get published, meaning the text of the post will
-be returned when `content` is called.
+در ادامه، می‌خواهیم امکان درخواست reviewی post را فعال کنیم، و می‌خواهیم
+`content` هنگام انتظار برای review یک empty string برگرداند. وقتی post تأیید
+دریافت کرد، باید منتشر شود، یعنی text post هنگام فراخوانی `content` برگردانده
+خواهد شد.
 
-Notice that the only type we’re interacting with from the crate is the `Post`
-type. This type will use the state pattern and will hold a value that will be
-one of three state objects representing the various states a post can be
-in—draft, review, or published. Changing from one state to another will be
-managed internally within the `Post` type. The states change in response to the
-methods called by our library’s users on the `Post` instance, but they don’t
-have to manage the state changes directly. Also, users can’t make a mistake
-with the states, such as publishing a post before it’s reviewed.
+توجه کنید که تنها typeای که از crate با آن تعامل داریم type `Post` است. این type
+از الگوی state استفاده خواهد کرد و valueای را نگه می‌دارد که یکی از سه state
+object نمایندهٔ stateهای مختلفی است که یک post می‌تواند در آن باشد—draft،
+review یا published. تغییر از یک state به state دیگر به صورت داخلی درون type
+`Post` مدیریت خواهد شد. stateها در پاسخ به متدهایی که کاربران library روی
+نمونهٔ `Post` فراخوانی می‌کنند تغییر می‌کنند، اما آن‌ها نباید مدیریت تغییرات
+state را مستقیماً بر عهده بگیرند. همچنین، کاربران نمی‌توانند با stateها اشتباه
+کنند، مانند منتشر کردن یک post قبل از review آن.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="defining-post-and-creating-a-new-instance-in-the-draft-state"></a>
 
-#### Defining `Post` and Creating a New Instance
+#### تعریف `Post` و ایجاد یک نمونهٔ جدید
 
-Let’s get started on the implementation of the library! We know we need a
-public `Post` struct that holds some content, so we’ll start with the
-definition of the struct and an associated public `new` function to create an
-instance of `Post`, as shown in Listing 18-12. We’ll also make a private
-`State` trait that will define the behavior that all state objects for a `Post`
-must have.
+بیایید شروع به پیاده‌سازی library کنیم! می‌دانیم به یک struct عمومی `Post`
+نیاز داریم که مقداری content نگه می‌دارد، پس با تعریف struct و یک تابع عمومی
+مرتبط `new` برای ایجاد یک نمونه از `Post` شروع می‌کنیم، همان‌طور که در Listing
+18-12 نشان داده شده است. همچنین یک trait خصوصی `State` ایجاد خواهیم کرد که
+behaviorای که تمام state objectهای یک `Post` باید داشته باشند را تعریف می‌کند.
 
-Then, `Post` will hold a trait object of `Box<dyn State>` inside an `Option<T>`
-in a private field named `state` to hold the state object. You’ll see why the
-`Option<T>` is necessary in a bit.
+سپس `Post` یک trait object از `Box<dyn State>` را داخل یک `Option<T>` در یک
+فیلد خصوصی به نام `state` نگه می‌دارد تا state object را نگه دارد. به زودی
+خواهید دید چرا `Option<T>` ضروری است.
 
 <Listing number="18-12" file-name="src/lib.rs" caption="Definition of a `Post` struct and a `new` function that creates a new `Post` instance, a `State` trait, and a `Draft` struct">
 
@@ -110,28 +114,27 @@ in a private field named `state` to hold the state object. You’ll see why the
 
 </Listing>
 
-The `State` trait defines the behavior shared by different post states. The
-state objects are `Draft`, `PendingReview`, and `Published`, and they will all
-implement the `State` trait. For now, the trait doesn’t have any methods, and
-we’ll start by defining just the `Draft` state because that is the state we
-want a post to start in.
+trait `State` behavior مشترک بین stateهای مختلف post را تعریف می‌کند. state
+objectها `Draft`، `PendingReview` و `Published` هستند و همه trait `State` را
+پیاده‌سازی خواهند کرد. فعلاً trait هیچ متدی ندارد، و با تعریف فقط state
+`Draft` شروع می‌کنیم زیرا stateای است که می‌خواهیم یک post در آن شروع شود.
 
-When we create a new `Post`, we set its `state` field to a `Some` value that
-holds a `Box`. This `Box` points to a new instance of the `Draft` struct. This
-ensures that whenever we create a new instance of `Post`, it will start out as
-a draft. Because the `state` field of `Post` is private, there is no way to
-create a `Post` in any other state! In the `Post::new` function, we set the
-`content` field to a new, empty `String`.
+وقتی یک `Post` جدید ایجاد می‌کنیم، فیلد `state` آن را روی یک value `Some`
+که یک `Box` را نگه می‌دارد تنظیم می‌کنیم. این `Box` به یک نمونهٔ جدید از
+struct `Draft` اشاره می‌کند. این تضمین می‌کند که هر وقت یک نمونهٔ جدید از
+`Post` ایجاد کنیم، به صورت یک draft شروع خواهد شد. چون فیلد `state` از `Post`
+خصوصی است، هیچ راهی برای ایجاد یک `Post` در state دیگری وجود ندارد! در تابع
+`Post::new`، فیلد `content` را روی یک `String` جدید و خالی تنظیم می‌کنیم.
 
-#### Storing the Text of the Post Content
+#### ذخیرهٔ text محتوای Post
 
-We saw in Listing 18-11 that we want to be able to call a method named
-`add_text` and pass it a `&str` that is then added as the text content of the
-blog post. We implement this as a method, rather than exposing the `content`
-field as `pub`, so that later we can implement a method that will control how
-the `content` field’s data is read. The `add_text` method is pretty
-straightforward, so let’s add the implementation in Listing 18-13 to the `impl
-Post` block.
+در Listing 18-11 دیدیم که می‌خواهیم بتوانیم متدی به نام `add_text` را فراخوانی
+کنیم و یک `&str` به آن بدهیم که سپس به عنوان text content blog post اضافه
+می‌شود. این را به صورت یک متد پیاده‌سازی می‌کنیم، به جای اینکه فیلد `content`
+را به صورت `pub` expose کنیم، تا بعداً بتوانیم متدی پیاده‌سازی کنیم که کنترل
+کند data فیلد `content` چگونه خوانده شود. متد `add_text` کاملاً straightforward
+است، پس بیایید implementation را در Listing 18-13 به block `impl Post` اضافه
+کنیم.
 
 <Listing number="18-13" file-name="src/lib.rs" caption="Implementing the `add_text` method to add text to a post’s `content`">
 
@@ -141,29 +144,28 @@ Post` block.
 
 </Listing>
 
-The `add_text` method takes a mutable reference to `self` because we’re
-changing the `Post` instance that we’re calling `add_text` on. We then call
-`push_str` on the `String` in `content` and pass the `text` argument to add to
-the saved `content`. This behavior doesn’t depend on the state the post is in,
-so it’s not part of the state pattern. The `add_text` method doesn’t interact
-with the `state` field at all, but it is part of the behavior we want to
-support.
+متد `add_text` یک mutable reference به `self` می‌گیرد زیرا نمونهٔ `Post`ای که
+`add_text` را روی آن فراخوانی می‌کنیم را تغییر می‌دهیم. سپس `push_str` را روی
+`String` درون `content` فراخوانی می‌کنیم و آرگومان `text` را برای اضافه کردن به
+`content` ذخیره‌شده می‌دهیم. این behavior به stateای که post در آن است بستگی
+ندارد، پس بخشی از الگوی state نیست. متد `add_text` اصلاً با فیلد `state` تعامل
+ندارد، اما بخشی از behaviorی است که می‌خواهیم پشتیبانی کنیم.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="ensuring-the-content-of-a-draft-post-is-empty"></a>
 
-#### Ensuring That the Content of a Draft Post Is Empty
+#### اطمینان از خالی بودن content یک Draft Post
 
-Even after we’ve called `add_text` and added some content to our post, we still
-want the `content` method to return an empty string slice because the post is
-still in the draft state, as shown by the first `assert_eq!` in Listing 18-11.
-For now, let’s implement the `content` method with the simplest thing that will
-fulfill this requirement: always returning an empty string slice. We’ll change
-this later once we implement the ability to change a post’s state so that it
-can be published. So far, posts can only be in the draft state, so the post
-content should always be empty. Listing 18-14 shows this placeholder
-implementation.
+حتی بعد از اینکه `add_text` را فراخوانی کردیم و مقداری content به post اضافه
+کردیم، هنوز می‌خواهیم متد `content` یک empty string slice برگرداند زیرا post
+هنوز در state draft است، همان‌طور که توسط اولین `assert_eq!` در Listing 18-11
+نشان داده شده است. فعلاً بیایید متد `content` را با ساده‌ترین چیزی که این
+requirement را برآورده می‌کند پیاده‌سازی کنیم: همیشه یک empty string slice
+برگرداند. این را بعداً وقتی توانایی تغییر state یک post را پیاده‌سازی کردیم تا
+بتواند منتشر شود تغییر خواهیم داد. تاکنون postها فقط می‌توانند در state draft
+باشند، پس content post باید همیشه خالی باشد. Listing 18-14 این placeholder
+implementation را نشان می‌دهد.
 
 <Listing number="18-14" file-name="src/lib.rs" caption="Adding a placeholder implementation for the `content` method on `Post` that always returns an empty string slice">
 
@@ -173,18 +175,19 @@ implementation.
 
 </Listing>
 
-With this added `content` method, everything in Listing 18-11 through the first
-`assert_eq!` works as intended.
+با این متد `content` اضافه‌شده، همهٔ چیز در Listing 18-11 تا اولین `assert_eq!`
+طبق انتظار کار می‌کند.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="requesting-a-review-of-the-post-changes-its-state"></a>
 <a id="requesting-a-review-changes-the-posts-state"></a>
 
-#### Requesting a Review, Which Changes the Post’s State
+#### درخواست Review، که State Post را تغییر می‌دهد
 
-Next, we need to add functionality to request a review of a post, which should
-change its state from `Draft` to `PendingReview`. Listing 18-15 shows this code.
+در ادامه، باید functionality برای درخواست review یک post را اضافه کنیم که باید
+state آن را از `Draft` به `PendingReview` تغییر دهد. Listing 18-15 این کد را
+نشان می‌دهد.
 
 <Listing number="18-15" file-name="src/lib.rs" caption="Implementing `request_review` methods on `Post` and the `State` trait">
 
@@ -194,58 +197,58 @@ change its state from `Draft` to `PendingReview`. Listing 18-15 shows this code.
 
 </Listing>
 
-We give `Post` a public method named `request_review` that will take a mutable
-reference to `self`. Then, we call an internal `request_review` method on the
-current state of `Post`, and this second `request_review` method consumes the
-current state and returns a new state.
+به `Post` یک متد عمومی به نام `request_review` می‌دهیم که یک mutable reference
+به `self` می‌گیرد. سپس یک متد داخلی `request_review` را روی state فعلی `Post`
+فراخوانی می‌کنیم، و این دومین متد `request_review` state فعلی را consume می‌کند
+و state جدیدی برمی‌گرداند.
 
-We add the `request_review` method to the `State` trait; all types that
-implement the trait will now need to implement the `request_review` method.
-Note that rather than having `self`, `&self`, or `&mut self` as the first
-parameter of the method, we have `self: Box<Self>`. This syntax means the
-method is only valid when called on a `Box` holding the type. This syntax takes
-ownership of `Box<Self>`, invalidating the old state so that the state value of
-the `Post` can transform into a new state.
+متد `request_review` را به trait `State` اضافه می‌کنیم؛ تمام typeهایی که trait را
+پیاده‌سازی می‌کنند حالا باید متد `request_review` را پیاده‌سازی کنند. توجه کنید
+که به جای داشتن `self`، `&self` یا `&mut self` به عنوان اولین پارامتر متد،
+`self: Box<Self>` داریم. این syntax به این معنی است که متد فقط وقتی روی یک
+`Box` که type را نگه می‌دارد فراخوانی می‌شود valid است. این syntax ownership
+`Box<Self>` را می‌گیرد و state قدیمی را invalid می‌کند تا value state از `Post`
+بتواند به state جدیدی transform شود.
 
-To consume the old state, the `request_review` method needs to take ownership
-of the state value. This is where the `Option` in the `state` field of `Post`
-comes in: We call the `take` method to take the `Some` value out of the `state`
-field and leave a `None` in its place because Rust doesn’t let us have
-unpopulated fields in structs. This lets us move the `state` value out of
-`Post` rather than borrowing it. Then, we’ll set the post’s `state` value to
-the result of this operation.
+برای consume کردن state قدیمی، متد `request_review` باید ownership value state
+را بگیرد. این جایی است که `Option` در فیلد `state` از `Post` وارد می‌شود: ما
+متد `take` را فراخوانی می‌کنیم تا value `Some` را از فیلد `state` بیرون بکشیم و
+به جای آن `None` بگذاریم زیرا راست اجازه نمی‌دهد فیلدهای unpopulated در structها
+داشته باشیم. این به ما اجازه می‌دهد value `state` را از `Post` move کنیم به جای
+borrow کردن آن. سپس value `state` post را روی نتیجهٔ این operation تنظیم
+خواهیم کرد.
 
-We need to set `state` to `None` temporarily rather than setting it directly
-with code like `self.state = self.state.request_review();` to get ownership of
-the `state` value. This ensures that `Post` can’t use the old `state` value
-after we’ve transformed it into a new state.
+باید `state` را موقتاً روی `None` تنظیم کنیم به جای اینکه مستقیماً با کدی مثل
+`self.state = self.state.request_review();` آن را تنظیم کنیم تا ownership value
+`state` را بگیریم. این تضمین می‌کند که `Post` نمی‌تواند بعد از transform کردن
+state قدیمی به state جدید از value `state` قدیمی استفاده کند.
 
-The `request_review` method on `Draft` returns a new, boxed instance of a new
-`PendingReview` struct, which represents the state when a post is waiting for a
-review. The `PendingReview` struct also implements the `request_review` method
-but doesn’t do any transformations. Rather, it returns itself because when we
-request a review on a post already in the `PendingReview` state, it should stay
-in the `PendingReview` state.
+متد `request_review` روی `Draft` یک نمونهٔ جدید و boxed از یک struct جدید
+`PendingReview` برمی‌گرداند که state وقتی یک post در انتظار review است را
+نمایندگی می‌کند. struct `PendingReview` هم متد `request_review` را پیاده‌سازی
+می‌کند اما هیچ transformationای انجام نمی‌دهد. بلکه خودش را برمی‌گرداند زیرا
+وقتی روی postی که از قبل در state `PendingReview` است review درخواست می‌کنیم،
+باید در state `PendingReview` بماند.
 
-Now we can start seeing the advantages of the state pattern: The
-`request_review` method on `Post` is the same no matter its `state` value. Each
-state is responsible for its own rules.
+حالا می‌توانیم شروع به دیدن مزایای الگوی state کنیم: متد `request_review` روی
+`Post` هر چه value `state` آن باشد یکسان است. هر state مسئول ruleهای خود است.
 
-We’ll leave the `content` method on `Post` as is, returning an empty string
-slice. We can now have a `Post` in the `PendingReview` state as well as in the
-`Draft` state, but we want the same behavior in the `PendingReview` state.
-Listing 18-11 now works up to the second `assert_eq!` call!
+متد `content` روی `Post` را همان‌طور که هست رها خواهیم کرد و یک empty string
+slice برمی‌گرداند. حالا می‌توانیم یک `Post` در state `PendingReview` هم داشته
+باشیم و هم در state `Draft`، اما می‌خواهیم behavior یکسانی در state
+`PendingReview` داشته باشیم. Listing 18-11 حالا تا دومین فراخوانی `assert_eq!`
+کار می‌کند!
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="adding-the-approve-method-that-changes-the-behavior-of-content"></a>
 <a id="adding-approve-to-change-the-behavior-of-content"></a>
 
-#### Adding `approve` to Change `content`'s Behavior
+#### اضافه کردن `approve` برای تغییر behavior `content`
 
-The `approve` method will be similar to the `request_review` method: It will
-set `state` to the value that the current state says it should have when that
-state is approved, as shown in Listing 18-16.
+متد `approve` شبیه متد `request_review` خواهد بود: `state` را روی valueای که
+state فعلی می‌گوید هنگام تأیید آن state باید داشته باشد تنظیم می‌کند، همان‌طور
+که در Listing 18-16 نشان داده شده است.
 
 <Listing number="18-16" file-name="src/lib.rs" caption="Implementing the `approve` method on `Post` and the `State` trait">
 
@@ -255,21 +258,21 @@ state is approved, as shown in Listing 18-16.
 
 </Listing>
 
-We add the `approve` method to the `State` trait and add a new struct that
-implements `State`, the `Published` state.
+متد `approve` را به trait `State` اضافه می‌کنیم و یک struct جدید که `State` را
+پیاده‌سازی می‌کند، state `Published` را اضافه می‌کنیم.
 
-Similar to the way `request_review` on `PendingReview` works, if we call the
-`approve` method on a `Draft`, it will have no effect because `approve` will
-return `self`. When we call `approve` on `PendingReview`, it returns a new,
-boxed instance of the `Published` struct. The `Published` struct implements the
-`State` trait, and for both the `request_review` method and the `approve`
-method, it returns itself because the post should stay in the `Published` state
-in those cases.
+شبیه به روشی که `request_review` روی `PendingReview` کار می‌کند، اگر متد
+`approve` را روی یک `Draft` فراخوانی کنیم، بی‌اثر خواهد بود زیرا `approve`
+`self` را برمی‌گرداند. وقتی `approve` را روی `PendingReview` فراخوانی می‌کنیم،
+یک نمونهٔ جدید و boxed از struct `Published` برمی‌گرداند. struct `Published`
+trait `State` را پیاده‌سازی می‌کند، و برای هر دو متد `request_review` و
+`approve` خودش را برمی‌گرداند زیرا post باید در آن موارد در state `Published`
+بماند.
 
-Now we need to update the `content` method on `Post`. We want the value
-returned from `content` to depend on the current state of the `Post`, so we’re
-going to have the `Post` delegate to a `content` method defined on its `state`,
-as shown in Listing 18-17.
+حالا باید متد `content` روی `Post` را به‌روزرسانی کنیم. می‌خواهیم valueای که
+از `content` برگردانده می‌شود به state فعلی `Post` بستگی داشته باشد، پس `Post`
+را وادار می‌کنیم به یک متد `content` که روی `state` آن تعریف شده delegate کند،
+همان‌طور که در Listing 18-17 نشان داده شده است.
 
 <Listing number="18-17" file-name="src/lib.rs" caption="Updating the `content` method on `Post` to delegate to a `content` method on `State`">
 
@@ -279,31 +282,33 @@ as shown in Listing 18-17.
 
 </Listing>
 
-Because the goal is to keep all of these rules inside the structs that
-implement `State`, we call a `content` method on the value in `state` and pass
-the post instance (that is, `self`) as an argument. Then, we return the value
-that’s returned from using the `content` method on the `state` value.
+چون هدف نگه‌داشتن تمام این ruleها داخل structهایی است که `State` را
+پیاده‌سازی می‌کنند، یک متد `content` را روی value داخل `state` فراخوانی
+می‌کنیم و نمونهٔ post (یعنی `self`) را به عنوان آرگومان می‌دهیم. سپس valueای
+که از استفادهٔ متد `content` روی value `state` برگردانده می‌شود را
+برمی‌گردانیم.
 
-We call the `as_ref` method on the `Option` because we want a reference to the
-value inside the `Option` rather than ownership of the value. Because `state` is
-an `Option<Box<dyn State>>`, when we call `as_ref`, an `Option<&Box<dyn
-State>>` is returned. If we didn’t call `as_ref`, we would get an error because
-we can’t move `state` out of the borrowed `&self` of the function parameter.
+متد `as_ref` را روی `Option` فراخوانی می‌کنیم زیرا می‌خواهیم یک reference به
+value داخل `Option` داشته باشیم به جای ownership value. چون `state` یک
+`Option<Box<dyn State>>` است، وقتی `as_ref` را فراخوانی می‌کنیم، یک
+`Option<&Box<dyn State>>` برگردانده می‌شود. اگر `as_ref` را فراخوانی نمی‌کردیم،
+خطا می‌گرفتیم زیرا نمی‌توانیم `state` را از `&self` borrowed پارامتر تابع move
+کنیم.
 
-We then call the `unwrap` method, which we know will never panic because we
-know the methods on `Post` ensure that `state` will always contain a `Some`
-value when those methods are done. This is one of the cases we talked about in
-the [“When You Have More Information Than the
-Compiler”][more-info-than-rustc]<!-- ignore --> section of Chapter 9 when we
-know that a `None` value is never possible, even though the compiler isn’t able
-to understand that.
+سپس متد `unwrap` را فراخوانی می‌کنیم که می‌دانیم هرگز panic نخواهد کرد زیرا
+می‌دانیم متدهای روی `Post` تضمین می‌کنند که `state` همیشه وقتی آن متدها تمام
+می‌شوند یک value `Some` خواهد داشت. این یکی از مواردی است که در بخش
+[«When You Have More Information Than the
+Compiler»][more-info-than-rustc]<!-- ignore --> فصل ۹ درباره‌اش صحبت کردیم وقتی
+می‌دانیم یک value `None` هرگز ممکن نیست، حتی اگر کامپایلر نتواند آن را
+بفهمد.
 
-At this point, when we call `content` on the `&Box<dyn State>`, deref coercion
-will take effect on the `&` and the `Box` so that the `content` method will
-ultimately be called on the type that implements the `State` trait. That means
-we need to add `content` to the `State` trait definition, and that is where
-we’ll put the logic for what content to return depending on which state we
-have, as shown in Listing 18-18.
+در این مرحله، وقتی `content` را روی `&Box<dyn State>` فراخوانی می‌کنیم، deref
+coercion روی `&` و `Box` اثر خواهد گذاشت تا در نهایت متد `content` روی typeای
+که trait `State` را پیاده‌سازی می‌کند فراخوانی شود. این به این معنی است که
+باید `content` را به تعریف trait `State` اضافه کنیم، و آنجا logic برای اینکه
+بسته به stateای که داریم چه contentی برگردانده شود را قرار خواهیم داد،
+همان‌طور که در Listing 18-18 نشان داده شده است.
 
 <Listing number="18-18" file-name="src/lib.rs" caption="Adding the `content` method to the `State` trait">
 
@@ -313,105 +318,104 @@ have, as shown in Listing 18-18.
 
 </Listing>
 
-We add a default implementation for the `content` method that returns an empty
-string slice. That means we don’t need to implement `content` on the `Draft`
-and `PendingReview` structs. The `Published` struct will override the `content`
-method and return the value in `post.content`. While convenient, having the
-`content` method on `State` determine the content of the `Post` is blurring
-the lines between the responsibility of `State` and the responsibility of
-`Post`.
+یک default implementation برای متد `content` اضافه می‌کنیم که یک empty string
+slice برمی‌گرداند. این به این معنی است که نیازی نیست `content` را روی structهای
+`Draft` و `PendingReview` پیاده‌سازی کنیم. struct `Published` متد `content` را
+override خواهد کرد و value در `post.content` را برمی‌گرداند. اگرچه convenient
+است، داشتن متد `content` روی `State` برای تعیین content `Post` مرزهای بین
+مسئولیت `State` و مسئولیت `Post` را blur می‌کند.
 
-Note that we need lifetime annotations on this method, as we discussed in
-Chapter 10. We’re taking a reference to a `post` as an argument and returning a
-reference to part of that `post`, so the lifetime of the returned reference is
-related to the lifetime of the `post` argument.
+توجه کنید که به lifetime annotationها روی این متد نیاز داریم، همان‌طور که در
+فصل ۱۰ بحث کردیم. ما یک reference به یک `post` به عنوان آرگومان می‌گیریم و یک
+reference به بخشی از آن `post` برمی‌گردانیم، پس lifetime reference برگردانده‌شده
+به lifetime آرگومان `post` مرتبط است.
 
-And we’re done—all of Listing 18-11 now works! We’ve implemented the state
-pattern with the rules of the blog post workflow. The logic related to the
-rules lives in the state objects rather than being scattered throughout `Post`.
+و تمام شد—حالا همهٔ Listing 18-11 کار می‌کند! الگوی state را با ruleهای workflow
+blog post پیاده‌سازی کردیم. logic مرتبط با ruleها در state objectها زندگی می‌کند
+به جای اینکه در سراسر `Post` پراکنده باشد.
 
-> ### Why Not An Enum?
->
-> You may have been wondering why we didn’t use an enum with the different
-> possible post states as variants. That’s certainly a possible solution; try it
-> and compare the end results to see which you prefer! One disadvantage of using
-> an enum is that every place that checks the value of the enum will need a
-> `match` expression or similar to handle every possible variant. This could get
-> more repetitive than this trait object solution.
+> ### چرا Enum نه؟
+> 
+> ممکن است تعجب کرده باشید چرا از یک enum با stateهای مختلف ممکن post به عنوان
+> variantها استفاده نکردیم. این قطعاً یک solution ممکن است؛ آن را امتحان کنید و
+> نتایج نهایی را مقایسه کنید تا ببینید کدام را ترجیح می‌دهید! یک disadvantage
+> استفاده از enum این است که هر جایی که value enum را بررسی می‌کند به یک
+> expression `match` یا مشابه برای handle کردن هر variant ممکن نیاز دارد. این
+> می‌تواند repetitiveتر از این solution trait object شود.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="trade-offs-of-the-state-pattern"></a>
 
-#### Evaluating the State Pattern
+#### ارزیابی الگوی State
 
-We’ve shown that Rust is capable of implementing the object-oriented state
-pattern to encapsulate the different kinds of behavior a post should have in
-each state. The methods on `Post` know nothing about the various behaviors.
-Because of the way we organized the code, we have to look in only one place to
-know the different ways a published post can behave: the implementation of the
-`State` trait on the `Published` struct.
+نشان دادیم که راست قادر به پیاده‌سازی الگوی state شیءگرا برای encapsulate کردن
+kindهای مختلف behaviorی است که یک post باید در هر state داشته باشد. متدهای روی
+`Post` چیزی دربارهٔ behaviorهای مختلف نمی‌دانند. به دلیل روشی که کد را organize
+کردیم، باید فقط به یک جا نگاه کنیم تا بدانیم یک post منتشرشده به چه شکل‌هایی
+می‌تواند behave کند: implementation trait `State` روی struct `Published`.
 
-If we were to create an alternative implementation that didn’t use the state
-pattern, we might instead use `match` expressions in the methods on `Post` or
-even in the `main` code that checks the state of the post and changes behavior
-in those places. That would mean we would have to look in several places to
-understand all the implications of a post being in the published state.
+اگر یک implementation جایگزین ایجاد می‌کردیم که از الگوی state استفاده نمی‌کرد،
+ممکن بود به جای آن از expressionهای `match` در متدهای روی `Post` یا حتی در کد
+`main` که state post را بررسی می‌کند و behavior را در آن مکان‌ها تغییر می‌دهد
+استفاده کنیم. این به این معنی بود که باید در چندین جا نگاه می‌کردیم تا تمام
+implicationهای یک post در state published را بفهمیم.
 
-With the state pattern, the `Post` methods and the places we use `Post` don’t
-need `match` expressions, and to add a new state, we would only need to add a
-new struct and implement the trait methods on that one struct in one location.
+با الگوی state، متدهای `Post` و مکان‌هایی که از `Post` استفاده می‌کنیم به
+expressionهای `match` نیاز ندارند، و برای اضافه کردن یک state جدید، فقط باید یک
+struct جدید اضافه کنیم و متدهای trait را روی آن یک struct در یک مکان پیاده‌سازی
+کنیم.
 
-The implementation using the state pattern is easy to extend to add more
-functionality. To see the simplicity of maintaining code that uses the state
-pattern, try a few of these suggestions:
+Implementationی که از الگوی state استفاده می‌کند برای اضافه کردن functionality
+بیشتر آسان برای extend است. برای دیدن سادگی نگه‌داری کدی که از الگوی state
+استفاده می‌کند، چند پیشنهاد زیر را امتحان کنید:
 
-- Add a `reject` method that changes the post’s state from `PendingReview` back
-  to `Draft`.
-- Require two calls to `approve` before the state can be changed to `Published`.
-- Allow users to add text content only when a post is in the `Draft` state.
-  Hint: have the state object responsible for what might change about the
-  content but not responsible for modifying the `Post`.
+- یک متد `reject` اضافه کنید که state post را از `PendingReview` به `Draft`
+  برگرداند.
+- دو فراخوانی `approve` را قبل از اینکه state بتواند به `Published` تغییر کند
+  لازم کنید.
+- به کاربران اجازه دهید text content را فقط وقتی post در state `Draft` است اضافه
+  کنند. Hint: state object را مسئول آنچه ممکن است دربارهٔ content تغییر کند
+  بکنید اما مسئول modify کردن `Post` نباشد.
 
-One downside of the state pattern is that, because the states implement the
-transitions between states, some of the states are coupled to each other. If we
-add another state between `PendingReview` and `Published`, such as `Scheduled`,
-we would have to change the code in `PendingReview` to transition to
-`Scheduled` instead. It would be less work if `PendingReview` didn’t need to
-change with the addition of a new state, but that would mean switching to
-another design pattern.
+یک downside الگوی state این است که چون stateها transitionهای بین stateها را
+پیاده‌سازی می‌کنند، برخی از stateها به یکدیگر coupled هستند. اگر state دیگری
+بین `PendingReview` و `Published`، مانند `Scheduled`، اضافه کنیم، باید کد در
+`PendingReview` را تغییر دهیم تا به جای آن به `Scheduled` transition کند.
+کار کمتری بود اگر `PendingReview` نیاز نداشت با اضافه شدن یک state جدید تغییر
+کند، اما این به معنی switch کردن به یک design pattern دیگر بود.
 
-Another downside is that we’ve duplicated some logic. To eliminate some of the
-duplication, we might try to make default implementations for the
-`request_review` and `approve` methods on the `State` trait that return `self`.
-However, this wouldn’t work: When using `State` as a trait object, the trait
-doesn’t know what the concrete `self` will be exactly, so the return type isn’t
-known at compile time. (This is one of the dyn compatibility rules mentioned
-earlier.)
+یک downside دیگر این است که مقداری logic را duplicate کرده‌ایم. برای حذف بخشی
+از duplication، ممکن است تلاش کنیم default implementationهایی برای متدهای
+`request_review` و `approve` روی trait `State` که `self` را برمی‌گردانند بسازیم.
+با این حال، این کار نمی‌کرد: وقتی از `State` به عنوان یک trait object استفاده
+می‌کنیم، trait نمی‌داند concrete `self` دقیقاً چه خواهد بود، پس return type
+در زمان کامپایل known نیست. (این یکی از ruleهای dyn compatibility است که قبلاً
+ذکر شد.)
 
-Other duplication includes the similar implementations of the `request_review`
-and `approve` methods on `Post`. Both methods use `Option::take` with the
-`state` field of `Post`, and if `state` is `Some`, they delegate to the wrapped
-value’s implementation of the same method and set the new value of the `state`
-field to the result. If we had a lot of methods on `Post` that followed this
-pattern, we might consider defining a macro to eliminate the repetition (see
-the [“Macros”][macros]<!-- ignore --> section in Chapter 20).
+duplicationهای دیگر شامل implementationهای مشابه متدهای `request_review` و
+`approve` روی `Post` می‌شود. هر دو متد از `Option::take` با فیلد `state` از
+`Post` استفاده می‌کنند، و اگر `state` `Some` باشد، به implementation متد
+هم‌نام value wrapped delegate می‌کنند و value جدید فیلد `state` را روی نتیجه
+تنظیم می‌کنند. اگر متدهای زیادی روی `Post` داشتیم که این pattern را دنبال
+می‌کردند، ممکن بود تعریف یک macro برای حذف repetition را در نظر بگیریم (بخش
+[«Macros»][macros]<!-- ignore --> در فصل ۲۰ را ببینید).
 
-By implementing the state pattern exactly as it’s defined for object-oriented
-languages, we’re not taking as full advantage of Rust’s strengths as we could.
-Let’s look at some changes we can make to the `blog` crate that can make
-invalid states and transitions into compile-time errors.
+با پیاده‌سازی الگوی state دقیقاً به شکلی که برای زبان‌های شیءگرا تعریف شده،
+به اندازهٔ کاملی که می‌توانستیم از قوت‌های راست استفاده نمی‌کنیم. بیایید به
+برخی تغییراتی که می‌توانیم روی crate `blog` انجام دهیم نگاه کنیم که می‌تواند
+stateهای invalid و transitionها را به compile-time error تبدیل کند.
 
-### Encoding States and Behavior as Types
+### کدگذاری Stateها و Behavior به عنوان Typeها
 
-We’ll show you how to rethink the state pattern to get a different set of
-trade-offs. Rather than encapsulating the states and transitions completely so
-that outside code has no knowledge of them, we’ll encode the states into
-different types. Consequently, Rust’s type-checking system will prevent
-attempts to use draft posts where only published posts are allowed by issuing a
-compiler error.
+به شما نشان خواهیم داد چگونه الگوی state را بازطراحی کنیم تا مجموعهٔ متفاوتی
+از trade-offها به دست آوریم. به جای encapsulate کردن کامل stateها و
+transitionها به گونه‌ای که کد بیرونی هیچ دانشی از آن‌ها نداشته باشد، stateها را
+در typeهای مختلف encode خواهیم کرد. در نتیجه، سیستم type-checking راست تلاش برای
+استفاده از draft postها در جایی که فقط published postها مجاز هستند را با صدور
+یک compiler error جلوگیری خواهد کرد.
 
-Let’s consider the first part of `main` in Listing 18-11:
+بیایید به بخش اول `main` در Listing 18-11 نگاه کنیم:
 
 <Listing file-name="src/main.rs">
 
@@ -421,15 +425,15 @@ Let’s consider the first part of `main` in Listing 18-11:
 
 </Listing>
 
-We still enable the creation of new posts in the draft state using `Post::new`
-and the ability to add text to the post’s content. But instead of having a
-`content` method on a draft post that returns an empty string, we’ll make it so
-that draft posts don’t have the `content` method at all. That way, if we try to
-get a draft post’s content, we’ll get a compiler error telling us the method
-doesn’t exist. As a result, it will be impossible for us to accidentally
-display draft post content in production because that code won’t even compile.
-Listing 18-19 shows the definition of a `Post` struct and a `DraftPost` struct,
-as well as methods on each.
+هنوز ایجاد postهای جدید در state draft با استفاده از `Post::new` و توانایی
+اضافه کردن text به content post را فعال می‌کنیم. اما به جای داشتن یک متد
+`content` روی یک draft post که empty string برمی‌گرداند، کاری می‌کنیم که
+draft postها اصلاً متد `content` نداشته باشند. به این ترتیب، اگر سعی کنیم
+content یک draft post را بگیریم، یک compiler error دریافت می‌کنیم که می‌گوید
+متد وجود ندارد. در نتیجه، غیرممکن خواهد بود که اشتباهاً content یک draft post
+را در production نمایش دهیم زیرا آن کد حتی کامپایل نخواهد شد. Listing 18-19
+تعریف یک struct `Post` و یک struct `DraftPost`، و همچنین متدهای روی هر یک را
+نشان می‌دهد.
 
 <Listing number="18-19" file-name="src/lib.rs" caption="A `Post` with a `content` method and a `DraftPost` without a `content` method">
 
@@ -439,34 +443,32 @@ as well as methods on each.
 
 </Listing>
 
-Both the `Post` and `DraftPost` structs have a private `content` field that
-stores the blog post text. The structs no longer have the `state` field because
-we’re moving the encoding of the state to the types of the structs. The `Post`
-struct will represent a published post, and it has a `content` method that
-returns the `content`.
+هر دو struct `Post` و `DraftPost` یک فیلد خصوصی `content` دارند که text blog
+post را ذخیره می‌کند. structها دیگر فیلد `state` ندارند زیرا encoding state را
+به typeهای structها move می‌کنیم. struct `Post` یک post منتشرشده را نمایندگی
+خواهد کرد، و متد `content`ی دارد که `content` را برمی‌گرداند.
 
-We still have a `Post::new` function, but instead of returning an instance of
-`Post`, it returns an instance of `DraftPost`. Because `content` is private and
-there aren’t any functions that return `Post`, it’s not possible to create an
-instance of `Post` right now.
+هنوز تابع `Post::new` را داریم، اما به جای برگرداندن یک نمونه از `Post`، یک
+نمونه از `DraftPost` برمی‌گرداند. چون `content` خصوصی است و هیچ تابعی که `Post`
+برگرداند وجود ندارد، ایجاد یک نمونه از `Post` در حال حاضر ممکن نیست.
 
-The `DraftPost` struct has an `add_text` method, so we can add text to
-`content` as before, but note that `DraftPost` does not have a `content` method
-defined! So now the program ensures that all posts start as draft posts, and
-draft posts don’t have their content available for display. Any attempt to get
-around these constraints will result in a compiler error.
+struct `DraftPost` یک متد `add_text` دارد، پس می‌توانیم text را به `content`
+همان‌طور که قبل اضافه کنیم، اما توجه کنید که `DraftPost` متد `content` تعریف‌شده
+روی خود ندارد! پس حالا برنامه تضمین می‌کند که تمام postها به صورت draft post
+شروع می‌شوند، و draft postها content خود را برای نمایش در دسترس ندارند. هر
+تلاشی برای دور زدن این constraintها به یک compiler error منجر خواهد شد.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="implementing-transitions-as-transformations-into-different-types"></a>
 
-So, how do we get a published post? We want to enforce the rule that a draft
-post has to be reviewed and approved before it can be published. A post in the
-pending review state should still not display any content. Let’s implement
-these constraints by adding another struct, `PendingReviewPost`, defining the
-`request_review` method on `DraftPost` to return a `PendingReviewPost` and
-defining an `approve` method on `PendingReviewPost` to return a `Post`, as
-shown in Listing 18-20.
+پس چگونه یک post منتشرشده به دست می‌آوریم؟ می‌خواهیم ruleای را enforce کنیم
+که یک draft post باید قبل از اینکه بتواند منتشر شود review و approve شود. یک
+post در state pending review هنوز نباید هیچ contentی نمایش دهد. بیایید این
+constraintها را با اضافه کردن یک struct دیگر، `PendingReviewPost`، تعریف متد
+`request_review` روی `DraftPost` برای برگرداندن یک `PendingReviewPost` و تعریف
+یک متد `approve` روی `PendingReviewPost` برای برگرداندن یک `Post` پیاده‌سازی
+کنیم، همان‌طور که در Listing 18-20 نشان داده شده است.
 
 <Listing number="18-20" file-name="src/lib.rs" caption="A `PendingReviewPost` that gets created by calling `request_review` on `DraftPost` and an `approve` method that turns a `PendingReviewPost` into a published `Post`">
 
@@ -476,25 +478,25 @@ shown in Listing 18-20.
 
 </Listing>
 
-The `request_review` and `approve` methods take ownership of `self`, thus
-consuming the `DraftPost` and `PendingReviewPost` instances and transforming
-them into a `PendingReviewPost` and a published `Post`, respectively. This way,
-we won’t have any lingering `DraftPost` instances after we’ve called
-`request_review` on them, and so forth. The `PendingReviewPost` struct doesn’t
-have a `content` method defined on it, so attempting to read its content
-results in a compiler error, as with `DraftPost`. Because the only way to get a
-published `Post` instance that does have a `content` method defined is to call
-the `approve` method on a `PendingReviewPost`, and the only way to get a
-`PendingReviewPost` is to call the `request_review` method on a `DraftPost`,
-we’ve now encoded the blog post workflow into the type system.
+متدهای `request_review` و `approve` ownership `self` را می‌گیرند، بنابراین نمونه‌های
+`DraftPost` و `PendingReviewPost` را consume می‌کنند و به ترتیب آن‌ها را به یک
+`PendingReviewPost` و یک `Post` منتشرشده transform می‌کنند. به این ترتیب، بعد از
+فراخوانی `request_review` روی آن‌ها هیچ نمونهٔ lingering `DraftPost` نخواهیم داشت،
+و به همین ترتیب. struct `PendingReviewPost` متد `content` تعریف‌شده روی خود ندارد،
+پس تلاش برای خواندن content آن به یک compiler error منجر می‌شود، مانند `DraftPost`.
+چون تنها راه برای به دست آوردن یک نمونهٔ `Post` منتشرشده که متد `content` تعریف‌شده
+دارد فراخوانی متد `approve` روی یک `PendingReviewPost` است، و تنها راه برای به دست
+آوردن یک `PendingReviewPost` فراخوانی متد `request_review` روی یک `DraftPost` است،
+حالا workflow blog post را در type system encode کرده‌ایم.
 
-But we also have to make some small changes to `main`. The `request_review` and
-`approve` methods return new instances rather than modifying the struct they’re
-called on, so we need to add more `let post =` shadowing assignments to save
-the returned instances. We also can’t have the assertions about the draft and
-pending review posts’ contents be empty strings, nor do we need them: We can’t
-compile code that tries to use the content of posts in those states any longer.
-The updated code in `main` is shown in Listing 18-21.
+اما همچنین باید تغییرات کوچکی در `main` انجام دهیم. متدهای `request_review` و
+`approve` نمونه‌های جدید برمی‌گردانند به جای modify کردن structی که روی آن
+فراخوانی می‌شوند، پس باید assignmentهای shadowing `let post =` بیشتری برای ذخیرهٔ
+نمونه‌های برگردانده‌شده اضافه کنیم. همچنین نمی‌توانیم assertionهایی دربارهٔ content
+های draft و pending review postها به عنوان empty string داشته باشیم، و نیازی هم
+به آن‌ها نداریم: دیگر نمی‌توانیم کدی که سعی می‌کند از content postها در آن stateها
+استفاده کند کامپایل کنیم. کد به‌روزشده در `main` در Listing 18-21 نشان داده شده
+است.
 
 <Listing number="18-21" file-name="src/main.rs" caption="Modifications to `main` to use the new implementation of the blog post workflow">
 
@@ -504,43 +506,41 @@ The updated code in `main` is shown in Listing 18-21.
 
 </Listing>
 
-The changes we needed to make to `main` to reassign `post` mean that this
-implementation doesn’t quite follow the object-oriented state pattern anymore:
-The transformations between the states are no longer encapsulated entirely
-within the `Post` implementation. However, our gain is that invalid states are
-now impossible because of the type system and the type checking that happens at
-compile time! This ensures that certain bugs, such as display of the content of
-an unpublished post, will be discovered before they make it to production.
+تغییراتی که برای reassign کردن `post` در `main` لازم داشتیم به این معنی است که
+این implementation دیگر کاملاً از الگوی state شیءگرا پیروی نمی‌کند:
+transformationهای بین stateها دیگر به صورت کامل درون implementation `Post`
+encapsulate نشده‌اند. با این حال، دستاورد ما این است که stateهای invalid حالا به
+دلیل type system و type checkingی که در زمان کامپایل اتفاق می‌افتد غیرممکن
+هستند! این تضمین می‌کند که bugهای خاصی، مانند نمایش content یک post
+منتشرنشده، قبل از اینکه به production برسند کشف خواهند شد.
 
-Try the tasks suggested at the start of this section on the `blog` crate as it
-is after Listing 18-21 to see what you think about the design of this version
-of the code. Note that some of the tasks might be completed already in this
-design.
+taskهای پیشنهادشده در ابتدای این بخش را روی crate `blog` آن‌طور که بعد از
+Listing 18-21 است امتحان کنید تا ببینید دربارهٔ طراحی این version از کد چه
+فکر می‌کنید. توجه کنید که برخی از taskها ممکن است در این طراحی از قبل تکمیل
+شده باشند.
 
-We’ve seen that even though Rust is capable of implementing object-oriented
-design patterns, other patterns, such as encoding state into the type system,
-are also available in Rust. These patterns have different trade-offs. Although
-you might be very familiar with object-oriented patterns, rethinking the
-problem to take advantage of Rust’s features can provide benefits, such as
-preventing some bugs at compile time. Object-oriented patterns won’t always be
-the best solution in Rust due to certain features, like ownership, that
-object-oriented languages don’t have.
+دیدیم که حتی اگر راست قادر به پیاده‌سازی design patternهای شیءگرا باشد،
+patternهای دیگر، مانند encode کردن state در type system، هم در راست موجود
+هستند. این patternها trade-offهای متفاوتی دارند. اگرچه ممکن است با patternهای
+شیءگرا بسیار آشنا باشید، بازطراحی مسئله برای استفاده از featureهای راست
+می‌تواند benefitهایی، مانند جلوگیری از برخی bugها در زمان کامپایل، فراهم کند.
+patternهای شیءگرا همیشه بهترین solution در راست نخواهند بود به دلیل featureهایی
+مانند ownership که زبان‌های شیءگرا آن‌ها را ندارند.
 
-## Summary
+## خلاصه
 
-Regardless of whether you think Rust is an object-oriented language after
-reading this chapter, you now know that you can use trait objects to get some
-object-oriented features in Rust. Dynamic dispatch can give your code some
-flexibility in exchange for a bit of runtime performance. You can use this
-flexibility to implement object-oriented patterns that can help your code’s
-maintainability. Rust also has other features, like ownership, that
-object-oriented languages don’t have. An object-oriented pattern won’t always
-be the best way to take advantage of Rust’s strengths, but it is an available
-option.
+فارغ از اینکه بعد از خواندن این فصل فکر می‌کنید راست یک زبان شیءگرا هست یا
+نه، حالا می‌دانید که می‌توانید از trait objectها برای به دست آوردن برخی featureهای
+شیءگرا در راست استفاده کنید. dynamic dispatch می‌تواند به کد شما مقداری flexibility
+در ازای کمی performance runtime بدهد. می‌توانید از این flexibility برای
+پیاده‌سازی patternهای شیءگرا استفاده کنید که می‌توانند maintainability کد شما
+را بهبود دهند. راست همچنین featureهای دیگری، مانند ownership، دارد که زبان‌های
+شیءگرا آن‌ها را ندارند. یک pattern شیءگرا همیشه بهترین راه برای استفاده از
+قوت‌های راست نخواهد بود، اما یک گزینهٔ موجود است.
 
-Next, we’ll look at patterns, which are another of Rust’s features that enable
-lots of flexibility. We’ve looked at them briefly throughout the book but
-haven’t seen their full capability yet. Let’s go!
+در ادامه به patternها نگاه خواهیم کرد که یکی دیگر از featureهای راست هستند که
+flexibility زیادی فراهم می‌کنند. ما در سراسر کتاب به صورت مختصر به آن‌ها نگاه
+کرده‌ایم اما هنوز capability کامل آن‌ها را ندیده‌ایم. برویم!
 
 [more-info-than-rustc]: ch09-03-to-panic-or-not-to-panic.html#cases-in-which-you-have-more-information-than-the-compiler
 [macros]: ch20-05-macros.html#macros
