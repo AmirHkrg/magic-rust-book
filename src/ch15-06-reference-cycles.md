@@ -1,21 +1,12 @@
-## Reference Cycles Can Leak Memory
+## چرخه‌های Reference می‌توانند حافظه Leak کنند
 
-Rust’s memory safety guarantees make it difficult, but not impossible, to
-accidentally create memory that is never cleaned up (known as a _memory leak_).
-Preventing memory leaks entirely is not one of Rust’s guarantees, meaning
-memory leaks are memory safe in Rust. We can see that Rust allows memory leaks
-by using `Rc<T>` and `RefCell<T>`: It’s possible to create references where
-items refer to each other in a cycle. This creates memory leaks because the
-reference count of each item in the cycle will never reach 0, and the values
-will never be dropped.
+تضمین‌های ایمنی حافظهٔ راست ایجاد تصادفی حافظه‌ای که هرگز پاک نمی‌شود را دشوار، اما نه غیرممکن، می‌کند (که به آن _memory leak_ می‌گویند). جلوگیری کامل از memory leakها یکی از تضمین‌های راست نیست، به این معنی که memory leakها در راست memory safe هستند. ما می‌توانیم ببینیم راست اجازهٔ memory leak را با استفاده از `Rc<T>` و `RefCell<T>` می‌دهد: این امکان وجود دارد که referenceهایی بسازید که itemها به یکدیگر در یک چرخه اشاره کنند. این چرخه‌ها memory leak ایجاد می‌کنند زیرا شمارش reference هر item در چرخه هرگز به ۰ نمی‌رسد و valueها هرگز drop نمی‌شوند.
 
-### Creating a Reference Cycle
+### ایجاد یک چرخهٔ Reference
 
-Let’s look at how a reference cycle might happen and how to prevent it,
-starting with the definition of the `List` enum and a `tail` method in Listing
-15-25.
+بیایید نگاهی بیندازیم به اینکه یک چرخهٔ reference چگونه ممکن است رخ دهد و چگونه از آن جلوگیری کنیم، با شروع از تعریف enum `List` و یک متد `tail` در Listing 15-25.
 
-<Listing number="15-25" file-name="src/main.rs" caption="A cons list definition that holds a `RefCell<T>` so that we can modify what a `Cons` variant is referring to">
+<Listing number="15-25" file-name="src/main.rs" caption="تعریفی از cons list که یک `RefCell<T>` نگه می‌دارد تا بتوانیم آنچه یک variant `Cons` به آن اشاره می‌کند را تغییر دهیم">
 
 ```rust
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-25/src/main.rs:here}}
@@ -23,20 +14,11 @@ starting with the definition of the `List` enum and a `tail` method in Listing
 
 </Listing>
 
-We’re using another variation of the `List` definition from Listing 15-5. The
-second element in the `Cons` variant is now `RefCell<Rc<List>>`, meaning that
-instead of having the ability to modify the `i32` value as we did in Listing
-15-24, we want to modify the `List` value a `Cons` variant is pointing to.
-We’re also adding a `tail` method to make it convenient for us to access the
-second item if we have a `Cons` variant.
+ما از یک variation دیگر از تعریف `List` از Listing 15-5 استفاده می‌کنیم. عنصر دوم در variant `Cons` حالا `RefCell<Rc<List>>` است، به این معنی که به جای توانایی تغییر مقدار `i32` مانند Listing 15-24، می‌خواهیم مقدار `List`ی که یک variant `Cons` به آن اشاره می‌کند را تغییر دهیم. همچنین یک متد `tail` اضافه می‌کنیم تا دسترسی به item دوم را در صورتی که یک variant `Cons` داشته باشیم راحت کنیم.
 
-In Listing 15-26, we’re adding a `main` function that uses the definitions in
-Listing 15-25. This code creates a list in `a` and a list in `b` that points to
-the list in `a`. Then, it modifies the list in `a` to point to `b`, creating a
-reference cycle. There are `println!` statements along the way to show what the
-reference counts are at various points in this process.
+در Listing 15-26، ما یک تابع `main` اضافه می‌کنیم که از تعریف‌های Listing 15-25 استفاده می‌کند. این کد یک list در `a` و یک list در `b` می‌سازد که به list در `a` اشاره می‌کند. سپس list در `a` را طوری تغییر می‌دهد که به `b` اشاره کند، و یک چرخهٔ reference ایجاد می‌کند. دستورهای `println!` در طول مسیر وجود دارند تا نشان دهند شمارش referenceها در نقاط مختلف این فرایند چگونه است.
 
-<Listing number="15-26" file-name="src/main.rs" caption="Creating a reference cycle of two `List` values pointing to each other">
+<Listing number="15-26" file-name="src/main.rs" caption="ایجاد یک چرخهٔ reference از دو مقدار `List` که به یکدیگر اشاره می‌کنند">
 
 ```rust
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-26/src/main.rs:here}}
@@ -44,115 +26,51 @@ reference counts are at various points in this process.
 
 </Listing>
 
-We create an `Rc<List>` instance holding a `List` value in the variable `a`
-with an initial list of `5, Nil`. We then create an `Rc<List>` instance holding
-another `List` value in the variable `b` that contains the value `10` and
-points to the list in `a`.
+ما یک instance `Rc<List>` که یک مقدار `List` را نگه می‌دارد در متغیر `a` با لیست اولیهٔ `5, Nil` می‌سازیم. سپس یک instance `Rc<List>` دیگر که مقدار `List` دیگری را نگه می‌دارد در متغیر `b` می‌سازیم که حاوی مقدار `10` است و به list در `a` اشاره می‌کند.
 
-We modify `a` so that it points to `b` instead of `Nil`, creating a cycle. We
-do that by using the `tail` method to get a reference to the
-`RefCell<Rc<List>>` in `a`, which we put in the variable `link`. Then, we use
-the `borrow_mut` method on the `RefCell<Rc<List>>` to change the value inside
-from an `Rc<List>` that holds a `Nil` value to the `Rc<List>` in `b`.
+ما `a` را طوری تغییر می‌دهیم که به جای `Nil` به `b` اشاره کند، و یک چرخه ایجاد می‌کنیم. این کار را با استفاده از متد `tail` برای گرفتن reference به `RefCell<Rc<List>>` در `a` انجام می‌دهیم که آن را در متغیر `link` قرار می‌دهیم. سپس از متد `borrow_mut` روی `RefCell<Rc<List>>` استفاده می‌کنیم تا مقدار داخل آن را از یک `Rc<List>` که مقدار `Nil` را نگه می‌دارد به `Rc<List>` در `b` تغییر دهیم.
 
-When we run this code, keeping the last `println!` commented out for the
-moment, we’ll get this output:
+وقتی این کد را اجرا می‌کنیم، با نگه داشتن آخرین `println!` به‌صورت کامنت برای فعلاً، این خروجی را دریافت می‌کنیم:
 
 ```console
 {{#include ../listings/ch15-smart-pointers/listing-15-26/output.txt}}
 ```
 
-The reference count of the `Rc<List>` instances in both `a` and `b` is 2 after
-we change the list in `a` to point to `b`. At the end of `main`, Rust drops the
-variable `b`, which decreases the reference count of the `b` `Rc<List>`
-instance from 2 to 1. The memory that `Rc<List>` has on the heap won’t be
-dropped at this point because its reference count is 1, not 0. Then, Rust drops
-`a`, which decreases the reference count of the `a` `Rc<List>` instance from 2
-to 1 as well. This instance’s memory can’t be dropped either, because the other
-`Rc<List>` instance still refers to it. The memory allocated to the list will
-remain uncollected forever. To visualize this reference cycle, we’ve created
-the diagram in Figure 15-4.
+شمارش reference instanceهای `Rc<List>` در هر دو `a` و `b` پس از تغییر list در `a` برای اشاره به `b` برابر ۲ است. در پایان `main`، راست متغیر `b` را drop می‌کند که شمارش reference instance `Rc<List>` مربوط به `b` را از ۲ به ۱ کاهش می‌دهد. حافظهٔ که `Rc<List>` روی heap دارد در این نقطه drop نمی‌شود زیرا شمارش reference آن ۱ است، نه ۰. سپس راست `a` را drop می‌کند که شمارش reference instance `Rc<List>` مربوط به `a` را نیز از ۲ به ۱ کاهش می‌دهد. حافظهٔ این instance نیز نمی‌تواند drop شود زیرا instance `Rc<List>` دیگر هنوز به آن اشاره می‌کند. حافظه تخصیص‌یافته به list برای همیشه جمع‌آوری‌نشده باقی می‌ماند. برای تجسم این چرخهٔ reference، نموداری در شکل ۱۵-۴ ایجاد کرده‌ایم.
 
 <img alt="A rectangle labeled 'a' that points to a rectangle containing the integer 5. A rectangle labeled 'b' that points to a rectangle containing the integer 10. The rectangle containing 5 points to the rectangle containing 10, and the rectangle containing 10 points back to the rectangle containing 5, creating a cycle." src="img/trpl15-04.svg" class="center" />
 
-<span class="caption">Figure 15-4: A reference cycle of lists `a` and `b`
-pointing to each other</span>
+<span class="caption">شکل ۱۵-۴: یک چرخهٔ reference از لیست‌های `a` و `b` که به یکدیگر اشاره می‌کنند</span>
 
-If you uncomment the last `println!` and run the program, Rust will try to
-print this cycle with `a` pointing to `b` pointing to `a` and so forth until it
-overflows the stack.
+اگر آخرین `println!` را از کامنت خارج کنید و برنامه را اجرا کنید، راست تلاش می‌کند این چرخه را با `a` که به `b` اشاره می‌کند و `b` که به `a` اشاره می‌کند و به همین ترتیب تا زمانی که stack overflow کند چاپ کند.
 
-Compared to a real-world program, the consequences of creating a reference
-cycle in this example aren’t very dire: Right after we create the reference
-cycle, the program ends. However, if a more complex program allocated lots of
-memory in a cycle and held onto it for a long time, the program would use more
-memory than it needed and might overwhelm the system, causing it to run out of
-available memory.
+در مقایسه با یک برنامهٔ دنیای واقعی، پیامدهای ایجاد یک چرخهٔ reference در این مثال چندان وخیم نیست: دقیقاً پس از ایجاد چرخهٔ reference، برنامه پایان می‌یابد. با این حال، اگر یک برنامهٔ پیچیده‌تر مقدار زیادی حافظه در یک چرخه تخصیص دهد و برای مدت طولانی آن را نگه دارد، برنامه از حافظهٔ بیشتری نسبت به نیاز خود استفاده می‌کند و ممکن است سیستم را overwhelm کند و باعث شود حافظهٔ موجود تمام شود.
 
-Creating reference cycles is not easily done, but it’s not impossible either.
-If you have `RefCell<T>` values that contain `Rc<T>` values or similar nested
-combinations of types with interior mutability and reference counting, you must
-ensure that you don’t create cycles; you can’t rely on Rust to catch them.
-Creating a reference cycle would be a logic bug in your program that you should
-use automated tests, code reviews, and other software development practices to
-minimize.
+ایجاد چرخه‌های reference به‌راحتی انجام نمی‌شود، اما غیرممکن هم نیست. اگر مقدارهای `RefCell<T>` داشته باشید که حاوی `Rc<T>` یا ترکیب‌های nested مشابهی از نوع‌ها با interior mutability و شمارش reference باشند، باید مطمئن شوید که چرخه ایجاد نمی‌کنید؛ نمی‌توانید به راست برای گرفتن آن‌ها اعتماد کنید. ایجاد یک چرخهٔ reference یک logic bug در برنامهٔ شما خواهد بود که باید با استفاده از آزمایش‌های خودکار، code reviewها و دیگر رویه‌های توسعهٔ نرم‌افزار به حداقل برسانید.
 
-Another solution for avoiding reference cycles is reorganizing your data
-structures so that some references express ownership and some references don’t.
-As a result, you can have cycles made up of some ownership relationships and
-some non-ownership relationships, and only the ownership relationships affect
-whether or not a value can be dropped. In Listing 15-25, we always want `Cons`
-variants to own their list, so reorganizing the data structure isn’t possible.
-Let’s look at an example using graphs made up of parent nodes and child nodes
-to see when non-ownership relationships are an appropriate way to prevent
-reference cycles.
+راه‌حل دیگری برای جلوگیری از چرخه‌های reference، سازمان‌دهی مجدد ساختارهای دادهٔ شماست تا برخی referenceها مالکیت را بیان کنند و برخی نه. در نتیجه، می‌توانید چرخه‌هایی داشته باشید که از برخی روابط مالکیت و برخی روابط non-ownership تشکیل شده‌اند، و تنها روابط مالکیت بر اینکه یک مقدار بتواند drop شود یا نه تأثیر می‌گذارند. در Listing 15-25، ما همیشه می‌خواهیم variantهای `Cons` مالک list خود باشند، پس سازمان‌دهی مجدد ساختار داده امکان‌پذیر نیست. بیایید به مثالی با استفاده از گراف‌هایی که از nodeهای parent و nodeهای child تشکیل شده‌اند نگاه کنیم تا ببینیم چه زمانی روابط non-ownership روش مناسبی برای جلوگیری از چرخه‌های reference هستند.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="preventing-reference-cycles-turning-an-rct-into-a-weakt"></a>
 
-### Preventing Reference Cycles Using `Weak<T>`
+### جلوگیری از چرخه‌های Reference با استفاده از `Weak<T>`
 
-So far, we’ve demonstrated that calling `Rc::clone` increases the
-`strong_count` of an `Rc<T>` instance, and an `Rc<T>` instance is only cleaned
-up if its `strong_count` is 0. You can also create a weak reference to the
-value within an `Rc<T>` instance by calling `Rc::downgrade` and passing a
-reference to the `Rc<T>`. *Strong references* are how you can share ownership
-of an `Rc<T>` instance. *Weak references* don’t express an ownership
-relationship, and their count doesn’t affect when an `Rc<T>` instance is
-cleaned up. They won’t cause a reference cycle, because any cycle involving
-some weak references will be broken once the strong reference count of values
-involved is 0.
+تا اینجا، نشان دادیم که فراخوانی `Rc::clone` شمارش `strong_count` یک instance `Rc<T>` را افزایش می‌دهد، و یک instance `Rc<T>` تنها وقتی پاک می‌شود که `strong_count` آن ۰ باشد. می‌توانید با فراخوانی `Rc::downgrade` و ارسال یک reference به `Rc<T>`، یک weak reference به مقدار درون یک instance `Rc<T>` نیز ایجاد کنید. _Strong referenceها_ راهی هستند که می‌توانید مالکیت shared یک instance `Rc<T>` را داشته باشید. _Weak referenceها_ یک رابطهٔ مالکیت را بیان نمی‌کنند، و شمارش آن‌ها بر اینکه یک instance `Rc<T>` چه زمانی پاک می‌شود تأثیر نمی‌گذارد. آن‌ها باعث چرخهٔ reference نمی‌شوند، زیرا هر چرخه‌ای که شامل برخی weak referenceها باشد، به محض اینکه شمارش strong reference مقدارهای درگیر ۰ شود شکسته می‌شود.
 
-When you call `Rc::downgrade`, you get a smart pointer of type `Weak<T>`.
-Instead of increasing the `strong_count` in the `Rc<T>` instance by 1, calling
-`Rc::downgrade` increases the `weak_count` by 1. The `Rc<T>` type uses
-`weak_count` to keep track of how many `Weak<T>` references exist, similar to
-`strong_count`. The difference is the `weak_count` doesn’t need to be 0 for the
-`Rc<T>` instance to be cleaned up.
+وقتی `Rc::downgrade` را فراخوانی می‌کنید، یک smart pointer از نوع `Weak<T>` دریافت می‌کنید. به جای افزایش `strong_count` در instance `Rc<T>` به اندازهٔ ۱، فراخوانی `Rc::downgrade` شمارش `weak_count` را به اندازهٔ ۱ افزایش می‌دهد. نوع `Rc<T>` از `weak_count` برای پیگیری اینکه چند reference `Weak<T>` وجود دارند استفاده می‌کند، مشابه `strong_count`. تفاوت این است که `weak_count` برای پاک شدن instance `Rc<T>` نیازی ندارد ۰ باشد.
 
-Because the value that `Weak<T>` references might have been dropped, to do
-anything with the value that a `Weak<T>` is pointing to you must make sure the
-value still exists. Do this by calling the `upgrade` method on a `Weak<T>`
-instance, which will return an `Option<Rc<T>>`. You’ll get a result of `Some`
-if the `Rc<T>` value has not been dropped yet and a result of `None` if the
-`Rc<T>` value has been dropped. Because `upgrade` returns an `Option<Rc<T>>`,
-Rust will ensure that the `Some` case and the `None` case are handled, and
-there won’t be an invalid pointer.
+از آنجا که مقداری که `Weak<T>` به آن اشاره می‌کند ممکن است drop شده باشد، برای انجام هر کاری با مقداری که یک `Weak<T>` به آن اشاره دارد باید مطمئن شوید مقدار هنوز وجود دارد. این کار را با فراخوانی متد `upgrade` روی یک instance `Weak<T>` انجام می‌دهید، که یک `Option<Rc<T>>` برمی‌گرداند. اگر مقدار `Rc<T>` هنوز drop نشده باشد نتیجهٔ `Some` و اگر مقدار `Rc<T>` drop شده باشد نتیجهٔ `None` را دریافت خواهید کرد. از آنجا که `upgrade` یک `Option<Rc<T>>` برمی‌گرداند، راست تضمین می‌کند که case `Some` و case `None` هر دو handle شوند، و هیچ pointer نامعتبری وجود نخواهد داشت.
 
-As an example, rather than using a list whose items know only about the next
-item, we’ll create a tree whose items know about their child items _and_ their
-parent items.
+به‌عنوان یک مثال، به جای استفاده از یک list که itemهای آن تنها دربارهٔ item بعدی می‌دانند، ما یک tree خواهیم ساخت که itemهای آن دربارهٔ child itemهای خود _و_ parent itemهای خود می‌دانند.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="creating-a-tree-data-structure-a-node-with-child-nodes"></a>
 
-#### Creating a Tree Data Structure
+#### ایجاد یک ساختار دادهٔ Tree
 
-To start, we’ll build a tree with nodes that know about their child nodes.
-We’ll create a struct named `Node` that holds its own `i32` value as well as
-references to its child `Node` values:
+برای شروع، ما یک tree با nodeهایی خواهیم ساخت که از child nodeهای خود آگاه‌اند. یک struct به نام `Node` می‌سازیم که مقدار `i32` خود را و همچنین referenceهایی به child `Node` valueهای خود را نگه می‌دارد:
 
 <span class="filename">Filename: src/main.rs</span>
 
@@ -160,17 +78,11 @@ references to its child `Node` values:
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-27/src/main.rs:here}}
 ```
 
-We want a `Node` to own its children, and we want to share that ownership with
-variables so that we can access each `Node` in the tree directly. To do this,
-we define the `Vec<T>` items to be values of type `Rc<Node>`. We also want to
-modify which nodes are children of another node, so we have a `RefCell<T>` in
-`children` around the `Vec<Rc<Node>>`.
+ما می‌خواهیم یک `Node` مالک childهای خود باشد، و می‌خواهیم این مالکیت را با متغیرها share کنیم تا بتوانیم مستقیماً به هر `Node` در tree دسترسی داشته باشیم. برای این کار، itemهای `Vec<T>` را از نوع `Rc<Node>` تعریف می‌کنیم. همچنین می‌خواهیم child nodeهای یک node دیگر را تغییر دهیم، بنابراین `RefCell<T>` را در `children` حول `Vec<Rc<Node>>` قرار می‌دهیم.
 
-Next, we’ll use our struct definition and create one `Node` instance named
-`leaf` with the value `3` and no children, and another instance named `branch`
-with the value `5` and `leaf` as one of its children, as shown in Listing 15-27.
+سپس از تعریف struct خود استفاده می‌کنیم و یک instance `Node` به نام `leaf` با مقدار `3` و بدون childها، و instance دیگری به نام `branch` با مقدار `5` و `leaf` به‌عنوان یکی از childهای آن ایجاد می‌کنیم، همان‌طور که در Listing 15-27 نشان داده شده است.
 
-<Listing number="15-27" file-name="src/main.rs" caption="Creating a `leaf` node with no children and a `branch` node with `leaf` as one of its children">
+<Listing number="15-27" file-name="src/main.rs" caption="ساخت یک node `leaf` بدون child و یک node `branch` با `leaf` به‌عنوان یکی از childهای آن">
 
 ```rust
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-27/src/main.rs:there}}
@@ -178,30 +90,15 @@ with the value `5` and `leaf` as one of its children, as shown in Listing 15-27.
 
 </Listing>
 
-We clone the `Rc<Node>` in `leaf` and store that in `branch`, meaning the
-`Node` in `leaf` now has two owners: `leaf` and `branch`. We can get from
-`branch` to `leaf` through `branch.children`, but there’s no way to get from
-`leaf` to `branch`. The reason is that `leaf` has no reference to `branch` and
-doesn’t know they’re related. We want `leaf` to know that `branch` is its
-parent. We’ll do that next.
+ما `Rc<Node>` در `leaf` را clone می‌کنیم و آن را در `branch` ذخیره می‌کنیم، به این معنی که `Node` در `leaf` اکنون دو مالک دارد: `leaf` و `branch`. ما می‌توانیم از `branch` به `leaf` از طریق `branch.children` برسیم، اما راهی برای رسیدن از `leaf` به `branch` وجود ندارد. دلیل این است که `leaf` هیچ referenceی به `branch` ندارد و نمی‌داند که مرتبط‌اند. ما می‌خواهیم `leaf` بداند که `branch` parent آن است. این کار را در مرحلهٔ بعد انجام می‌دهیم.
 
-#### Adding a Reference from a Child to Its Parent
+#### اضافه کردن یک Reference از یک Child به Parent آن
 
-To make the child node aware of its parent, we need to add a `parent` field to
-our `Node` struct definition. The trouble is in deciding what the type of
-`parent` should be. We know it can’t contain an `Rc<T>`, because that would
-create a reference cycle with `leaf.parent` pointing to `branch` and
-`branch.children` pointing to `leaf`, which would cause their `strong_count`
-values to never be 0.
+برای آگاه کردن child node از parent خود، باید یک فیلد `parent` به تعریف struct `Node` خود اضافه کنیم. مشکل در تصمیم‌گیری دربارهٔ نوع `parent` است. می‌دانیم نمی‌تواند حاوی `Rc<T>` باشد، زیرا این کار یک چرخهٔ reference با `leaf.parent` که به `branch` اشاره می‌کند و `branch.children` که به `leaf` اشاره می‌کند ایجاد می‌کند، که باعث می‌شود مقدارهای `strong_count` آن‌ها هرگز ۰ نشوند.
 
-Thinking about the relationships another way, a parent node should own its
-children: If a parent node is dropped, its child nodes should be dropped as
-well. However, a child should not own its parent: If we drop a child node, the
-parent should still exist. This is a case for weak references!
+با فکر کردن به روابط به شیوهٔ دیگر، یک parent node باید childهای خود را مالک باشد: اگر یک parent node drop شود، child nodeهای آن نیز باید drop شوند. با این حال، یک child نباید parent خود را مالک باشد: اگر یک child node را drop کنیم، parent باید هنوز وجود داشته باشد. این موردی برای weak referenceهاست!
 
-So, instead of `Rc<T>`, we’ll make the type of `parent` use `Weak<T>`,
-specifically a `RefCell<Weak<Node>>`. Now our `Node` struct definition looks
-like this:
+پس به جای `Rc<T>`، نوع `parent` را `Weak<T>` می‌کنیم، به‌طور خاص یک `RefCell<Weak<Node>>`. حالا تعریف struct `Node` ما به این شکل است:
 
 <span class="filename">Filename: src/main.rs</span>
 
@@ -209,11 +106,9 @@ like this:
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-28/src/main.rs:here}}
 ```
 
-A node will be able to refer to its parent node but doesn’t own its parent. In
-Listing 15-28, we update `main` to use this new definition so that the `leaf`
-node will have a way to refer to its parent, `branch`.
+یک node می‌تواند به parent node خود اشاره کند اما parent خود را مالک نیست. در Listing 15-28، ما `main` را با استفاده از این تعریف جدید به‌روزرسانی می‌کنیم تا `leaf` node راهی برای اشاره به parent خود، `branch`، داشته باشد.
 
-<Listing number="15-28" file-name="src/main.rs" caption="A `leaf` node with a weak reference to its parent node, `branch`">
+<Listing number="15-28" file-name="src/main.rs" caption="یک node `leaf` با یک weak reference به parent node خود، `branch`">
 
 ```rust
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-28/src/main.rs:there}}
@@ -221,30 +116,17 @@ node will have a way to refer to its parent, `branch`.
 
 </Listing>
 
-Creating the `leaf` node looks similar to Listing 15-27 with the exception of
-the `parent` field: `leaf` starts out without a parent, so we create a new,
-empty `Weak<Node>` reference instance.
+ساخت node `leaf` شبیه Listing 15-27 است با این استثناء که فیلد `parent`: `leaf` در ابتدا بدون parent شروع می‌کند، بنابراین یک instance جدید و خالی `Weak<Node>` reference ایجاد می‌کنیم.
 
-At this point, when we try to get a reference to the parent of `leaf` by using
-the `upgrade` method, we get a `None` value. We see this in the output from the
-first `println!` statement:
+در این نقطه، وقتی تلاش می‌کنیم با استفاده از متد `upgrade` referenceی به parent `leaf` به‌دست آوریم، مقدار `None` دریافت می‌کنیم. ما این را در خروجی اولین دستور `println!` می‌بینیم:
 
 ```text
 leaf parent = None
 ```
 
-When we create the `branch` node, it will also have a new `Weak<Node>`
-reference in the `parent` field because `branch` doesn’t have a parent node. We
-still have `leaf` as one of the children of `branch`. Once we have the `Node`
-instance in `branch`, we can modify `leaf` to give it a `Weak<Node>` reference
-to its parent. We use the `borrow_mut` method on the `RefCell<Weak<Node>>` in
-the `parent` field of `leaf`, and then we use the `Rc::downgrade` function to
-create a `Weak<Node>` reference to `branch` from the `Rc<Node>` in `branch`.
+وقتی node `branch` را می‌سازیم، آن نیز یک reference جدید `Weak<Node>` در فیلد `parent` خواهد داشت زیرا `branch` parent node ندارد. هنوز `leaf` یکی از childهای `branch` است. وقتی instance `Node` را در `branch` داریم، می‌توانیم `leaf` را تغییر دهیم تا یک reference `Weak<Node>` به parent خود بدهد. ما از متد `borrow_mut` روی `RefCell<Weak<Node>>` در فیلد `parent` `leaf` استفاده می‌کنیم، و سپس از تابع `Rc::downgrade` برای ایجاد یک reference `Weak<Node>` به `branch` از `Rc<Node>` در `branch` استفاده می‌کنیم.
 
-When we print the parent of `leaf` again, this time we’ll get a `Some` variant
-holding `branch`: Now `leaf` can access its parent! When we print `leaf`, we
-also avoid the cycle that eventually ended in a stack overflow like we had in
-Listing 15-26; the `Weak<Node>` references are printed as `(Weak)`:
+وقتی parent `leaf` را دوباره چاپ می‌کنیم، این بار یک variant `Some` حاوی `branch` دریافت خواهیم کرد: اکنون `leaf` می‌تواند به parent خود دسترسی داشته باشد! وقتی `leaf` را چاپ می‌کنیم، همچنین از چرخه‌ای که در نهایت به stack overflow ختم شد مانند Listing 15-26 جلوگیری می‌کنیم؛ referenceهای `Weak<Node>` به‌صورت `(Weak)` چاپ می‌شوند:
 
 ```text
 leaf parent = Some(Node { value: 5, parent: RefCell { value: (Weak) },
@@ -252,19 +134,13 @@ children: RefCell { value: [Node { value: 3, parent: RefCell { value: (Weak) },
 children: RefCell { value: [] } }] } })
 ```
 
-The lack of infinite output indicates that this code didn’t create a reference
-cycle. We can also tell this by looking at the values we get from calling
-`Rc::strong_count` and `Rc::weak_count`.
+عدم وجود خروجی بی‌نهایت نشان می‌دهد که این کد یک چرخهٔ reference ایجاد نکرده است. ما همچنین می‌توانیم این را با نگاه کردن به مقدارهایی که از فراخوانی `Rc::strong_count` و `Rc::weak_count` به‌دست می‌آوریم بگوییم.
 
-#### Visualizing Changes to `strong_count` and `weak_count`
+#### تجسم تغییرات `strong_count` و `weak_count`
 
-Let’s look at how the `strong_count` and `weak_count` values of the `Rc<Node>`
-instances change by creating a new inner scope and moving the creation of
-`branch` into that scope. By doing so, we can see what happens when `branch` is
-created and then dropped when it goes out of scope. The modifications are shown
-in Listing 15-29.
+بیایید نگاهی بیندازیم به اینکه مقدارهای `strong_count` و `weak_count` instanceهای `Rc<Node>` چگونه تغییر می‌کنند با ایجاد یک scope داخلی جدید و انتقال ساخت `branch` به آن scope. با انجام این کار، می‌توانیم ببینیم وقتی `branch` ساخته می‌شود و سپس وقتی از scope خارج می‌شود drop می‌شود چه اتفاقی می‌افتد. تغییرات در Listing 15-29 نشان داده شده‌اند.
 
-<Listing number="15-29" file-name="src/main.rs" caption="Creating `branch` in an inner scope and examining strong and weak reference counts">
+<Listing number="15-29" file-name="src/main.rs" caption="ساخت `branch` در یک scope داخلی و بررسی شمارش referenceهای strong و weak">
 
 ```rust
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-29/src/main.rs:here}}
@@ -272,52 +148,22 @@ in Listing 15-29.
 
 </Listing>
 
-After `leaf` is created, its `Rc<Node>` has a strong count of 1 and a weak
-count of 0. In the inner scope, we create `branch` and associate it with
-`leaf`, at which point when we print the counts, the `Rc<Node>` in `branch`
-will have a strong count of 1 and a weak count of 1 (for `leaf.parent` pointing
-to `branch` with a `Weak<Node>`). When we print the counts in `leaf`, we’ll see
-it will have a strong count of 2 because `branch` now has a clone of the
-`Rc<Node>` of `leaf` stored in `branch.children` but will still have a weak
-count of 0.
+پس از ساخته شدن `leaf`، `Rc<Node>` آن یک strong count برابر ۱ و یک weak count برابر ۰ دارد. در scope داخلی، ما `branch` را می‌سازیم و آن را با `leaf` مرتبط می‌کنیم، در آن نقطه وقتی countها را چاپ می‌کنیم، `Rc<Node>` در `branch` یک strong count برابر ۱ و یک weak count برابر ۱ (برای `leaf.parent` که به `branch` با یک `Weak<Node>` اشاره می‌کند) خواهد داشت. وقتی countها را در `leaf` چاپ می‌کنیم، می‌بینیم strong count آن برابر ۲ خواهد بود زیرا `branch` اکنون یک clone از `Rc<Node>` مربوط به `leaf` را در `branch.children` ذخیره می‌کند اما weak count آن همچنان ۰ خواهد بود.
 
-When the inner scope ends, `branch` goes out of scope and the strong count of
-the `Rc<Node>` decreases to 0, so its `Node` is dropped. The weak count of 1
-from `leaf.parent` has no bearing on whether or not `Node` is dropped, so we
-don’t get any memory leaks!
+وقتی scope داخلی پایان می‌یابد، `branch` از scope خارج می‌شود و strong count `Rc<Node>` به ۰ کاهش می‌یابد، بنابراین `Node` آن drop می‌شود. weak count برابر ۱ از `leaf.parent` هیچ تأثیری بر اینکه آیا `Node` drop می‌شود یا نه ندارد، پس هیچ memory leakی نداریم!
 
-If we try to access the parent of `leaf` after the end of the scope, we’ll get
-`None` again. At the end of the program, the `Rc<Node>` in `leaf` has a strong
-count of 1 and a weak count of 0 because the variable `leaf` is now the only
-reference to the `Rc<Node>` again.
+اگر تلاش کنیم پس از پایان scope به parent `leaf` دسترسی داشته باشیم، دوباره `None` دریافت خواهیم کرد. در پایان برنامه، `Rc<Node>` در `leaf` یک strong count برابر ۱ و یک weak count برابر ۰ دارد زیرا متغیر `leaf` اکنون تنها reference به `Rc<Node>` است.
 
-All of the logic that manages the counts and value dropping is built into
-`Rc<T>` and `Weak<T>` and their implementations of the `Drop` trait. By
-specifying that the relationship from a child to its parent should be a
-`Weak<T>` reference in the definition of `Node`, you’re able to have parent
-nodes point to child nodes and vice versa without creating a reference cycle
-and memory leaks.
+همهٔ منطقی که شمارش‌ها و drop کردن مقدار را مدیریت می‌کند در `Rc<T>` و `Weak<T>` و پیاده‌سازی‌های آن‌ها از صفت `Drop` ساخته شده است. با مشخص کردن اینکه رابطهٔ از یک child به parent آن باید یک reference `Weak<T>` در تعریف `Node` باشد، می‌توانید parent nodeها را طوری داشته باشید که به child nodeها اشاره کنند و بالعکس بدون ایجاد یک چرخهٔ reference و memory leak.
 
-## Summary
+## خلاصه
 
-This chapter covered how to use smart pointers to make different guarantees and
-trade-offs from those Rust makes by default with regular references. The
-`Box<T>` type has a known size and points to data allocated on the heap. The
-`Rc<T>` type keeps track of the number of references to data on the heap so
-that the data can have multiple owners. The `RefCell<T>` type with its interior
-mutability gives us a type that we can use when we need an immutable type but
-need to change an inner value of that type; it also enforces the borrowing
-rules at runtime instead of at compile time.
+این فصل پوشش داد چگونه از اشاره‌گرهای هوشمند برای ارائهٔ تضمین‌ها و trade-offهای متفاوت از آنچه راست به‌طور پیش‌فرض با referenceهای معمولی فراهم می‌کند استفاده کنیم. نوع `Box<T>` اندازهٔ شناخته‌شده‌ای دارد و به داده‌ای که روی heap تخصیص داده شده اشاره می‌کند. نوع `Rc<T>` شمارش تعداد referenceها به دادهٔ روی heap را نگه می‌دارد تا داده بتواند چند مالک داشته باشد. نوع `RefCell<T>` با interior mutability خود typeی به ما می‌دهد که وقتی به یک نوع immutable نیاز داریم اما باید یک مقدار داخلی آن نوع را تغییر دهیم می‌توانیم استفاده کنیم؛ همچنین قواعد borrowing را در زمان اجرا به جای زمان کامپایل اعمال می‌کند.
 
-Also discussed were the `Deref` and `Drop` traits, which enable a lot of the
-functionality of smart pointers. We explored reference cycles that can cause
-memory leaks and how to prevent them using `Weak<T>`.
+همچنین صفت‌های `Deref` و `Drop` بحث شدند که بخش زیادی از functionality اشاره‌گرهای هوشمند را فراهم می‌کنند. ما چرخه‌های reference را که می‌توانند memory leak ایجاد کنند و چگونگی جلوگیری از آن‌ها با استفاده از `Weak<T>` را کاوش کردیم.
 
-If this chapter has piqued your interest and you want to implement your own
-smart pointers, check out [“The Rustonomicon”][nomicon] for more useful
-information.
+اگر این فصل علاقهٔ شما را برانگیخته و می‌خواهید اشاره‌گرهای هوشمند خود را پیاده‌سازی کنید، [«The Rustonomicon»][nomicon] را برای اطلاعات بیشتر بررسی کنید.
 
-Next, we’ll talk about concurrency in Rust. You’ll even learn about a few new
-smart pointers.
+بعد، دربارهٔ concurrency در راست صحبت خواهیم کرد. حتی چند اشاره‌گر هوشمند جدید هم یاد خواهید گرفت.
 
 [nomicon]: ../nomicon/index.html

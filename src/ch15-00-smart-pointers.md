@@ -1,46 +1,19 @@
-# Smart Pointers
+# اشاره‌گرهای هوشمند
 
-A pointer is a general concept for a variable that contains an address in
-memory. This address refers to, or “points at,” some other data. The most
-common kind of pointer in Rust is a reference, which you learned about in
-Chapter 4. References are indicated by the `&` symbol and borrow the value they
-point to. They don’t have any special capabilities other than referring to
-data, and they have no overhead.
+اشاره‌گر مفهومی کلی برای متغیری است که آدرسی را در حافظه نگه می‌دارد. این آدرس به دادهٔ دیگری اشاره می‌کند، یا به آن «اشاره دارد». رایج‌ترین نوع اشاره‌گر در راست یک reference است که در فصل ۴ دربارهٔ آن آموختید. referenceها با نماد `&` مشخص می‌شوند و مقداری را که به آن اشاره می‌کنند قرض می‌گیرند. آن‌ها هیچ قابلیت خاصی جز اشاره به داده ندارند و هیچ سرباری هم ندارند.
 
-_Smart pointers_, on the other hand, are data structures that act like a
-pointer but also have additional metadata and capabilities. The concept of
-smart pointers isn’t unique to Rust: Smart pointers originated in C++ and exist
-in other languages as well. Rust has a variety of smart pointers defined in the
-standard library that provide functionality beyond that provided by references.
-To explore the general concept, we’ll look at a couple of different examples of
-smart pointers, including a _reference counting_ smart pointer type. This
-pointer enables you to allow data to have multiple owners by keeping track of
-the number of owners and, when no owners remain, cleaning up the data.
+_اشاره‌گرهای هوشمند_، از سوی دیگر، ساختارهای داده‌ای هستند که مانند اشاره‌گر عمل می‌کنند اما metadata و قابلیت‌های اضافی نیز دارند. مفهوم اشاره‌گرهای هوشمند منحصربه‌فرد راست نیست: اشاره‌گرهای هوشمند از C++ آغاز شدند و در زبان‌های دیگر نیز وجود دارند. راست مجموعه‌ای از اشاره‌گرهای هوشمند تعریف‌شده در کتابخانهٔ استاندارد دارد که کارکردی فراتر از آنچه referenceها فراهم می‌کنند ارائه می‌دهند. برای کاوش مفهوم کلی، به چند مثال متفاوت از اشاره‌گرهای هوشمند نگاه می‌کنیم، از جمله یک نوع اشاره‌گر هوشمند _شمارش reference_. این اشاره‌گر به شما امکان می‌دهد داده را چند مالک داشته باشد با پیگیری تعداد مالکان و، وقتی هیچ مالکی باقی نماند، پاکسازی داده.
 
-In Rust, with its concept of ownership and borrowing, there is an additional
-difference between references and smart pointers: While references only borrow
-data, in many cases smart pointers _own_ the data they point to.
+در راست، با مفهوم مالکیت و قرض‌گیری آن، تفاوت اضافی‌ای میان referenceها و اشاره‌گرهای هوشمند وجود دارد: در حالی که referenceها تنها داده را قرض می‌گیرند، در بسیاری از موارد اشاره‌گرهای هوشمند دادهٔ خود را _مالک_ هستند.
 
-Smart pointers are usually implemented using structs. Unlike an ordinary
-struct, smart pointers implement the `Deref` and `Drop` traits. The `Deref`
-trait allows an instance of the smart pointer struct to behave like a reference
-so that you can write your code to work with either references or smart
-pointers. The `Drop` trait allows you to customize the code that’s run when an
-instance of the smart pointer goes out of scope. In this chapter, we’ll discuss
-both of these traits and demonstrate why they’re important to smart pointers.
+اشاره‌گرهای هوشمند معمولاً با استفاده از structها پیاده‌سازی می‌شوند. برخلاف struct معمولی، اشاره‌گرهای هوشمند صفت‌های `Deref` و `Drop` را پیاده‌سازی می‌کنند. صفت `Deref` به نمونه‌ای از struct اشاره‌گر هوشمند امکان می‌دهد مانند reference رفتار کند تا بتوانید کد خود را طوری بنویسید که هم با referenceها و هم با اشاره‌گرهای هوشمند کار کند. صفت `Drop` به شما امکان می‌دهد کدی را که هنگام خارج شدن نمونهٔ اشاره‌گر هوشمند از scope اجرا می‌شود سفارشی کنید. در این فصل، هر دو این صفت‌ها را بررسی می‌کنیم و نشان می‌دهیم چرا برای اشاره‌گرهای هوشمند مهم‌اند.
 
-Given that the smart pointer pattern is a general design pattern used
-frequently in Rust, this chapter won’t cover every existing smart pointer. Many
-libraries have their own smart pointers, and you can even write your own. We’ll
-cover the most common smart pointers in the standard library:
+از آنجا که الگوی اشاره‌گر هوشمند الگوی طراحی کلی‌ای است که در راست بسیار به‌کار می‌رود، این فصل هر اشاره‌گر هوشمند موجود را پوشش نمی‌دهد. بسیاری از کتابخانه‌ها اشاره‌گرهای هوشمند خود را دارند و حتی می‌توانید خودتان بنویسید. ما رایج‌ترین اشاره‌گرهای هوشمند در کتابخانهٔ استاندارد را پوشش می‌دهیم:
 
-- `Box<T>`, for allocating values on the heap
-- `Rc<T>`, a reference counting type that enables multiple ownership
-- `Ref<T>` and `RefMut<T>`, accessed through `RefCell<T>`, a type that enforces
-  the borrowing rules at runtime instead of compile time
+- `Box<T>`، برای تخصیص مقادیر روی heap
+- `Rc<T>`، نوعی شمارش reference که مالکیت چندگانه را فعال می‌کند
+- `Ref<T>` و `RefMut<T>`، که از طریق `RefCell<T>` در دسترس‌اند، نوعی که قوانین قرض‌گیری را در زمان اجرا به جای زمان کامپایل اعمال می‌کند
 
-In addition, we’ll cover the _interior mutability_ pattern where an immutable
-type exposes an API for mutating an interior value. We’ll also discuss
-reference cycles: how they can leak memory and how to prevent them.
+علاوه بر این، الگوی _تغییرپذیری داخلی_ را پوشش می‌دهیم که در آن نوع تغییرناپذیر API‌ای برای تغییر مقدار داخلی expose می‌کند. همچنین دربارهٔ چرخه‌های reference بحث می‌کنیم: اینکه چگونه می‌توانند حافظه leak کنند و چگونه از آن‌ها جلوگیری کنیم.
 
-Let’s dive in!
+بیایید شروع کنیم!
