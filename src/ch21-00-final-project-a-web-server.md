@@ -1,41 +1,25 @@
-# Final Project: Building a Multithreaded Web Server
+# پروژهٔ نهایی: ساخت یک وب‌سرور چندنخی
 
-It’s been a long journey, but we’ve reached the end of the book. In this
-chapter, we’ll build one more project together to demonstrate some of the
-concepts we covered in the final chapters, as well as recap some earlier
-lessons.
+سفری طولانی بود، اما به پایان کتاب رسیده‌ایم. در این فصل یک پروژهٔ دیگر را با هم انجام می‌دهیم تا برخی از مفاهیمی را که در فصل‌های پایانی پوشش دادیم نشان دهیم و همچنین برخی درس‌های پیشین را مرور کنیم.
 
-For our final project, we’ll make a web server that says “Hello!” and looks like
-Figure 21-1 in a web browser.
+برای پروژهٔ نهایی‌مان، وب‌سروری می‌سازیم که می‌گوید «Hello!» و در یک مرورگر وب شبیه شکل ۲۱-۱ به نظر می‌رسد.
 
-Here is our plan for building the web server:
+این طرح ما برای ساخت وب‌سرور است:
 
-1. Learn a bit about TCP and HTTP.
-2. Listen for TCP connections on a socket.
-3. Parse a small number of HTTP requests.
-4. Create a proper HTTP response.
-5. Improve the throughput of our server with a thread pool.
+1. کمی دربارهٔ TCP و HTTP بیاموزیم.
+2. روی یک سوکت به اتصال‌های TCP گوش دهیم.
+3. تعداد کمی از درخواست‌های HTTP را تحلیل کنیم.
+4. یک پاسخ HTTP مناسب ایجاد کنیم.
+5. با یک thread pool توان عملیاتی سرورمان را بهبود بخشیم.
 
 <img alt="Screenshot of a web browser visiting the address 127.0.0.1:8080 displaying a webpage with the text content “Hello! Hi from Rust”" src="img/trpl21-01.png" class="center" style="width: 50%;" />
 
-<span class="caption">Figure 21-1: Our final shared project</span>
+<span class="caption">شکل ۲۱-۱: آخرین پروژهٔ مشترک ما</span>
 
-Before we get started, we should mention two details. First, the method we’ll
-use won’t be the best way to build a web server with Rust. Community members
-have published a number of production-ready crates available at
-[crates.io](https://crates.io/) that provide more complete web server and
-thread pool implementations than we’ll build. However, our intention in this
-chapter is to help you learn, not to take the easy route. Because Rust is a
-systems programming language, we can choose the level of abstraction we want to
-work with and can go to a lower level than is possible or practical in other
-languages.
+پیش از شروع، باید دو جزئیات را ذکر کنیم. اول، روشی که استفاده خواهیم کرد بهترین راه برای ساخت یک وب‌سرور با راست نیست. اعضای جامعه تعدادی crate آمادهٔ تولید منتشر کرده‌اند که در [crates.io](https://crates.io/) موجودند و پیاده‌سازی‌های کامل‌تری از وب‌سرور و thread pool ارائه می‌دهند از آنچه ما می‌سازیم. با این حال، هدف ما در این فصل کمک به یادگیری شماست، نه انتخاب مسیر آسان. چون راست یک زبان برنامه‌نویسی سیستمی است، می‌توانیم سطح انتزاعی را که می‌خواهیم با آن کار کنیم انتخاب کنیم و می‌توانیم به سطحی پایین‌تر از آنچه در دیگر زبان‌ها ممکن یا عملی است برویم.
 
-Second, we will not be using async and await here. Building a thread pool is a
-big enough challenge on its own, without adding in building an async runtime!
-However, we will note how async and await might be applicable to some of the
-same problems we will see in this chapter. Ultimately, as we noted back in
-Chapter 17, many async runtimes use thread pools for managing their work.
+دوم، ما اینجا از async و await استفاده نخواهیم کرد. ساخت یک thread pool خود چالشی بزرگ است، بدون آنکه ساخت یک async runtime را نیز به آن اضافه کنیم! با این حال، اشاره خواهیم کرد که async و await چگونه ممکن است در برخی از مسائل مشابهی که در این فصل می‌بینیم کاربرد داشته باشند. در نهایت، همان‌طور که در فصل ۱۷ اشاره کردیم، بسیاری از async runtimeها از thread pool برای مدیریت کار خود استفاده می‌کنند.
 
-We’ll therefore write the basic HTTP server and thread pool manually so that
-you can learn the general ideas and techniques behind the crates you might use
-in the future.
+بنابراین وب‌سرور و thread pool پایه را دستی می‌نویسیم تا بتوانید ایده‌ها و تکنیک‌های کلی پشت crateهایی را که ممکن است در آینده استفاده کنید بیاموزید.
+" filePath">
+/home/alireza/RustProjects/magic-rust-book/src/ch21-00-final-project-a-web-server.md
