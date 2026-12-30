@@ -1,62 +1,33 @@
-## Shared-State Concurrency
+## همزمانی با حالت اشتراکی
 
-Message passing is a fine way to handle concurrency, but it’s not the only way.
-Another method would be for multiple threads to access the same shared data.
-Consider this part of the slogan from the Go language documentation again: “Do
-not communicate by sharing memory.”
+ارسال پیام روش خوبی برای مدیریت همزمانی است، اما تنها روش نیست. روش دیگر آن است که چندین thread به دادهٔ اشتراکی مشترک دسترسی داشته باشند. بخشی از شعار مستندات زبان Go را دوباره در نظر بگیرید: «با اشتراک‌گذاری حافظه ارتباط برقرار نکنید.»
 
-What would communicating by sharing memory look like? In addition, why would
-message-passing enthusiasts caution not to use memory sharing?
+ارتباط برقرار کردن از طریق اشتراک‌گذاری حافظه چه شکلی خواهد داشت؟ و علاوه بر آن، چرا علاقه‌مندان به ارسال پیام دربارهٔ استفاده نکردن از اشتراک‌گذاری حافظه هشدار می‌دهند؟
 
-In a way, channels in any programming language are similar to single ownership
-because once you transfer a value down a channel, you should no longer use that
-value. Shared-memory concurrency is like multiple ownership: Multiple threads
-can access the same memory location at the same time. As you saw in Chapter 15,
-where smart pointers made multiple ownership possible, multiple ownership can
-add complexity because these different owners need managing. Rust’s type system
-and ownership rules greatly assist in getting this management correct. For an
-example, let’s look at mutexes, one of the more common concurrency primitives
-for shared memory.
+به یک معنا، channelها در هر زبان برنامه‌نویسی شبیه به مالکیت یگانه هستند، زیرا وقتی مقداری را در یک channel منتقل می‌کنید، دیگر نباید از آن مقدار استفاده کنید. همزمانی حافظهٔ اشتراکی شبیه به مالکیت چندگانه است: چندین thread می‌توانند هم‌زمان به یک مکان حافظهٔ مشترک دسترسی داشته باشند. همان‌طور که در فصل ۱۵ دیدید، جایی که smart pointerها مالکیت چندگانه را ممکن کردند، مالکیت چندگانه می‌تواند پیچیدگی اضافه کند، زیرا این مالکان مختلف نیاز به مدیریت دارند. سیستم نوع راست و قواعد مالکیت بسیار کمک می‌کنند تا این مدیریت به‌درستی انجام شود. برای مثال، بیایید به mutexها نگاه کنیم که یکی از primitiveهای همزمانی رایج برای حافظهٔ اشتراکی هستند.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="using-mutexes-to-allow-access-to-data-from-one-thread-at-a-time"></a>
 
-### Controlling Access with Mutexes
+### کنترل دسترسی با Mutexها
 
-_Mutex_ is an abbreviation for _mutual exclusion_, as in a mutex allows only
-one thread to access some data at any given time. To access the data in a
-mutex, a thread must first signal that it wants access by asking to acquire the
-mutex’s lock. The _lock_ is a data structure that is part of the mutex that
-keeps track of who currently has exclusive access to the data. Therefore, the
-mutex is described as _guarding_ the data it holds via the locking system.
+_Mutex_ مخفف _mutual exclusion_ (استثنای متقابل) است، یعنی یک mutex در هر زمان فقط به یک thread اجازه می‌دهد به برخی داده‌ها دسترسی داشته باشد. برای دسترسی به داده‌های داخل یک mutex، یک thread ابتدا باید با درخواست برای دریافت lock mutex نشان دهد که می‌خواهد دسترسی داشته باشد. _lock_ یک ساختار داده است که بخشی از mutex است و پیگیری می‌کند چه کسی در حال حاضر دسترسی انحصاری به داده را دارد. بنابراین، mutex با سیستم قفل‌کردن داده‌هایی را که نگه می‌دارد _محافظت_ می‌کند.
 
-Mutexes have a reputation for being difficult to use because you have to
-remember two rules:
+Mutexها به این شهرت دارند که استفاده از آن‌ها دشوار است، زیرا باید دو قاعده را به خاطر بسپارید:
 
-1. You must attempt to acquire the lock before using the data.
-2. When you’re done with the data that the mutex guards, you must unlock the
-   data so that other threads can acquire the lock.
+1. پیش از استفاده از داده باید تلاش کنید lock را دریافت کنید.
+2. وقتی کارتان با داده‌ای که mutex آن را محافظت می‌کند تمام شد، باید داده را unlock کنید تا threadهای دیگر بتوانند lock را دریافت کنند.
 
-For a real-world metaphor for a mutex, imagine a panel discussion at a
-conference with only one microphone. Before a panelist can speak, they have to
-ask or signal that they want to use the microphone. When they get the
-microphone, they can talk for as long as they want to and then hand the
-microphone to the next panelist who requests to speak. If a panelist forgets to
-hand the microphone off when they’re finished with it, no one else is able to
-speak. If management of the shared microphone goes wrong, the panel won’t work
-as planned!
+برای یک استعارهٔ دنیای واقعی از mutex، یک بحث پنلی در یک همایش با تنها یک میکروفون را تصور کنید. پیش از آنکه یکی از سخنرانان بتواند صحبت کند، باید بخواهد یا نشان دهد که می‌خواهد از میکروفون استفاده کند. وقتی میکروفون را دریافت می‌کند، می‌تواند هر چقدر که می‌خواهد صحبت کند و سپس آن را به سخنران بعدی که درخواست صحبت دارد بدهد. اگر یکی از سخنرانان هنگام پایان کار فراموش کند میکروفون را واگذار کند، هیچ‌کس دیگر نمی‌تواند صحبت کند. اگر مدیریت میکروفون اشتراکی اشتباه پیش برود، پنل طبق برنامه کار نخواهد کرد!
 
-Management of mutexes can be incredibly tricky to get right, which is why so
-many people are enthusiastic about channels. However, thanks to Rust’s type
-system and ownership rules, you can’t get locking and unlocking wrong.
+مدیریت mutexها می‌تواند بسیار دشوار باشد که درست انجام شود، و همین دلیلی است که بسیاری از مردم به channelها علاقه‌مند هستند. با این حال، به لطف سیستم نوع و قواعد مالکیت راست، نمی‌توانید قفل‌کردن و unlock کردن را اشتباه انجام دهید.
 
-#### The API of `Mutex<T>`
+#### API مربوط به `Mutex<T>`
 
-As an example of how to use a mutex, let’s start by using a mutex in a
-single-threaded context, as shown in Listing 16-12.
+به‌عنوان مثالی از نحوهٔ استفاده از یک mutex، بیایید با استفاده از یک mutex در یک context تک-thread شروع کنیم، همان‌طور که در Listing 16-12 نشان داده شده است.
 
-<Listing number="16-12" file-name="src/main.rs" caption="Exploring the API of `Mutex<T>` in a single-threaded context for simplicity">
+<Listing number="16-12" file-name="src/main.rs" caption="بررسی API مربوط به `Mutex<T>` در یک context تک-thread برای سادگی">
 
 ```rust
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-12/src/main.rs}}
@@ -64,46 +35,25 @@ single-threaded context, as shown in Listing 16-12.
 
 </Listing>
 
-As with many types, we create a `Mutex<T>` using the associated function `new`.
-To access the data inside the mutex, we use the `lock` method to acquire the
-lock. This call will block the current thread so that it can’t do any work
-until it’s our turn to have the lock.
+مانند بسیاری از نوع‌ها، ما یک `Mutex<T>` را با استفاده از تابع مرتبط `new` می‌سازیم. برای دسترسی به داده‌های داخل mutex، از متد `lock` برای دریافت lock استفاده می‌کنیم. این فراخوانی thread فعلی را block می‌کند تا نتواند کاری انجام دهد تا نوبت ما برای داشتن lock برسد.
 
-The call to `lock` would fail if another thread holding the lock panicked. In
-that case, no one would ever be able to get the lock, so we’ve chosen to
-`unwrap` and have this thread panic if we’re in that situation.
+فراخوانی `lock` در صورتی که thread دیگری که lock را نگه داشته panic کرده باشد شکست می‌خورد. در آن صورت هیچ‌کس هرگز نمی‌تواند lock را بگیرد، بنابراین ما `unwrap` را انتخاب کرده‌ایم تا اگر در آن وضعیت هستیم این thread panic کند.
 
-After we’ve acquired the lock, we can treat the return value, named `num` in
-this case, as a mutable reference to the data inside. The type system ensures
-that we acquire a lock before using the value in `m`. The type of `m` is
-`Mutex<i32>`, not `i32`, so we _must_ call `lock` to be able to use the `i32`
-value. We can’t forget; the type system won’t let us access the inner `i32`
-otherwise.
+پس از دریافت lock، می‌توانیم مقدار برگشتی، که در این مورد `num` نامیده شده، را به‌عنوان یک mutable reference به داده‌های داخل در نظر بگیریم. سیستم نوع تضمین می‌کند که پیش از استفاده از مقدار داخل `m` lock را دریافت می‌کنیم. نوع `m` برابر با `Mutex<i32>` است، نه `i32`، بنابراین برای استفاده از مقدار `i32` _باید_ `lock` را فرامی‌خوانیم. نمی‌توانیم فراموش کنیم؛ در غیر این صورت سیستم نوع اجازهٔ دسترسی به `i32` داخلی را نمی‌دهد.
 
-The call to `lock` returns a type called `MutexGuard`, wrapped in a
-`LockResult` that we handled with the call to `unwrap`. The `MutexGuard` type
-implements `Deref` to point at our inner data; the type also has a `Drop`
-implementation that releases the lock automatically when a `MutexGuard` goes
-out of scope, which happens at the end of the inner scope. As a result, we
-don’t risk forgetting to release the lock and blocking the mutex from being
-used by other threads because the lock release happens automatically.
+فراخوانی `lock` یک نوع به نام `MutexGuard` را برمی‌گرداند که درون `LockResult` پیچیده شده و ما آن را با فراخوانی `unwrap` مدیریت کردیم. نوع `MutexGuard` trait `Deref` را پیاده‌سازی می‌کند تا به دادهٔ داخلی ما اشاره کند؛ این نوع همچنین یک پیاده‌سازی `Drop` دارد که وقتی یک `MutexGuard` از scope خارج می‌شود، که در پایان scope داخلی رخ می‌دهد، lock را به‌طور خودکار آزاد می‌کند. در نتیجه، چون آزادسازی lock به‌طور خودکار انجام می‌شود، خطر اینکه فراموش کنیم lock را آزاد کنیم و mutex را از استفادهٔ threadهای دیگر باز بداریم وجود ندارد.
 
-After dropping the lock, we can print the mutex value and see that we were able
-to change the inner `i32` to `6`.
+پس از drop کردن lock، می‌توانیم مقدار mutex را چاپ کنیم و ببینیم که توانسته‌ایم `i32` داخلی را به `6` تغییر دهیم.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="sharing-a-mutext-between-multiple-threads"></a>
 
-#### Shared Access to `Mutex<T>`
+#### دسترسی اشتراکی به `Mutex<T>`
 
-Now let’s try to share a value between multiple threads using `Mutex<T>`. We’ll
-spin up 10 threads and have them each increment a counter value by 1, so the
-counter goes from 0 to 10. The example in Listing 16-13 will have a compiler
-error, and we’ll use that error to learn more about using `Mutex<T>` and how
-Rust helps us use it correctly.
+اکنون بیایید تلاش کنیم با استفاده از `Mutex<T>` یک مقدار را بین چندین thread به اشتراک بگذاریم. ۱۰ thread راه‌اندازی می‌کنیم و هر کدام را وامی‌داریم یک مقدار شمارنده را ۱ افزایش دهند، بنابراین شمارنده از ۰ به ۱۰ می‌رسد. مثال در Listing 16-13 یک خطای کامپایل خواهد داشت، و ما از آن خطا برای یادگیری بیشتر دربارهٔ استفاده از `Mutex<T>` و اینکه راست چگونه به ما کمک می‌کند آن را به‌درستی استفاده کنیم بهره خواهیم برد.
 
-<Listing number="16-13" file-name="src/main.rs" caption="Ten threads, each incrementing a counter guarded by a `Mutex<T>`">
+<Listing number="16-13" file-name="src/main.rs" caption="ده thread که هر کدام شمارنده‌ای محافظت‌شده توسط `Mutex<T>` را افزایش می‌دهند">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-13/src/main.rs}}
@@ -111,38 +61,23 @@ Rust helps us use it correctly.
 
 </Listing>
 
-We create a `counter` variable to hold an `i32` inside a `Mutex<T>`, as we did
-in Listing 16-12. Next, we create 10 threads by iterating over a range of
-numbers. We use `thread::spawn` and give all the threads the same closure: one
-that moves the counter into the thread, acquires a lock on the `Mutex<T>` by
-calling the `lock` method, and then adds 1 to the value in the mutex. When a
-thread finishes running its closure, `num` will go out of scope and release the
-lock so that another thread can acquire it.
+ما یک متغیر `counter` برای نگهداری یک `i32` داخل `Mutex<T>` می‌سازیم، همان‌طور که در Listing 16-12 کردیم. سپس با iterate کردن روی یک بازهٔ اعداد ۱۰ thread می‌سازیم. از `thread::spawn` استفاده می‌کنیم و به همهٔ threadها یک closure یکسان می‌دهیم: closureی که `counter` را به thread منتقل می‌کند، با فراخوانی متد `lock` یک lock روی `Mutex<T>` دریافت می‌کند، و سپس ۱ به مقدار داخل mutex اضافه می‌کند. وقتی یک thread اجرای closure خود را پایان می‌دهد، `num` از scope خارج می‌شود و lock را آزاد می‌کند تا thread دیگری بتواند آن را دریافت کند.
 
-In the main thread, we collect all the join handles. Then, as we did in Listing
-16-2, we call `join` on each handle to make sure all the threads finish. At
-that point, the main thread will acquire the lock and print the result of this
-program.
+در thread اصلی، همهٔ join handleها را جمع‌آوری می‌کنیم. سپس، همان‌طور که در Listing 16-2 کردیم، روی هر handle متد `join` را فرامی‌خوانیم تا مطمئن شویم همهٔ threadها پایان می‌یابند. در آن نقطه، thread اصلی lock را دریافت کرده و نتیجهٔ این برنامه را چاپ می‌کند.
 
-We hinted that this example wouldn’t compile. Now let’s find out why!
+ما تلویحاً گفتیم این مثال کامپایل نخواهد شد. اکنون بیایید بفهمیم چرا!
 
 ```console
 {{#include ../listings/ch16-fearless-concurrency/listing-16-13/output.txt}}
 ```
 
-The error message states that the `counter` value was moved in the previous
-iteration of the loop. Rust is telling us that we can’t move the ownership of
-lock `counter` into multiple threads. Let’s fix the compiler error with the
-multiple-ownership method we discussed in Chapter 15.
+پیام خطا بیان می‌کند که مقدار `counter` در iteration قبلی حلقه move شده است. راست به ما می‌گوید که نمی‌توانیم مالکیت lock `counter` را به چندین thread منتقل کنیم. بیایید خطای کامپایل را با روش مالکیت چندگانه‌ای که در فصل ۱۵ بحث کردیم برطرف کنیم.
 
-#### Multiple Ownership with Multiple Threads
+#### مالکیت چندگانه با چندین thread
 
-In Chapter 15, we gave a value to multiple owners by using the smart pointer
-`Rc<T>` to create a reference-counted value. Let’s do the same here and see
-what happens. We’ll wrap the `Mutex<T>` in `Rc<T>` in Listing 16-14 and clone
-the `Rc<T>` before moving ownership to the thread.
+در فصل ۱۵، با استفاده از smart pointer `Rc<T>` برای ساخت یک مقدار reference-counted، یک مقدار را به چندین مالک دادیم. بیایید همین کار را اینجا انجام دهیم و ببینیم چه می‌شود. در Listing 16-14 `Mutex<T>` را در `Rc<T>` می‌پیچیم و پیش از منتقل کردن مالکیت به thread، `Rc<T>` را clone می‌کنیم.
 
-<Listing number="16-14" file-name="src/main.rs" caption="Attempting to use `Rc<T>` to allow multiple threads to own the `Mutex<T>`">
+<Listing number="16-14" file-name="src/main.rs" caption="تلاش برای استفاده از `Rc<T>` برای اینکه چندین thread بتوانند `Mutex<T>` را مالک شوند">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-14/src/main.rs}}
@@ -150,51 +85,25 @@ the `Rc<T>` before moving ownership to the thread.
 
 </Listing>
 
-Once again, we compile and get... different errors! The compiler is teaching us
-a lot:
+باز هم کامپایل می‌کنیم و ... خطاهای متفاوتی می‌گیریم! کامپایلر در حال آموزش بسیاری از چیزها به ما است:
 
 ```console
 {{#include ../listings/ch16-fearless-concurrency/listing-16-14/output.txt}}
 ```
 
-Wow, that error message is very wordy! Here’s the important part to focus on:
-`` `Rc<Mutex<i32>>` cannot be sent between threads safely ``. The compiler is
-also telling us the reason why: `` the trait `Send` is not implemented for
-`Rc<Mutex<i32>>` ``. We’ll talk about `Send` in the next section: It’s one of
-the traits that ensures that the types we use with threads are meant for use in
-concurrent situations.
+وای، این پیام خطا بسیار مفصل است! بخش مهمی که باید روی آن تمرکز کنید این است: `` `Rc<Mutex<i32>>` cannot be sent between threads safely ``. کامپایلر همچنین دلیل آن را به ما می‌گوید: `` the trait `Send` is not implemented for `Rc<Mutex<i32>>` ``. در بخش بعدی دربارهٔ `Send` صحبت خواهیم کرد: این یکی از traitهایی است که تضمین می‌کند نوع‌هایی که با threadها استفاده می‌کنیم برای استفاده در وضعیت‌های همزمان در نظر گرفته شده‌اند.
 
-Unfortunately, `Rc<T>` is not safe to share across threads. When `Rc<T>`
-manages the reference count, it adds to the count for each call to `clone` and
-subtracts from the count when each clone is dropped. But it doesn’t use any
-concurrency primitives to make sure that changes to the count can’t be
-interrupted by another thread. This could lead to wrong counts—subtle bugs that
-could in turn lead to memory leaks or a value being dropped before we’re done
-with it. What we need is a type that is exactly like `Rc<T>`, but that makes
-changes to the reference count in a thread-safe way.
+متأسفانه، `Rc<T>` برای اشتراک‌گذاری بین threadها ایمن نیست. وقتی `Rc<T>` شمارش reference را مدیریت می‌کند، برای هر فراخوانی `clone` به شمارش اضافه می‌کند و وقتی هر clone drop می‌شود از شمارش کم می‌کند. اما از هیچ primitive همزمانی برای اطمینان از اینکه تغییرات شمارش نتوانند توسط thread دیگری وقفه بیابند استفاده نمی‌کند. این می‌تواند به شمارش‌های اشتباه بینجامد—باگ‌های ظریفی که به نوبهٔ خود می‌توانند به نشت حافظه یا drop شدن یک مقدار پیش از اتمام کار ما با آن منجر شوند. چیزی که نیاز داریم یک نوع است که دقیقاً مانند `Rc<T>` باشد، اما تغییرات شمارش reference را به شیوه‌ای thread-safe انجام دهد.
 
-#### Atomic Reference Counting with `Arc<T>`
+#### شمارش reference اتمی با `Arc<T>`
 
-Fortunately, `Arc<T>` _is_ a type like `Rc<T>` that is safe to use in
-concurrent situations. The _a_ stands for _atomic_, meaning it’s an _atomically
-reference-counted_ type. Atomics are an additional kind of concurrency
-primitive that we won’t cover in detail here: See the standard library
-documentation for [`std::sync::atomic`][atomic]<!-- ignore --> for more
-details. At this point, you just need to know that atomics work like primitive
-types but are safe to share across threads.
+خوشبختانه، `Arc<T>` یک نوع مانند `Rc<T>` است که استفاده از آن در وضعیت‌های همزمان ایمن است. _a_ مخفف _atomic_ است، یعنی یک نوع _atomically reference-counted_ (شمارش reference اتمی). Atomics یک نوع دیگر از primitiveهای همزمانی هستند که در اینجا به‌طور مفصل پوشش نمی‌دهیم: برای جزئیات بیشتر به مستندات کتابخانهٔ استاندارد برای [`std::sync::atomic`][atomic]<!-- ignore --> مراجعه کنید. در این نقطه فقط باید بدانید که atomics مانند primitive typeها کار می‌کنند اما برای اشتراک‌گذاری بین threadها ایمن هستند.
 
-You might then wonder why all primitive types aren’t atomic and why standard
-library types aren’t implemented to use `Arc<T>` by default. The reason is that
-thread safety comes with a performance penalty that you only want to pay when
-you really need to. If you’re just performing operations on values within a
-single thread, your code can run faster if it doesn’t have to enforce the
-guarantees atomics provide.
+سپس ممکن است بپرسید چرا همهٔ primitive typeها اتمی نیستند و چرا نوع‌های کتابخانهٔ استاندارد به‌طور پیش‌فرض برای استفاده از `Arc<T>` پیاده‌سازی نشده‌اند. دلیل این است که ایمنی thread با یک جریمهٔ عملکرد همراه است که فقط وقتی واقعاً نیاز دارید می‌خواهید آن را بپردازید. اگر فقط عملیات‌هایی روی مقادیر درون یک thread واحد انجام می‌دهید، کد شما می‌تواند سریع‌تر اجرا شود اگر نیازی به اعمال تضمین‌هایی که atomics فراهم می‌کنند نداشته باشد.
 
-Let’s return to our example: `Arc<T>` and `Rc<T>` have the same API, so we fix
-our program by changing the `use` line, the call to `new`, and the call to
-`clone`. The code in Listing 16-15 will finally compile and run.
+بیایید به مثال خود برگردیم: `Arc<T>` و `Rc<T>` API یکسانی دارند، بنابراین با تغییر خط `use`، فراخوانی `new` و فراخوانی `clone` برنامهٔ خود را تعمیر می‌کنیم. کد در Listing 16-15 در نهایت کامپایل و اجرا خواهد شد.
 
-<Listing number="16-15" file-name="src/main.rs" caption="Using an `Arc<T>` to wrap the `Mutex<T>` to be able to share ownership across multiple threads">
+<Listing number="16-15" file-name="src/main.rs" caption="استفاده از `Arc<T>` برای پیچیدن `Mutex<T>` تا بتوان مالکیت را بین چندین thread به اشتراک گذاشت">
 
 ```rust
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-15/src/main.rs}}
@@ -202,7 +111,7 @@ our program by changing the `use` line, the call to `new`, and the call to
 
 </Listing>
 
-This code will print the following:
+این کد موارد زیر را چاپ می‌کند:
 
 <!-- Not extracting output because changes to this output aren't significant;
 the changes are likely to be due to the threads running differently rather than
@@ -212,44 +121,20 @@ changes in the compiler -->
 Result: 10
 ```
 
-We did it! We counted from 0 to 10, which may not seem very impressive, but it
-did teach us a lot about `Mutex<T>` and thread safety. You could also use this
-program’s structure to do more complicated operations than just incrementing a
-counter. Using this strategy, you can divide a calculation into independent
-parts, split those parts across threads, and then use a `Mutex<T>` to have each
-thread update the final result with its part.
+انجام دادیم! از ۰ تا ۱۰ شمردیم، که شاید چندان چشمگیر نباشد، اما بسیاری از چیزها دربارهٔ `Mutex<T>` و ایمنی thread به ما آموخت. شما همچنین می‌توانید از ساختار این برنامه برای انجام عملیات‌های پیچیده‌تر از صرفاً افزایش یک شمارنده استفاده کنید. با استفاده از این راهبرد، می‌توانید یک محاسبه را به بخش‌های مستقل تقسیم کنید، آن بخش‌ها را بین threadها تقسیم کنید، و سپس از `Mutex<T>` استفاده کنید تا هر thread نتیجهٔ نهایی را با بخش خود به‌روزرسانی کند.
 
-Note that if you are doing simple numerical operations, there are types simpler
-than `Mutex<T>` types provided by the [`std::sync::atomic` module of the
-standard library][atomic]<!-- ignore -->. These types provide safe, concurrent,
-atomic access to primitive types. We chose to use `Mutex<T>` with a primitive
-type for this example so that we could concentrate on how `Mutex<T>` works.
+توجه داشته باشید اگر عملیات‌های عددی ساده انجام می‌دهید، نوع‌هایی ساده‌تر از `Mutex<T>` وجود دارند که توسط [ماژول `std::sync::atomic` کتابخانهٔ استاندارد][atomic]<!-- ignore --> فراهم شده‌اند. این نوع‌ها دسترسی ایمن، همزمان و اتمی به primitive typeها را فراهم می‌کنند. ما برای این مثال استفاده از `Mutex<T>` با یک primitive type را انتخاب کردیم تا بتوانیم روی نحوهٔ کار `Mutex<T>` تمرکز کنیم.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="similarities-between-refcelltrct-and-mutextarct"></a>
 
-### Comparing `RefCell<T>`/`Rc<T>` and `Mutex<T>`/`Arc<T>`
+### مقایسهٔ `RefCell<T>`/`Rc<T>` و `Mutex<T>`/`Arc<T>`
 
-You might have noticed that `counter` is immutable but that we could get a
-mutable reference to the value inside it; this means `Mutex<T>` provides
-interior mutability, as the `Cell` family does. In the same way we used
-`RefCell<T>` in Chapter 15 to allow us to mutate contents inside an `Rc<T>`, we
-use `Mutex<T>` to mutate contents inside an `Arc<T>`.
+ممکن است متوجه شده باشید که `counter` immutable است اما می‌توانیم یک mutable reference به مقدار داخل آن بگیریم؛ این یعنی `Mutex<T>` تغییرپذیری داخلی (interior mutability) فراهم می‌کند، همان‌طور که خانوادهٔ `Cell` این کار را می‌کند. به همان شیوه‌ای که در فصل ۱۵ از `RefCell<T>` برای اجازهٔ mutate کردن محتویات داخل یک `Rc<T>` استفاده کردیم، از `Mutex<T>` برای mutate کردن محتویات داخل یک `Arc<T>` استفاده می‌کنیم.
 
-Another detail to note is that Rust can’t protect you from all kinds of logic
-errors when you use `Mutex<T>`. Recall from Chapter 15 that using `Rc<T>` came
-with the risk of creating reference cycles, where two `Rc<T>` values refer to
-each other, causing memory leaks. Similarly, `Mutex<T>` comes with the risk of
-creating _deadlocks_. These occur when an operation needs to lock two resources
-and two threads have each acquired one of the locks, causing them to wait for
-each other forever. If you’re interested in deadlocks, try creating a Rust
-program that has a deadlock; then, research deadlock mitigation strategies for
-mutexes in any language and have a go at implementing them in Rust. The
-standard library API documentation for `Mutex<T>` and `MutexGuard` offers
-useful information.
+جزئیات دیگری که باید توجه کنید این است که راست وقتی از `Mutex<T>` استفاده می‌کنید نمی‌تواند از همهٔ انواع خطاهای منطقی محافظت کند. به یاد بیاورید که از فصل ۱۵ استفاده از `Rc<T>` با خطر ایجاد چرخه‌های reference همراه بود، جایی که دو مقدار `Rc<T>` به یکدیگر اشاره می‌کنند و باعث نشت حافظه می‌شوند. به‌طور مشابه، `Mutex<T>` با خطر ایجاد _deadlock_ همراه است. این موارد وقتی رخ می‌دهند که یک عملیات نیاز دارد دو resource را lock کند و دو thread هر کدام یکی از lockها را دریافت کرده‌اند، که باعث می‌شود آن‌ها برای همیشه در انتظار یکدیگر بمانند. اگر به deadlock علاقه‌مند هستید، تلاش کنید یک برنامهٔ راست بسازید که deadlock داشته باشد؛ سپس راهبردهای کاهش deadlock برای mutexها را در هر زبانی پژوهش کنید و تلاش کنید آن‌ها را در راست پیاده‌سازی کنید. مستندات API کتابخانهٔ استاندارد برای `Mutex<T>` و `MutexGuard` اطلاعات مفیدی ارائه می‌دهد.
 
-We’ll round out this chapter by talking about the `Send` and `Sync` traits and
-how we can use them with custom types.
+ما این فصل را با صحبت دربارهٔ traitهای `Send` و `Sync` و نحوهٔ استفاده از آن‌ها با custom typeها به پایان می‌رسانیم.
 
 [atomic]: ../std/sync/atomic/index.html
